@@ -1,0 +1,39 @@
+/* Honey Money · страницы документов (политика конфиденциальности) */
+body { background: var(--cream); }
+.iir {
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: center; padding: 7px 16px;
+  background: var(--lime); color: var(--ink); font-size: 12.5px; line-height: 1.35; text-align: center;
+}
+.iir b { font-weight: 800; }
+.doc-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px var(--gutter); max-width: 960px; margin: 0 auto; }
+.doc-nav .logo { display: inline-flex; padding: 8px 12px; border-radius: 999px; background: var(--ink); }
+.doc-nav .logo img { height: 24px; width: auto; }
+.doc-nav nav { display: flex; gap: 8px; }
+.doc-nav nav a { font-size: 14px; font-weight: 700; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); }
+.doc-nav nav a:hover { border-color: var(--ink); }
+.doc { max-width: 960px; margin: 0 auto; padding: 10px var(--gutter) 80px; }
+.doc h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.05; letter-spacing: -.035em; margin: 18px 0 10px; }
+.doc .lead { color: var(--muted); font-size: 15px; margin: 0 0 22px; }
+.doc .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
+.doc .toc li { margin: 0; }
+.toc a { display: inline-block; font-size: 13px; font-weight: 600; text-decoration: none; padding: 7px 12px; border-radius: 999px; background: var(--paper); }
+.toc a:hover { background: var(--lime); }
+.doc section { background: var(--paper); border-radius: 24px; padding: clamp(18px, 3vw, 30px); margin: 0 0 12px; scroll-margin-top: 50px; }
+.doc section:target { box-shadow: 0 0 0 2px var(--ink); }
+.doc h2 { display: flex; gap: 14px; align-items: baseline; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: -.02em; line-height: 1.2; margin: 0 0 12px; }
+.doc h2 span { font-size: 13px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.doc p, .doc li { font-size: 15px; line-height: 1.6; }
+.doc p { margin: 0 0 10px; }
+.doc ul { margin: 0 0 10px; padding-left: 20px; }
+.doc li { margin: 0 0 6px; }
+.doc dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 10px; font-size: 15px; }
+.doc dt { color: var(--muted); }
+.doc dd { margin: 0; font-weight: 600; }
+.doc code { font-size: 13px; padding: 2px 6px; border-radius: 6px; background: var(--cream); }
+.tbl { width: 100%; overflow-x: auto; margin: 6px 0 14px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.doc th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.doc .note { padding: 12px 14px; border-radius: 14px; background: var(--cream); font-size: 14px; }
+.doc .muted { color: var(--muted); font-size: 13px; }
+@media (max-width: 560px) { .doc dl { grid-template-columns: 1fr; gap: 0; } .doc dd { margin-bottom: 8px; } .doc-nav nav a.hide-s { display: none; } }

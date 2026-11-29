@@ -28,6 +28,8 @@
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"></div>
 
+<div class="iir" role="note"><b>Not individual investment advice.</b><span class="iir__more"> Mani’s scores are generated automatically and are for information only. Decisions and risks are yours.</span></div>
+
 <header class="nav">
   <a class="logo" href="#top" aria-label="Honey Money — back to top"><img src="../assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
   <nav class="nav__links" aria-label="Sections">
@@ -35,8 +37,9 @@
     <a href="#trust">Accuracy</a>
     <a href="#how">How it works</a>
   </nav>
+  <a class="nav__bank" href="/bank-demo/" title="AI assistant for bank managers — a demo for banks"><span class="nav__bt">For banks</span><span class="nav__bs">Banks</span> ↗</a>
   <a class="nav__lang" href="../" hreflang="ru" lang="ru" title="Русская версия">RU</a>
-  <button class="nav__journal" type="button" id="journalBtn" aria-label="Decision log">Log <b id="journalCount">0</b></button>
+  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="My dashboard"><span class="nav__t">Dashboard</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
 </header>
 
 <main id="top">
@@ -156,21 +159,21 @@
   <div class="foot__row">
     <p id="footNote">Data: public issuer disclosures. Scores are generated automatically and are not investment advice.</p>
     <p>Source: <button type="button" class="link" id="srcBtn">news_scoring_report.html</button><br><label class="link">upload your own report<input type="file" id="fileInput" accept=".html,.htm,text/html" hidden></label></p>
-    <p>VTB Fintech Academy<br>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
+    <p>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
   </div>
+  <nav class="foot__legal" aria-label="Documents">
+    <a href="privacy/">Privacy policy</a>
+    <a href="privacy/#cookies">Cookies and browser storage</a>
+  </nav>
 </footer>
 
-<aside class="drawer" id="drawer" aria-label="Decision log" hidden>
-  <div class="drawer__head">
-    <div><b>Decision log</b><span>every decision, with the data it was based on</span></div>
-    <button type="button" class="x" id="drawerClose" aria-label="Close">×</button>
-  </div>
-  <ul class="jlist" id="jlist"></ul>
-  <button type="button" class="link" id="jclear">Clear the log</button>
-</aside>
-<div class="scrim" id="scrim" hidden></div>
 
 <div class="toast" id="toast" role="status"></div>
+
+<div class="consent" id="consent" role="region" aria-label="Cookie notice" hidden>
+  <p>We use no advertising or analytics cookies. Your browser keeps only your dashboard and settings. <a href="privacy/#cookies">Details</a></p>
+  <button type="button" id="consentOk">Got it</button>
+</div>
 
 <div class="buddy" id="buddy">
   <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Mani — click for a fact from the report"><img class="buddy__img" id="buddyImg" src="../assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
@@ -181,6 +184,7 @@
 <script src="../assets/js/i18n.en.js" defer></script>
 <script src="../assets/js/i18n.js" defer></script>
 <script src="../assets/js/report.js" defer></script>
+<script src="../assets/js/cabinet.js" defer></script>
 <script src="../assets/js/app.js" defer></script>
 <script src="../assets/js/fx.js" defer></script>
 </body>

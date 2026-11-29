@@ -1,4 +1,4 @@
-"""Живой режим: сайт + /api/live и /api/prices поверх новостной части Honey Money (на сервере).
+"""Живой режим: сайт + /api/live, /api/prices и /api/watch (кабинет) поверх новостной части Honey Money (на сервере).
 
     HM_MOEX_DIR=/путь/к/новостной/части tools/live.sh       # http://localhost:8000
 
@@ -361,6 +361,280 @@ COLLECTOR = Collector()
 atexit.register(COLLECTOR.stop)
 
 
+class Watch:
+    """Кабинет: любая акция Мосбиржи (TQBR) — GET /api/watch?t=SBER,AFLT[&days=7][&catalog=1].
+
+    Каталог, часовые свечи, последние цены и дивиденды — T-Invest API (токен «только чтение», на клиент
+    не уходит); нет токена или T-Invest не ответил — ISS Мосбиржи (задержка 15 минут, без дивидендов).
+    Новости — журнал сборщика модели (только чтение): по тикеру, если сборщик его отметил, иначе по
+    упоминанию названия компании в заголовке. Оценки Мани — только по бумагам, которые читает агент
+    (копятся в .data/verdicts.json). Всё только для показа, в модель не идёт.
+    """
+    MAX_T, MAX_DAYS, MAX_EVENTS = 20, 31, 40
+    CANDLES_TTL, DIV_TTL = 120, 6 * 3600
+    VERDICTS = CACHE / "verdicts.json"
+    LEGAL = re.compile(r"\b(?:ПАО|ОАО|АО|МКПАО|ао|ап|ап\.|ао\.|\(ПАО\)|ПК|СЗ|ГК|Групп?|Group|Holding|Холдинг|"
+                       r"Компания|Корпорация|Банк|-\s*ао|-\s*п)\b\.?", re.I)
+
+    GENERIC = {"санкт", "петербург", "технологии", "россия", "российская", "российские", "национальная", "первая",
+               "объединенная", "объединённая", "московская", "новая", "инвест", "финанс", "энерго", "сбер",
+               "система", "центр", "group", "холдинг", "ржд", "нефть", "газ", "банк"}
+
+    def __init__(self) -> None:
+        import requests
+        self.http = requests.Session()
+        self.http.headers["User-Agent"] = "honey-money-site"
+        self.lock = threading.Lock()
+        self.catalog, self.catalog_at, self.catalog_src = {}, 0.0, None   # тикер → {name, uid}
+        self.candles = {}                   # (тикер, дней) → (время, свечи, источник)
+        self.divs = {}                      # тикер → (время, дивиденды)
+        self.files = {}                     # файл журнала → (mtime, [событие])
+        try:
+            self.verdicts = json.loads(self.VERDICTS.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.verdicts = {}
+
+    # ---------- T-Invest ----------
+    @staticmethod
+    def _token() -> str:
+        return os.environ.get("TINVEST_READONLY_TOKEN", "").strip()
+
+    @staticmethod
+    def _q(v) -> float | None:
+        return (int(v.get("units") or 0) + int(v.get("nano") or 0) / 1e9) if v else None
+
+    def _ti(self, method: str, body: dict) -> dict:
+        return PRICES._tinvest(method, body, self._token())
+
+    def _load_catalog(self) -> None:
+        if self.catalog and time.time() - self.catalog_at < 12 * 3600:
+            return
+        cat, src = {}, None
+        if self._token():
+            try:
+                for x in self._ti("InstrumentsService/Shares", {"instrumentStatus": "INSTRUMENT_STATUS_BASE"}).get("instruments", []):
+                    if x.get("classCode") == "TQBR" and x.get("ticker"):
+                        cat[x["ticker"]] = {"name": x.get("name") or x["ticker"], "uid": x.get("uid")}
+                src = "T-Invest"
+            except Exception as e:
+                log.warning("каталог T-Invest: %s", public_error(e))
+        if not cat:
+            try:
+                r = self.http.get(f"{Prices.ISS}/engines/stock/markets/shares/boards/TQBR/securities.json", timeout=15,
+                                  params={"iss.meta": "off", "iss.only": "securities", "securities.columns": "SECID,SHORTNAME"})
+                cat = {t: {"name": n, "uid": None} for t, n in r.json()["securities"]["data"]}
+                src = "MOEX ISS"
+            except Exception as e:
+                log.warning("каталог ISS: %s", public_error(e))
+        if cat:
+            for t in UNIVERSE:                                  # наши имена короче и привычнее
+                cat.setdefault(t, {"uid": None})["name"] = cards.NAMES.get(t, cat.get(t, {}).get("name") or t)
+            self.catalog, self.catalog_at, self.catalog_src = cat, time.time(), src
+
+    def _candles(self, t: str, days: int) -> tuple:
+        key = (t, days)
+        hit = self.candles.get(key)
+        if hit and time.time() - hit[0] < self.CANDLES_TTL:
+            return hit[1], hit[2]
+        out, src = [], None
+        uid = self.catalog.get(t, {}).get("uid")
+        if uid and self._token():
+            try:
+                now = datetime.now(timezone.utc)
+                z = lambda d: d.isoformat().replace("+00:00", "Z")
+                rows = self._ti("MarketDataService/GetCandles", {"instrumentId": uid, "from": z(now - timedelta(days=days)),
+                                                                 "to": z(now), "interval": "CANDLE_INTERVAL_HOUR"}).get("candles", [])
+                q = self._q
+                out = [[int(datetime.fromisoformat(k["time"].replace("Z", "+00:00")).timestamp()),
+                        q(k.get("open")), q(k.get("close")), q(k.get("high")), q(k.get("low")), int(k.get("volume") or 0)]
+                       for k in rows]
+                src = "T-Invest"
+            except Exception as e:
+                log.warning("свечи T-Invest %s: %s", t, public_error(e))
+        if not src:
+            start = (datetime.now(MSK) - timedelta(days=days)).strftime("%Y-%m-%d")
+            pos = 0
+            while pos < 3000:                   # ISS отдаёт по 500 свечей
+                r = self.http.get(f"{Prices.ISS}/engines/stock/markets/shares/boards/TQBR/securities/{t}/candles.json",
+                                  params={"interval": 60, "from": start, "start": pos, "iss.meta": "off",
+                                          "candles.columns": "begin,open,close,high,low,volume"}, timeout=15)
+                rows = r.json()["candles"]["data"]
+                for b_, o, c, h, lo, v in rows:
+                    ts = datetime.strptime(b_, "%Y-%m-%d %H:%M:%S").replace(tzinfo=MSK)
+                    out.append([int(ts.timestamp()), o, c, h, lo, v])
+                if len(rows) < 500:
+                    break
+                pos += len(rows)
+            src = "MOEX ISS"
+        self.candles[key] = (time.time(), out, src)
+        if len(self.candles) > 400:
+            self.candles.pop(next(iter(self.candles)))
+        return out, src
+
+    def _quotes(self, tickers: list) -> dict:
+        """Последняя цена и изменение к прошлому закрытию: T-Invest, иначе ISS."""
+        by_uid = {self.catalog[t]["uid"]: t for t in tickers if self.catalog.get(t, {}).get("uid")}
+        if by_uid and self._token():
+            try:
+                last = self._ti("MarketDataService/GetLastPrices", {"instrumentId": list(by_uid)})
+                close = self._ti("MarketDataService/GetClosePrices", {"instruments": [{"instrumentId": u} for u in by_uid]})
+                prev = {c.get("instrumentUid"): self._q(c.get("price")) for c in close.get("closePrices", [])}
+                out = {}
+                for p in last.get("lastPrices", []):
+                    t, price, pc = by_uid.get(p.get("instrumentUid")), self._q(p.get("price")), prev.get(p.get("instrumentUid"))
+                    if t and price:
+                        out[t] = {"last": price, "change": round((price / pc - 1) * 100, 2) if pc else None, "delayed": False}
+                if out:
+                    return out
+            except Exception as e:
+                log.warning("цены T-Invest: %s", public_error(e))
+        try:
+            return {t: dict(q, delayed=True) for t, q in PRICES.from_iss(tickers).items()}
+        except Exception as e:
+            log.warning("цены ISS: %s", public_error(e))
+            return {}
+
+    def _dividends(self, t: str) -> list:
+        hit = self.divs.get(t)
+        if hit and time.time() - hit[0] < self.DIV_TTL:
+            return hit[1]
+        uid = self.catalog.get(t, {}).get("uid")
+        out = []
+        if uid and self._token():
+            try:
+                now = datetime.now(timezone.utc)
+                z = lambda d: d.isoformat().replace("+00:00", "Z")
+                rows = self._ti("InstrumentsService/GetDividends", {"instrumentId": uid, "from": z(now - timedelta(days=370)),
+                                                                     "to": z(now + timedelta(days=400))}).get("dividends", [])
+                for d in rows:
+                    day = (d.get("lastBuyDate") or d.get("recordDate") or "")[:10]
+                    amount = self._q(d.get("dividendNet"))
+                    if day and amount:
+                        out.append({"last_buy": day, "record": (d.get("recordDate") or "")[:10],
+                                    "amount": round(amount, 4), "currency": (d.get("dividendNet") or {}).get("currency"),
+                                    "yield": round(self._q(d.get("yieldValue")) or 0, 2) or None})
+                out.sort(key=lambda d: d["last_buy"])
+            except Exception as e:
+                log.warning("дивиденды %s: %s", t, public_error(e))
+                return hit[1] if hit else []
+        self.divs[t] = (time.time(), out)
+        return out
+
+    # ---------- новости и оценки ----------
+    def verdict(self, t: str, at: float, a: dict) -> None:
+        """Оценка агента по бумаге — в историю кабинета (повтор того же разбора не пишем)."""
+        try:
+            item = {"at": at, "s": float(a["s"]), "c": float(a.get("c") or 0), "why": str(a.get("why") or "")[:400]}
+        except (KeyError, TypeError, ValueError):
+            return
+        with self.lock:
+            rows = [r for r in self.verdicts.get(t, []) if r["at"] >= time.time() - self.MAX_DAYS * 86400]
+            if rows and rows[-1]["at"] == at:
+                return
+            self.verdicts[t] = rows + [item]
+            try:
+                self.VERDICTS.write_text(json.dumps(self.verdicts, ensure_ascii=False), encoding="utf-8")
+            except OSError as e:
+                log.warning("история оценок: %s", e)
+
+    def _journal(self, days: int) -> list:
+        """Все новости журнала сборщика за дни; разбор файла кэшируется по mtime."""
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        names = {f"claims_{(since + timedelta(days=i)).strftime('%Y-%m-%d')}.jsonl" for i in range(days + 2)}
+        acc, seen = [], set()
+        for d in (DATA / "news_live", DATA / "news"):
+            for f in sorted(d.glob("claims_*.jsonl")):
+                if f.name not in names:
+                    continue
+                try:
+                    mt = f.stat().st_mtime
+                except OSError:
+                    continue
+                hit = self.files.get(f)
+                if not hit or hit[0] != mt:
+                    rows = []
+                    with f.open(encoding="utf-8", errors="replace") as fh:
+                        for line in fh:
+                            try:
+                                c = json.loads(line)
+                                ts = c.get("published_at") or c.get("ts_first_seen")
+                                title = str(c.get("title") or "")
+                                if not ts or not title:
+                                    continue
+                                url = c.get("origin_url") or ""
+                                rows.append({"id": c.get("claim_id"), "ts": int(datetime.fromisoformat(ts).timestamp()),
+                                             "title": title[:300], "source": c.get("source") or "",
+                                             "url": url if url.startswith(("https://", "http://")) else None,
+                                             "tickers": list(c.get("tickers") or []), "_norm": title.replace("ё", "е").replace("Ё", "Е")})
+                            except (ValueError, TypeError):
+                                continue
+                    hit = self.files[f] = (mt, rows)
+                    for old in [k for k in self.files if k.name not in names]:
+                        del self.files[old]
+                for e in hit[1]:
+                    if e["ts"] >= since.timestamp() and e["id"] not in seen:
+                        seen.add(e["id"])
+                        acc.append(e)
+        return acc
+
+    def _pattern(self, t: str):
+        """Упоминание компании в заголовке: тикер отдельным словом или название с заглавной буквы
+        («Аэрофлот», «Аэрофлота»; «Самолет» — да, «самолёт» — нет)."""
+        name = self.LEGAL.sub(" ", re.sub(r"[\"«»“”()]", " ", self.catalog.get(t, {}).get("name") or "")).replace("ё", "е")
+        words = [w for w in re.split(r"[\s,.\-]+", name) if len(w) >= 3 and w.lower() not in self.GENERIC]
+        alts = []
+        if words:
+            w = words[0]
+            stem = w[:-2] if len(w) >= 7 else w[:-1] if len(w) >= 5 else w
+            tail = r"\w{0,4}" if len(w) >= 7 else r"\w{0,3}" if len(w) >= 5 else ""   # склонения; короткие — целым словом
+            if w.isupper():                                   # аббревиатура: «ПИК», «МТС» — как написано
+                alts.append(re.escape(stem) + tail)
+            else:                                             # первая буква заглавная, дальше — любой регистр
+                alts.append(re.escape(stem[0].upper()) + "(?i:" + re.escape(stem[1:]) + tail + ")")
+        if len(t) >= 3:
+            alts.append(re.escape(t))
+        return re.compile(r"(?<![\w])(?:" + "|".join(alts) + r")(?![\w])") if alts else None
+
+    def snapshot(self, tickers: list, days: int, lang: str, catalog: bool = False) -> dict:
+        self._load_catalog()
+        tickers = [t for t in dict.fromkeys(tickers) if t in self.catalog][:self.MAX_T]
+        days = max(1, min(self.MAX_DAYS, days))
+        en = lang == "en"
+        tr = TRANSLATOR.get if en else (lambda x: x)
+        name = lambda t: (cards.NAMES_EN.get(t) or tr(self.catalog[t]["name"])) if en else self.catalog[t]["name"]
+        journal = self._journal(days) if tickers else []
+        quotes = self._quotes(tickers) if tickers else {}
+        since = time.time() - days * 86400
+        out, sources = [], set()
+        for t in tickers:
+            try:
+                candles, src = self._candles(t, days)
+                err = None
+                sources.add(src)
+            except Exception as e:
+                candles, err = [], public_error(e)
+            pat = self._pattern(t)
+            events = []
+            for e in sorted(journal, key=lambda x: -x["ts"]):
+                if len(events) >= self.MAX_EVENTS:
+                    break
+                tagged = t in e["tickers"]
+                if tagged or (pat and pat.search(e["_norm"])):
+                    events.append({"id": e["id"], "ts": e["ts"], "title": tr(e["title"]), "source": e["source"],
+                                   "url": e["url"], "match": "ticker" if tagged else "name"})
+            with self.lock:
+                verdicts = [dict(v, why=tr(v["why"])) for v in self.verdicts.get(t, []) if v["at"] >= since]
+            out.append({"ticker": t, "name": name(t), "agent": t in UNIVERSE, "quote": quotes.get(t),
+                        "candles": candles, "candles_error": err, "events": events, "verdicts": verdicts,
+                        "dividends": self._dividends(t)})
+        res = {"ok": True, "days": days, "source": " + ".join(sorted(sources)) or self.catalog_src,
+               "delayed": "T-Invest" not in sources, "items": out,
+               "universe": [{"ticker": t, "name": name(t)} for t in UNIVERSE if t in self.catalog]}
+        if catalog:
+            res["catalog"] = sorted(({"ticker": t, "name": name(t)} for t in self.catalog), key=lambda x: x["ticker"])
+        return res
+
+
 class Live:
     def __init__(self) -> None:
         self.lock = threading.Lock()
@@ -372,6 +646,8 @@ class Live:
             self.history = json.loads(HISTORY.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
+        for t, h in self.history.items():          # кабинет: последние разборы — первые точки истории оценок
+            WATCH.verdict(t, h.get("at", 0), h.get("agent") or {})
         self.version = 0
         self.payload = None
         self.payload_en = None                  # то же на английском — для /en/
@@ -402,6 +678,7 @@ class Live:
         for t, a in (view.per_ticker or {}).items():
             if a:
                 self.history[t] = {"at": self.analyzed_at, "agent": dict(a)}
+                WATCH.verdict(t, self.analyzed_at, a)
         try:
             HISTORY.write_text(json.dumps(self.history, ensure_ascii=False, default=str), encoding="utf-8")
         except OSError as e:
@@ -517,6 +794,7 @@ class Live:
 
 
 TRANSLATOR = Translator()
+WATCH = Watch()
 LIVE = Live()
 PRICES = Prices()
 
@@ -570,6 +848,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(LIVE.snapshot(lang))
         if path == "/api/prices":
             return self._json(PRICES.snapshot(lang) or {"ok": False, "status": "warming"})
+        if path == "/api/watch":
+            from urllib.parse import parse_qs
+            q = parse_qs(query)
+            tickers = [x.strip().upper() for x in ",".join(q.get("t", [])).split(",") if x.strip()]
+            try:
+                days = int((q.get("days") or ["7"])[0])
+            except ValueError:
+                days = 7
+            return self._json(WATCH.snapshot(tickers, days, lang, catalog="catalog=1" in query.split("&")))
         if path == "/api/health":
             s = LIVE.snapshot()
             return self._json({"ok": True, "status": s.get("status"), "cards": len(s.get("cards", [])),

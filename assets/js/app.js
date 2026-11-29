@@ -239,12 +239,17 @@
     renderTicketList();
     $('#demoAside').innerHTML = tx('Настоящие раскрытия из отчёта — <b>{n} новостей</b>. Выберите пример или найдите свою.', { n: R.items.length });
   }
+  const watchT = (it) => { const t = it && window.HMWatch ? ticker(it) : null; return t && /^[A-Z0-9]{1,8}$/.test(t) ? t : null; };
+  const watched = (it) => { const t = watchT(it); return !!t && window.HMWatch.has(t); };
+  const watchBtn = (it) => { const t = watchT(it); if (!t) return '';
+    const on = window.HMWatch.has(t);
+    return `<button type="button" class="st-watch ${on ? 'on' : ''}" data-act="watch" aria-pressed="${on}" title="${on ? tx('Бумага в кабинете — нажмите, чтобы убрать') : tx('Закрепить бумагу в кабинете и следить за новостями по ней')}">${on ? '★ ' + tx('В кабинете') : '☆ ' + tx('Следить')}</button>`; };
   function renderTicketList() {
     $('#tickets').innerHTML = scenarios.map((sc) => {
       const it = R.byId[sc.id]; const m = mood(it);
       return `<button type="button" class="ticket ${m.key}" data-id="${esc(it.id)}">
         <span class="ticket__b">${esc(badge(it))}</span>
-        <span class="ticket__body"><b>${esc(sc.hook)}</b><small>${esc(shortName(it.issuer))} · ${esc(it.analyzed_at ? tx('разбор в {at}', { at: it.analyzed_at }) : it.time ? it.date.slice(0, 5) + ' ' + it.time : it.date)}</small></span>
+        <span class="ticket__body"><b>${watched(it) ? '<i class="ticket__star" title="' + tx('В кабинете') + '">★</i>' : ''}${esc(sc.hook)}</b><small>${esc(shortName(it.issuer))} · ${esc(it.analyzed_at ? tx('разбор в {at}', { at: it.analyzed_at }) : it.time ? it.date.slice(0, 5) + ' ' + it.time : it.date)}</small></span>
         <span class="ticket__s num">${fmt(it.score, { sign: true })}</span>
       </button>`;
     }).join('');
@@ -417,6 +422,20 @@
     return '';
   }
 
+  // нижний блок карточки: следить за бумагой — значит закрепить её в кабинете
+  function decideHTML(it) {
+    const t = watchT(it);
+    const share = `<button type="button" class="ghost" data-act="link">${tx('Поделиться разбором')}</button>`;
+    if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('У этой новости нет акции на Мосбирже, за которой можно следить.')}</small></div>`;
+    if (!window.HMWatch.has(t)) return `<div class="decide" id="decide"><span>${tx('Следить за {t}?', { t })}</span>
+        <div class="decide__btns"><button type="button" class="main" data-d="watch">★ ${tx('Следить')}</button>${share}</div>
+        <small>${tx('Бумага попадёт в кабинет: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.')}</small></div>`;
+    const at = window.HMWatch.since(t);
+    return `<div class="decide on" id="decide"><span>★ ${tx('Вы следите за {t}', { t })}</span>
+        <div class="decide__btns"><button type="button" class="main" data-d="open">${tx('Открыть в кабинете')} →</button><button type="button" data-d="unwatch">${tx('Перестать следить')}</button>${share}</div>
+        <small>${at ? tx('В кабинете с {at} — этот момент отмечен на графике цены.', { at: new Date(at).toLocaleString(LOC, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : tx('Бумага в кабинете.')}</small></div>`;
+  }
+
   function answerHTML(it) {
     const m = mood(it); const k = keyPoint(it); const tabs = tabsFor(it);
     const conf = it.confidence || 0; const sig = it.significance || 0; const nc = it.n_claims || 0;
@@ -425,6 +444,7 @@
       <div class="st-head">
         <span class="st-id">${esc(it.id)}</span>
         <span class="st-what">${esc(shortName(it.issuer))} · ${esc(clip(it.kind, 60))} · ${esc(it.date)}${it.time ? ' ' + esc(it.time) : ''}</span>
+        ${watchBtn(it)}
         <button type="button" class="st-link" data-act="link" title="${tx('Скопировать ссылку на разбор')}">${tx('ссылка')} ↗</button>
       </div>
       ${it.title && it.set === 'live' ? `<p class="st-title">${it.links && it.links[0] ? `<a href="${safeUrl(it.links[0].url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}<small>${esc((it.sources || []).join(' · '))}</small></p>` : ''}
@@ -461,15 +481,7 @@
       ${tabs.length ? `<div class="tabs" role="tablist">${tabs.map(([key, label, n], i) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${i === 0}">${label}${n !== '' ? ` <sup>${n}</sup>` : ''}</button>`).join('')}</div>
       <div class="pane" id="pane">${paneHTML(it, tabs[0][0])}</div>` : ''}
 
-      <div class="decide">
-        <span>${tx('Ваше решение')}</span>
-        <div class="decide__btns">
-          <button type="button" data-d="act">${DEC.act}</button>
-          <button type="button" data-d="wait">${DEC.wait}</button>
-          <button type="button" data-d="skip">${DEC.skip}</button>
-        </div>
-        <small>${tx('Мани не совершает сделок — выбор уйдёт в журнал')}</small>
-      </div>`;
+      ${decideHTML(it)}`;
   }
 
   $('#stage').addEventListener('click', (e) => {
@@ -483,6 +495,8 @@
       return;
     }
     const d = e.target.closest('[data-d]'); if (d && current) { decide(current, d.dataset.d); return; }
+    const w = e.target.closest('[data-act="watch"]');
+    if (w && current) { window.HMWatch.toggle(ticker(current)); return; }
     const l = e.target.closest('[data-act="link"]');
     if (l && current) {
       const url = location.href.split('#')[0] + '#' + current.id;
@@ -490,31 +504,26 @@
     }
   });
 
-  /* ---------- журнал решений ---------- */
-  const DEC = { act: tx('Действую'), wait: tx('Отложу'), skip: tx('Не буду') };
-  let journal = store.get('journal', []);
+  /* ---------- кабинет: звёздочки и переход к разбору ---------- */
+  window.addEventListener('hm:watch', () => {
+    if (!R) return;
+    renderTicketList();
+    const b = $('#stage [data-act="watch"]'); if (b && current) b.outerHTML = watchBtn(current);
+    const dc = $('#decide'); if (dc && current) dc.outerHTML = decideHTML(current);
+  });
+  window.addEventListener('hm:open', (e) => {
+    const id = e.detail && e.detail.id; if (!R || !R.byId[id]) return;
+    ask(id); $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  /* ---------- «Следить»: бумага уходит в кабинет ---------- */
   function decide(it, d) {
-    journal.unshift({ id: it.id, issuer: shortName(it.issuer), kind: it.kind, mood: mood(it).short, score: it.score, conf: it.confidence, d, at: Date.now() });
-    journal = journal.slice(0, 50);
-    store.set('journal', journal);
-    renderJournal();
-    $$('.decide [data-d]').forEach((b) => b.classList.toggle('chosen', b.dataset.d === d));
-    toast(tx('В журнале: «{d}» · {id}', { d: DEC[d], id: it.id }));
-    window.dispatchEvent(new CustomEvent('mani:decide', { detail: { d, id: it.id } }));
-    const btn = $('#journalBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    const t = watchT(it); if (!t) return;
+    if (d === 'open') { window.HMWatch.open(t); return; }
+    if ((d === 'watch') !== window.HMWatch.has(t)) window.HMWatch.toggle(t);
+    window.dispatchEvent(new CustomEvent('mani:decide', { detail: { d, id: it.id, t } }));
+    const cb = $('#cabBtn'); if (d === 'watch' && cb) { cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump'); }
   }
-  function renderJournal() {
-    $('#journalCount').textContent = journal.length;
-    $('#jlist').innerHTML = journal.length ? journal.map((j) => `<li><span class="jd ${j.d}">${DEC[j.d]}</span><div><b>${esc(j.id)} · ${esc(j.issuer)}</b><span>${esc(j.kind)}</span><small>${tx('Мани')}: ${esc(j.mood)} ${fmt(j.score, { sign: true })} · ${tx('уверенность')} ${fmt(j.conf)} · ${new Date(j.at).toLocaleString(LOC, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div></li>`).join('')
-      : `<li class="empty"><img src="${BASE}assets/img/mani/zen.webp" alt="" width="900" height="780">${tx('Пока пусто. Примите решение по любой новости — оно появится здесь.')}</li>`;
-  }
-  function drawer(open) { $('#drawer').hidden = !open; $('#scrim').hidden = !open; }
-  $('#journalBtn').addEventListener('click', () => drawer(true));
-  $('#drawerClose').addEventListener('click', () => drawer(false));
-  $('#scrim').addEventListener('click', () => drawer(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') drawer(false); });
-  $('#jclear').addEventListener('click', () => { journal = []; store.set('journal', journal); renderJournal(); });
-  renderJournal();
 
   /* ============================================================
      ТОЧНОСТЬ: крупные цифры, график, разборы

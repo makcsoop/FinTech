@@ -29,6 +29,9 @@
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"></div>
 
+<!-- ============ ПРЕДУПРЕЖДЕНИЕ: НЕ ИИР — всегда сверху ============ -->
+<div class="iir" role="note"><b>Не является индивидуальной инвестиционной рекомендацией.</b><span class="iir__more"> Оценки Мани формируются автоматически и носят информационный характер. Решения и риски — ваши.</span></div>
+
 <!-- ============ ШАПКА ============ -->
 <header class="nav">
   <a class="logo" href="#top" aria-label="Honey Money — наверх"><img src="assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
@@ -37,8 +40,9 @@
     <a href="#trust">Точность</a>
     <a href="#how">Как устроен</a>
   </nav>
+  <a class="nav__bank" href="/bank-demo/" title="ИИ-помощник менеджера банка — демо для банков"><span class="nav__bt">Для банков</span><span class="nav__bs">Банкам</span> ↗</a>
   <a class="nav__lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>
-  <button class="nav__journal" type="button" id="journalBtn" aria-label="Журнал решений">Журнал <b id="journalCount">0</b></button>
+  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="Мой кабинет"><span class="nav__t">Кабинет</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
 </header>
 
 <main id="top">
@@ -164,22 +168,22 @@
   <div class="foot__row">
     <p id="footNote">Данные — публичные раскрытия эмитентов. Оценки получены автоматически и не являются инвестиционной рекомендацией.</p>
     <p>Источник: <button type="button" class="link" id="srcBtn">news_scoring_report.html</button><br><label class="link">загрузить свой отчёт<input type="file" id="fileInput" accept=".html,.htm,text/html" hidden></label></p>
-    <p>Академия Финтеха ВТБ<br>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
+    <p>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
   </div>
+  <nav class="foot__legal" aria-label="Документы">
+    <a href="privacy/">Политика обработки персональных данных</a>
+    <a href="privacy/#cookies">Cookie и хранение данных в браузере</a>
+  </nav>
 </footer>
 
-<!-- ============ ЖУРНАЛ РЕШЕНИЙ ============ -->
-<aside class="drawer" id="drawer" aria-label="Журнал решений" hidden>
-  <div class="drawer__head">
-    <div><b>Журнал решений</b><span>каждое решение — с данными, на которых оно принято</span></div>
-    <button type="button" class="x" id="drawerClose" aria-label="Закрыть">×</button>
-  </div>
-  <ul class="jlist" id="jlist"></ul>
-  <button type="button" class="link" id="jclear">Очистить журнал</button>
-</aside>
-<div class="scrim" id="scrim" hidden></div>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- уведомление о cookie и локальном хранилище: показывается один раз -->
+<div class="consent" id="consent" role="region" aria-label="Уведомление о cookie" hidden>
+  <p>Рекламные и аналитические cookie не используем. В браузере хранятся только ваш кабинет и настройки. <a href="privacy/#cookies">Подробнее</a></p>
+  <button type="button" id="consentOk">Понятно</button>
+</div>
 
 <!-- Мани-компаньон: реагирует на действия и разделы -->
 <div class="buddy" id="buddy">
@@ -190,6 +194,7 @@
 
 <script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/report.js" defer></script>
+<script src="assets/js/cabinet.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="assets/js/fx.js" defer></script>
 </body>

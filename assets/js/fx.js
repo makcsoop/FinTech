@@ -200,12 +200,11 @@
   });
   addEventListener('mani:decide', (e) => {
     const d = e.detail.d;
-    const btn = $(`.decide [data-d="${d}"]`);
-    if (d === 'act') {
-      pose('coins', 3500); hop(); talk(tx('Записал в журнал. Решение ваше — я только подсказал.'), 2600);
-      if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, { n: 18, char: '₽' }); }
-    } else if (d === 'wait') { pose('zen', 3500); talk(tx('Подождём. Новость никуда не денется.'), 2400); }
-    else { pose('lying', 3500); talk(tx('Пропускаем. Это тоже решение.'), 2400); }
+    if (d === 'watch') {
+      const btn = $('#cabBtn') || $('.decide');
+      pose('coins', 3500); hop(); talk(tx('Слежу вместе с вами. График и новости по {t} — в кабинете.', { t: e.detail.t }), 2800);
+      if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { n: 18, char: '★' }); }
+    } else if (d === 'unwatch') { pose('lying', 3500); talk(tx('Больше не следим. Вернуть можно в любой момент.'), 2400); }
   });
 
   /* ============================================================

@@ -28,9 +28,10 @@ HTML = [
     ('<a href="#demo">Сигналы</a>', '<a href="#demo">Signals</a>'),
     ('<a href="#trust">Точность</a>', '<a href="#trust">Accuracy</a>'),
     ('<a href="#how">Как устроен</a>', '<a href="#how">How it works</a>'),
+    ('title="ИИ-помощник менеджера банка — демо для банков"><span class="nav__bt">Для банков</span><span class="nav__bs">Банкам</span>',
+     'title="AI assistant for bank managers — a demo for banks"><span class="nav__bt">For banks</span><span class="nav__bs">Banks</span>'),
     ('<a class="nav__lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>',
      '<a class="nav__lang" href="../" hreflang="ru" lang="ru" title="Русская версия">RU</a>'),
-    ('aria-label="Журнал решений">Журнал <b id="journalCount">', 'aria-label="Decision log">Log <b id="journalCount">'),
     ('<span class="caps">AI-агент для инвестиций</span>', '<span class="caps">AI agent for investors</span>'),
     ('<span class="live"><i></i>прототип · реальные данные</span>', '<span class="live"><i></i>prototype · real data</span>'),
     ('aria-label="Мани читает новости за вас"', 'aria-label="Mani reads the news for you"'),
@@ -69,13 +70,17 @@ HTML = [
      '<p id="footNote">Data: public issuer disclosures. Scores are generated automatically and are not investment advice.</p>'),
     ('<p>Источник: <button', '<p>Source: <button'),
     ('>загрузить свой отчёт<input', '>upload your own report<input'),
-    ('<p>Академия Финтеха ВТБ<br>', '<p>VTB Fintech Academy<br>'),
-    ('<aside class="drawer" id="drawer" aria-label="Журнал решений" hidden>', '<aside class="drawer" id="drawer" aria-label="Decision log" hidden>'),
-    ('<div><b>Журнал решений</b><span>каждое решение — с данными, на которых оно принято</span></div>',
-     '<div><b>Decision log</b><span>every decision, with the data it was based on</span></div>'),
-    ('aria-label="Закрыть"', 'aria-label="Close"'),
-    ('id="jclear">Очистить журнал</button>', 'id="jclear">Clear the log</button>'),
     ('aria-label="Мани — нажмите, чтобы узнать факт из отчёта"', 'aria-label="Mani — click for a fact from the report"'),
+    ('<b>Не является индивидуальной инвестиционной рекомендацией.</b><span class="iir__more"> Оценки Мани формируются автоматически и носят информационный характер. Решения и риски — ваши.</span>',
+     '<b>Not individual investment advice.</b><span class="iir__more"> Mani’s scores are generated automatically and are for information only. Decisions and risks are yours.</span>'),
+    ('aria-label="Мой кабинет"><span class="nav__t">Кабинет</span>', 'aria-label="My dashboard"><span class="nav__t">Dashboard</span>'),
+    ('<nav class="foot__legal" aria-label="Документы">', '<nav class="foot__legal" aria-label="Documents">'),
+    ('<a href="privacy/">Политика обработки персональных данных</a>', '<a href="privacy/">Privacy policy</a>'),
+    ('<a href="privacy/#cookies">Cookie и хранение данных в браузере</a>', '<a href="privacy/#cookies">Cookies and browser storage</a>'),
+    ('aria-label="Уведомление о cookie"', 'aria-label="Cookie notice"'),
+    ('<p>Рекламные и аналитические cookie не используем. В браузере хранятся только ваш кабинет и настройки. <a href="privacy/#cookies">Подробнее</a></p>',
+     '<p>We use no advertising or analytics cookies. Your browser keeps only your dashboard and settings. <a href="privacy/#cookies">Details</a></p>'),
+    ('<button type="button" id="consentOk">Понятно</button>', '<button type="button" id="consentOk">Got it</button>'),
     ('<script src="assets/js/i18n.js" defer></script>', '<script src="assets/js/i18n.en.js" defer></script>\n<script src="assets/js/i18n.js" defer></script>'),
 ]
 ALLOWED_RU = {'Русская версия'}                         # подпись ссылки на русскую версию
@@ -83,7 +88,7 @@ ALLOWED_RU = {'Русская версия'}                         # подп�
 
 def js_keys() -> list[str]:
     keys = []
-    for f in ('app.js', 'fx.js', 'report.js'):
+    for f in ('app.js', 'fx.js', 'report.js', 'cabinet.js'):
         src = (SITE / 'assets' / 'js' / f).read_text(encoding='utf-8')
         for m in re.finditer(r"\b(?:t|tx|tr|I18N\.t)\('((?:[^'\\]|\\.)*)'", src):
             if m.group(1) not in keys:
