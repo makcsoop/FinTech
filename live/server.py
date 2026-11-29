@@ -748,7 +748,7 @@ class Live:
                 "sources_active": len({c.source for c in claims}),
                 "items_total": len(claims),
                 "universe": UNIVERSE,
-                "ondemand": {"enabled": self.llm["enabled"], "days": OnDemand.DAYS, "board": "TQBR"},
+                "ondemand": {"enabled": self.llm["enabled"], "days": OnDemand.DAYS, "max_days": OnDemand.MAX_DAYS, "board": "TQBR"},
                 "llm": dict(self.llm, at=datetime.fromtimestamp(self.analyzed_at, timezone.utc).isoformat()
                             if self.analyzed_at else None),
                 "market": {"overall": self.view.market_overall, "narrative": self.view.narrative} if self.view else None,
@@ -779,7 +779,8 @@ class OnDemand:
     """Разбор любой акции Мосбиржи по запросу: GET /api/analyze?t=AFLT.
 
     Агент новостей модели раз в CYCLE_S оценивает бумаги своего списка (UNIVERSE, 18 штук). Любую
-    другую акцию TQBR Мани разбирает, когда о ней спросили: заголовки за ONDEMAND_DAYS из того же
+    другую акцию TQBR Мани разбирает, когда о ней спросили: заголовки за ONDEMAND_DAYS (7 дней; если по
+    бумаге меньше 3 заголовков — за ONDEMAND_MAX_DAYS, 14: у мелких бумаг новость раз в неделю — норма) из того же
     журнала сборщика, где компания названа в заголовке (live/tickers.py) → та же LLM, промпт на одну
     бумагу → карточка той же формы, что карточки живой ленты (cards.build_card).
 
@@ -788,7 +789,9 @@ class OnDemand:
     По бумаге из списка агента сначала отдаём его карточку из живой ленты — LLM не зовём.
     """
     TTL_S = int(os.environ.get("ONDEMAND_TTL_S", "1800"))
-    DAYS = int(os.environ.get("ONDEMAND_DAYS", "3"))
+    DAYS = int(os.environ.get("ONDEMAND_DAYS", "7"))
+    MAX_DAYS = max(DAYS, int(os.environ.get("ONDEMAND_MAX_DAYS", "14")))
+    MIN_HEADLINES = 3                       # меньше — расширяем окно до MAX_DAYS
     PER_HOUR = int(os.environ.get("ONDEMAND_PER_HOUR", "60"))
     MAX_HEADLINES = 30
     KEEP_S = 7 * 86400
@@ -801,7 +804,8 @@ class OnDemand:
         "(«сбережения» — не Сбербанк, «магнитная буря» — не Магнит, город Сургут — не Сургутнефтегаз), "
         "упоминание в общем перечне без новости о компании, обзор всего рынка — это не про компанию: такие номера "
         "верни в unrelated и в оценке не учитывай. Официальные источники главнее; пересказ без первоисточника — "
-        "неподтверждённый. Не путай описание уже прошедшего движения цены с новостью. Если заголовков про компанию "
+        "неподтверждённый. Не путай описание уже прошедшего движения цены с новостью. Учитывай давность: новость "
+        "недельной давности, скорее всего, уже в цене — её вес меньше свежей. Если заголовков про компанию "
         "нет — relevant: false. Отвечай строго JSON-объектом."
     )
 
@@ -892,10 +896,10 @@ class OnDemand:
             with self.lock:
                 self.running.pop(t, None)
 
-    def _select(self, t: str) -> list:
-        """Заголовки за DAYS, где компания названа: вес источника × тип × свежесть, без повторов."""
+    def _select(self, t: str, days: int) -> list:
+        """Заголовки за days, где компания названа: вес источника × тип × свежесть, без повторов."""
         now = time.time()
-        rows = [e for e in WATCH._journal(self.DAYS) if e["kind"] in news.KIND_MULT and LEX.mentions(t, e["title"])]
+        rows = [e for e in WATCH._journal(days) if e["kind"] in news.KIND_MULT and LEX.mentions(t, e["title"])]
         rank = lambda e: e["weight"] * news.KIND_MULT[e["kind"]] * 0.5 ** ((now - e["ts"]) / 3600 / 24)
         out, keys = [], set()
         for e in sorted(rows, key=rank, reverse=True):
@@ -910,8 +914,11 @@ class OnDemand:
 
     def _analyze(self, t: str) -> dict:
         name = WATCH.catalog[t].get("name") or t
-        rows = self._select(t)
-        res = {"at": time.time(), "name": name, "days": self.DAYS, "agent": None, "note": None, "why": None,
+        days = self.DAYS
+        rows = self._select(t, days)
+        if len(rows) < self.MIN_HEADLINES and self.MAX_DAYS > days:      # окно в карточке — то, где реально искали
+            rows, days = self._select(t, self.MAX_DAYS), self.MAX_DAYS
+        res = {"at": time.time(), "name": name, "days": days, "agent": None, "note": None, "why": None,
                "claims": [{k: e[k] for k in ("id", "ts", "source", "kind", "weight", "title", "url")} for e in rows]}
         if not rows:
             res["note"] = "nonews"
@@ -925,7 +932,7 @@ class OnDemand:
         v = LIVE.view
         if v and v.market_overall is not None:
             backdrop = f"\n\nФон рынка по оценке агента новостей: {v.market_overall:+.2f}. {v.narrative or ''}".rstrip()
-        user = (f"Бумага: {t} — {name} (акции на Мосбирже)\n\nЗаголовки за {self.DAYS} дн., где встречается название "
+        user = (f"Бумага: {t} — {name} (акции на Мосбирже)\n\nЗаголовки за {days} дн., где встречается название "
                 f"(номер | время МСК | источник | тип | вес | текст):\n" + "\n".join(lines) + backdrop +
                 "\n\nВерни JSON: {\"relevant\": true|false, \"unrelated\": [номера заголовков не про компанию], "
                 "\"s\": -1..1, \"c\": 0..1, \"why\": \"одна-две строки: какие новости и почему так\", "
