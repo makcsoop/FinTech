@@ -64,6 +64,7 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
     num = lambda x, d=2: _num(x, d, en)
     signed = lambda x, d=2: _signed(x, d, en)
     names = NAMES_EN if en else NAMES
+    name = ctx.get("name") or names.get(t, t)                          # бумаги вне списка агента — имя из каталога
     events_names = EVENT_EN if en else EVENT_RU
 
     def heads(n: int, form: str = "dat") -> str:
@@ -74,11 +75,16 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
 
     agent = (view.per_ticker.get(t) if view else None) or None
     cited = list(agent.get("claims") or []) if agent else []
-    # агент ссылается на любые заголовки из отбора, не только с тикером бумаги
+    # агент ссылается на любые заголовки из отбора, не только с тикером бумаги. Первыми идут те, где
+    # бумага названа в заголовке; фон (ставка ЦБ, нефть) — после заголовков по самой бумаге, чтобы
+    # главным в карточке не оказался заголовок не про неё (агент мог сослаться не на тот номер)
     by_id = dict(all_by_id or {})
     by_id.update({c.claim_id: c for c in claims})
-    ordered = [by_id[i] for i in cited if i in by_id] + \
-        sorted((c for c in claims if c.claim_id not in cited), key=lambda c: c.ts, reverse=True)
+    own_ids = {c.claim_id for c in claims}
+    cited_claims = [by_id[i] for i in dict.fromkeys(cited) if i in by_id]
+    about = [c for c in cited_claims if c.claim_id in own_ids or t in (c.tickers or [])]
+    backdrop = [c for c in cited_claims if c not in about]
+    ordered = about + sorted((c for c in claims if c.claim_id not in cited), key=lambda c: c.ts, reverse=True) + backdrop
     lead = ordered[0] if ordered else None
     title = tr(lead.title if lead else ((agent.get("titles") or [""])[0] if agent else ""))
 
@@ -116,7 +122,10 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
                                 + f" · {llm.get('model') or 'LLM'} · " + L(f"разбор в {at or '—'}.", f"analysed at {at or '—'}.")
                                 + (L(" Свежий цикл агента бумагу не упоминал — это последний разбор.",
                                      " The latest agent cycle did not mention this stock — this is its most recent analysis.")
-                                   if stale else ""), effect=""))
+                                   if stale else "") + (ctx.get("agent_note") or ""), effect=""))
+    elif ctx.get("no_score"):                                          # разбор по запросу объясняет сам
+        status, head, text = ctx["no_score"]
+        checks.append(dict(cls="info", status=status, title=head, text=text, effect=""))
     elif not llm.get("enabled"):
         checks.append(dict(cls="warn", status=L("нет ключа", "no key"), title=L("Агент новостей не запускался", "The news agent has not run"),
                            text=L("Нет ключа LLM — здесь «нет данных».", "No LLM key — “no data” here."), effect=""))
@@ -157,8 +166,9 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
     q = (ctx.get("quotes") or {}).get(t)
     if q and q.get("last"):
         chg = q.get("change")
-        checks.append(dict(cls="info", status="MOEX ISS", title=L("Цена на бирже", "Exchange price"),
-                           text=f"{names.get(t, t)} ({t}): {num(q['last'])} ₽"
+        checks.append(dict(cls="info", status="T-Invest" if q.get("delayed") is False else "MOEX ISS",
+                           title=L("Цена на бирже", "Exchange price"),
+                           text=f"{name} ({t}): {num(q['last'])} ₽"
                                 + (L(f", {signed(chg, 1)}% к прошлому закрытию", f", {signed(chg, 1)}% vs previous close") if chg is not None else "")
                                 + (f" · {q['time']}" if q.get("time") else "") + ".", effect=""))
     if view and view.market_overall is not None:
@@ -185,7 +195,7 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
     return {
         "id": t,
         "ticker": t,
-        "issuer": names.get(t, t),
+        "issuer": name,
         "target": L(f"акции {t}", f"{t} shares"),
         "kind": events_names.get(first_ok[0].event_type) if first_ok else
                 L(f"{heads(len(ordered), 'nom')} по бумаге", f"{heads(len(ordered))} on the stock"),

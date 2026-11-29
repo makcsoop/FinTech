@@ -366,7 +366,10 @@
      Сервера нет (GitHub Pages, file://, tools/serve.py) — null, сайт остаётся на отчёте. */
   const API = (new URLSearchParams(location.search).get('api') || '').replace(/\/$/, '');
   /** адрес API: свой сервер (с английской страницы — на уровень выше) или ?api=…; язык — параметром */
-  const apiUrl = (path) => (API ? API + '/' : I18N.base) + path + (I18N.lang === 'en' ? '?lang=en' : '');
+  const apiUrl = (path, query) => {
+    const q = [query, I18N.lang === 'en' ? 'lang=en' : ''].filter(Boolean).join('&');
+    return (API ? API + '/' : I18N.base) + path + (q ? '?' + q : '');
+  };
   async function loadLive() {
     if (!API && !/^https?:/.test(location.protocol)) return null;
     try {
@@ -387,13 +390,16 @@
   }
 
   /** Отчёт + живая лента: демо и первый экран — на живых карточках, раздел «Точность» — из отчёта. */
+  /** Карточка живой ленты (или разбора по запросу, /api/analyze) → пункт консоли */
+  function liveItem(c) {
+    const it = Object.assign({ explain: [], checks: [], watch: [], opinions: [] }, c);
+    it.strength = strength(it.score);
+    it.dateKey = dateKey(it.date);
+    return it;
+  }
+
   function withLive(report, live) {
-    const items = live.cards.map((c) => {
-      const it = Object.assign({ explain: [], checks: [], watch: [], opinions: [] }, c);
-      it.strength = strength(it.score);
-      it.dateKey = dateKey(it.date);
-      return it;
-    });
+    const items = live.cards.map(liveItem);
     return Object.assign({}, report, {
       live, items,
       byId: Object.fromEntries(items.map((it) => [it.id, it])),
@@ -415,5 +421,5 @@
     return (n < 0 ? '−' : '') + s;
   }
 
-  window.HMReport = { load, parse, parseFile, fmt, strength, loadLive, loadPrices, withLive };
+  window.HMReport = { load, parse, parseFile, fmt, strength, loadLive, loadPrices, withLive, liveItem, apiUrl };
 })();
