@@ -160,8 +160,9 @@
     $('#tickerTrack').style.setProperty('--dur', Math.max(30, list.length * 3.2) + 's');
   }
   function openFromOutside(e) {
-    const b = e.target.closest('[data-id]'); if (!b) return;
-    ask(b.dataset.id);
+    const b = e.target.closest('[data-id], [data-any]'); if (!b) return;
+    if (b.dataset.id) ask(b.dataset.id);
+    else analyzeAny(b.dataset.any, b.dataset.name);                 // бумаги без разбора — разбор по запросу
     $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
   $('#tickerTrack').addEventListener('click', openFromOutside);
@@ -175,8 +176,10 @@
   function tapeItem(p) {
     const tone = p.change == null || p.change === 0 ? 'neu' : p.change > 0 ? 'pos' : 'neg';
     const open = R && R.byId && R.byId[p.ticker];          // по бумаге есть разбор Мани — клик открывает его
-    const tag = open ? 'button' : 'span';
-    const attrs = open ? ` type="button" data-id="${esc(p.ticker)}" title="${esc(tx('{name} — открыть разбор Мани', { name: p.name }))}"` : ` title="${esc(p.name)}"`;
+    const any = !open && isLive() && TICK.test(p.ticker);  // нет разбора — клик просит Мани разобрать бумагу
+    const tag = open || any ? 'button' : 'span';
+    const attrs = open ? ` type="button" data-id="${esc(p.ticker)}" title="${esc(tx('{name} — открыть разбор Мани', { name: p.name }))}"`
+      : any ? ` type="button" data-any="${esc(p.ticker)}" data-name="${esc(p.name)}" title="${esc(tx('{name} — попросить Мани разобрать', { name: p.name }))}"` : ` title="${esc(p.name)}"`;
     return `<${tag} class="tk-i ${tone}${open ? ' has' : ''}" data-tk="${esc(p.ticker)}" data-last="${p.last}"${attrs}><b>${esc(p.ticker)}</b>`
       + `<span class="num">${priceFmt(p.last)}&nbsp;₽</span><i>${tone === 'pos' ? '▲' : tone === 'neg' ? '▼' : '•'}</i><small>${chgFmt(p.change)}</small></${tag}>`;
   }

@@ -285,4 +285,5 @@ window.HM_EN = {
   'Агент новостей сам следит за 18 крупнейшими бумагами, остальные Мани разбирает по запросу — нажмите «Разобрать».': 'The news agent tracks the 18 largest stocks on its own; Mani analyses any other stock on request. Click “Analyse”.',
   'Мани прочитает новости по бумаге и даст оценку': 'Mani will read the news on this stock and score it',
   'Найдено по названию компании из каталога Мосбиржи — возможны случайные совпадения': 'Matched by the company name from the Moscow Exchange catalogue; accidental matches are possible',
+  '{name} — попросить Мани разобрать': '{name}: ask Mani to analyse it',
 };
