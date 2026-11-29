@@ -77,7 +77,7 @@ ALIASES: Dict[str, List[str]] = {
     "UPRO": [r"юнипро\w*", r"unipro"],
     "TRNF": [r"транснефт\w*", r"transneft"],
     "BSPB": [r"банк\w*\s+[«\"]?санкт[-‑]петербург\w*", r"!БСПБ"],
-    "CBOM": [r"!МКБ", r"московск\w*\s+кредитн\w*\s+банк\w*"],
+    "CBOM": [r"!МКБ(?![-‑]?\s*\d)", r"московск\w*\s+кредитн\w*\s+банк\w*"],
     "SVCB": [r"совкомбанк\w*", r"sovcombank"],
     "FLOT": [r"совкомфлот\w*", r"sovcomflot"],
     "SGZH": [r"сегеж\w*", r"segezha"],

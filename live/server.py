@@ -559,7 +559,7 @@ class Watch:
                                     continue
                                 url = c.get("origin_url") or ""
                                 rows.append({"id": c.get("claim_id"), "ts": int(datetime.fromisoformat(ts).timestamp()),
-                                             "title": title[:300], "source": c.get("source") or "",
+                                             "title": title[:300], "_n": tickers.norm(title[:300]), "source": c.get("source") or "",
                                              "url": url if url.startswith(("https://", "http://")) else None,
                                              "kind": c.get("source_kind") or "news",
                                              "weight": float(c.get("source_weight") or 0.5)})
@@ -593,12 +593,12 @@ class Watch:
             except Exception as e:
                 candles, err = [], public_error(e)
             # метки сборщика (подстрока: «сбер» в «сбережениях») не используем — только название в заголовке
-            exact = LEX.curated(t)
+            exact, pat = LEX.curated(t), LEX.pattern(t)
             events = []
-            for e in sorted(journal, key=lambda x: -x["ts"]):
+            for e in sorted(journal, key=lambda x: -x["ts"]) if pat else []:
                 if len(events) >= self.MAX_EVENTS:
                     break
-                if LEX.mentions(t, e["title"]):
+                if pat.search(e["_n"]):
                     events.append({"id": e["id"], "ts": e["ts"], "title": tr(e["title"]), "source": e["source"],
                                    "url": e["url"], "match": "ticker" if exact else "name"})
             with self.lock:
@@ -748,7 +748,8 @@ class Live:
                 "sources_active": len({c.source for c in claims}),
                 "items_total": len(claims),
                 "universe": UNIVERSE,
-                "ondemand": {"enabled": self.llm["enabled"], "days": OnDemand.DAYS, "max_days": OnDemand.MAX_DAYS, "board": "TQBR"},
+                "ondemand": {"enabled": self.llm["enabled"], "days": OnDemand.DAYS, "max_days": OnDemand.MAX_DAYS,
+                             "ttl_s": OnDemand.TTL_S, "board": "TQBR"},
                 "llm": dict(self.llm, at=datetime.fromtimestamp(self.analyzed_at, timezone.utc).isoformat()
                             if self.analyzed_at else None),
                 "market": {"overall": self.view.market_overall, "narrative": self.view.narrative} if self.view else None,
@@ -793,6 +794,8 @@ class OnDemand:
     MAX_DAYS = max(DAYS, int(os.environ.get("ONDEMAND_MAX_DAYS", "14")))
     MIN_HEADLINES = 3                       # меньше — расширяем окно до MAX_DAYS
     PER_HOUR = int(os.environ.get("ONDEMAND_PER_HOUR", "60"))
+    PER_CLIENT_HOUR = int(os.environ.get("ONDEMAND_PER_CLIENT_HOUR", "15"))   # один посетитель не съедает весь лимит
+    QUOTE_TTL_S = 30
     MAX_HEADLINES = 30
     KEEP_S = 7 * 86400
     FILE = CACHE / "ondemand.json"
@@ -814,6 +817,8 @@ class OnDemand:
         self.running: dict = {}                 # тикер → когда начали
         self.calls: list = []                   # время вызовов LLM за последний час
         self.errors: dict = {}                  # тикер → (время, ошибка)
+        self.clients: dict = {}                 # посетитель (IP) → время запущенных им разборов за час
+        self.quotes: dict = {}                  # тикер → (время, цена) — карточку открывают много раз
         try:
             self.cache = json.loads(self.FILE.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -824,7 +829,7 @@ class OnDemand:
             return bool((self.cache.get(t) or {}).get("agent"))
 
     # ---------- запрос ----------
-    def request(self, t: str, lang: str) -> dict:
+    def request(self, t: str, lang: str, client: str = "") -> dict:
         en = lang == "en"
         L = (lambda ru, eng: eng) if en else (lambda ru, eng: ru)
         WATCH._load_catalog()
@@ -846,7 +851,13 @@ class OnDemand:
                 if err and now - err[0] < 60:                          # только что упало — не долбим LLM
                     if not hit:
                         return {"ok": False, "status": "error", "ticker": t, "error": err[1] if not en else "The agent did not respond"}
+                elif not self._client_ok(client, now):
+                    if not hit:
+                        return {"ok": False, "status": "busy", "ticker": t,
+                                "error": L("Вы запросили много разборов подряд — попробуйте чуть позже",
+                                           "You have requested many analyses in a row, try again a bit later")}
                 elif self._budget_ok(now):
+                    self.clients.setdefault(client, []).append(now)
                     self.running[t] = now
                     threading.Thread(target=self._run, args=(t,), daemon=True, name=f"ondemand-{t}").start()
                 elif not hit:
@@ -859,6 +870,23 @@ class OnDemand:
                     "started_at": started, "days": self.DAYS}
         return {"ok": True, "status": "done", "ticker": t, "source": "ondemand", "card": self.card(t, hit, lang),
                 "fresh": fresh}
+
+    def _client_ok(self, client: str, now: float) -> bool:
+        for k in [k for k, v in self.clients.items() if not v or v[-1] < now - 3600]:
+            del self.clients[k]
+        times = [x for x in self.clients.get(client, []) if x > now - 3600]
+        if times:
+            self.clients[client] = times
+        return len(times) < self.PER_CLIENT_HOUR
+
+    def _quote(self, t: str):
+        now = time.time()
+        hit = self.quotes.get(t)
+        if hit and now - hit[0] < self.QUOTE_TTL_S:
+            return hit[1]
+        q = WATCH._quotes([t])
+        self.quotes[t] = (now, q)
+        return q
 
     def _budget_ok(self, now: float) -> bool:
         self.calls = [x for x in self.calls if x > now - 3600]
@@ -882,8 +910,9 @@ class OnDemand:
                 self.cache = {k: v for k, v in self.cache.items() if now - v.get("at", 0) < self.KEEP_S}
                 self.cache[t] = res
                 self.errors.pop(t, None)
-                snap = json.dumps(self.cache, ensure_ascii=False)
-            self.FILE.write_text(snap, encoding="utf-8")
+                tmp = self.FILE.with_suffix(".tmp")
+                tmp.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
+                os.replace(tmp, self.FILE)                    # недописанный файл не заменит рабочий
             if res.get("agent"):
                 WATCH.verdict(t, res["at"], res["agent"])
             log.info("разбор по запросу %s: %d заголовков → %s", t, len(res["claims"]),
@@ -899,7 +928,10 @@ class OnDemand:
     def _select(self, t: str, days: int) -> list:
         """Заголовки за days, где компания названа: вес источника × тип × свежесть, без повторов."""
         now = time.time()
-        rows = [e for e in WATCH._journal(days) if e["kind"] in news.KIND_MULT and LEX.mentions(t, e["title"])]
+        pat = LEX.pattern(t)
+        if not pat:
+            return []
+        rows = [e for e in WATCH._journal(days) if e["kind"] in news.KIND_MULT and pat.search(e["_n"])]
         rank = lambda e: e["weight"] * news.KIND_MULT[e["kind"]] * 0.5 ** ((now - e["ts"]) / 3600 / 24)
         out, keys = [], set()
         for e in sorted(rows, key=rank, reverse=True):
@@ -992,12 +1024,11 @@ class OnDemand:
                 "nokey": (L("нет ключа", "no key"), L("Агент новостей не запускался", "The news agent has not run"),
                           L("Нет ключа LLM — здесь «нет данных».", "No LLM key — “no data” here.")),
                 "irrelevant": (L("не про компанию", "not about the company"), L("Новостей о компании нет", "No news about the company"),
-                               L(f"Нашлось заголовков со схожими словами — но, по словам агента, они не про компанию. ", 
-                                 "Some headlines contain similar words, but the agent says they are not about the company. ")
-                               + (why if why else "") + L(" Итог — «нет данных».", " Result: “no data”.")),
+                               L("Нашлись заголовки со схожими словами, но, по словам агента, они не про компанию — «нет данных».",
+                                 "Some headlines contain similar words, but the agent says they are not about the company — “no data”.")),
             }.get(hit.get("note") or "nonews")
         ctx = {"now": datetime.now(timezone.utc), "lang": lang, "tr": TRANSLATOR.get,
-               "quotes": WATCH._quotes([t]), "llm": dict(LIVE.llm, error=None),
+               "quotes": self._quote(t), "llm": dict(LIVE.llm, error=None),
                "name": (cards.NAMES_EN.get(t) or tr(hit.get("name") or t)) if en else (cards.NAMES.get(t) or hit.get("name") or t),
                "no_score": no_score,
                "agent_note": L(f" Разбор по запросу: {heads} за {days} дн., где названа компания.",
@@ -1059,6 +1090,14 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
 
+    def client(self) -> str:
+        """Адрес посетителя: X-Forwarded-For верим только от локального прокси (Caddy на том же сервере)."""
+        ip = self.client_address[0]
+        fwd = self.headers.get("X-Forwarded-For")
+        if fwd and ip in ("127.0.0.1", "::1"):
+            ip = fwd.split(",")[0].strip()
+        return ip
+
     def do_GET(self):
         path, _, query = self.path.partition("?")
         lang = "en" if "lang=en" in query.split("&") else "ru"
@@ -1080,7 +1119,7 @@ class Handler(SimpleHTTPRequestHandler):
             t = ((parse_qs(query).get("t") or [""])[0]).strip().upper()
             if not re.fullmatch(r"[A-Z0-9]{1,12}", t):
                 return self._json({"ok": False, "status": "unknown", "error": "нужен тикер, например ?t=AFLT"}, 400)
-            return self._json(ONDEMAND.request(t, lang))
+            return self._json(ONDEMAND.request(t, lang, self.client()))
         if path == "/api/health":
             s = LIVE.snapshot()
             return self._json({"ok": True, "status": s.get("status"), "cards": len(s.get("cards", [])),

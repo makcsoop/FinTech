@@ -47,7 +47,19 @@
   let catalogP = null;
   const EXTRA = {};                // разобранные по запросу за этот визит: тикер → пункт консоли
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const anyDays = () => (R && R.live && R.live.ondemand && R.live.ondemand.days) || 3;
+  const anyDays = () => {
+    const o = (R && R.live && R.live.ondemand) || {};
+    const d = o.days || 7; const mx = o.max_days || 14;
+    return mx > d ? `${d}–${mx}` : String(d);
+  };
+  /** разбор по запросу старше срока кэша сервера — спросим заново (сервер ответит свежим) */
+  const expired = (it) => !!(it && it.ondemand && Date.now() / 1000 - (it.analyzed_ts || 0)
+    > ((R && R.live && R.live.ondemand && R.live.ondemand.ttl_s) || 1800));
+  /** открыть разбор: устаревший разбор по запросу — обновить, остальное — как раньше */
+  function openItem(id, opts) {
+    const it = R && R.byId[id];
+    if (expired(it)) analyzeAny(id, it.issuer, opts); else ask(id, opts);
+  }
   const hm = (iso) => new Date(iso).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 
   function toast(msg) {
@@ -161,7 +173,7 @@
   }
   function openFromOutside(e) {
     const b = e.target.closest('[data-id], [data-any]'); if (!b) return;
-    if (b.dataset.id) ask(b.dataset.id);
+    if (b.dataset.id) openItem(b.dataset.id);
     else analyzeAny(b.dataset.any, b.dataset.name);                 // бумаги без разбора — разбор по запросу
     $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   }
@@ -268,7 +280,7 @@
     }).join('');
     $$('.ticket').forEach((b) => b.classList.toggle('sel', !!current && b.dataset.id === current.id));
   }
-  $('#tickets').addEventListener('click', (e) => { const b = e.target.closest('.ticket'); if (b) ask(b.dataset.id, { scroll: true }); });
+  $('#tickets').addEventListener('click', (e) => { const b = e.target.closest('.ticket'); if (b) openItem(b.dataset.id, { scroll: true }); });
 
   /* ---------- поиск с подсказками ---------- */
   const q = $('#q'); const sug = $('#suggest');
@@ -355,7 +367,7 @@
     e.preventDefault(); choose(li.dataset.id ? { id: li.dataset.id } : { t: li.dataset.t, name: $('b', li).textContent });
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('#search')) sug.hidden = true; });
-  function pick(id) { sug.hidden = true; q.value = ''; q.blur(); ask(id, { scroll: true }); }
+  function pick(id) { sug.hidden = true; q.value = ''; q.blur(); openItem(id, { scroll: true }); }
   function choose(s) {
     if (s.id) { pick(s.id); return; }
     sug.hidden = true; q.value = ''; q.blur(); analyzeAny(s.t, s.name, { scroll: true });
@@ -431,7 +443,7 @@
   async function analyzeAny(t, name, opts) {
     t = String(t || '').toUpperCase();
     if (!R || !isLive() || !TICK.test(t)) return;
-    if (R.byId[t] && !R.byId[t].stale) { ask(t, opts); return; }
+    if (R.byId[t] && !R.byId[t].stale && !expired(R.byId[t])) { ask(t, opts); return; }
     const tok = ++runToken;
     current = null;
     $$('.ticket').forEach((b) => b.classList.toggle('sel', false));
@@ -631,7 +643,7 @@
   });
   window.addEventListener('hm:open', (e) => {
     const id = e.detail && e.detail.id; if (!R) return;
-    if (R.byId[id]) ask(id);
+    if (R.byId[id]) openItem(id);
     else if (isLive() && TICK.test(id || '')) analyzeAny(id);            // кабинет: «Разобрать» любую акцию
     else return;
     $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -775,14 +787,16 @@
       if (current && R.byId[current.id]) current = R.byId[current.id];
       return;
     }
-    const id = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+    const raw = decodeURIComponent(location.hash.slice(1));
+    const id = raw.toUpperCase();
+    const section = !!raw && !!document.getElementById(raw);       // #demo, #how, #trust, #top — разделы страницы
     const first = () => { if (scenarios.length) ask(scenarios[0].id, { silent: true }); };
-    if (R.byId[id]) ask(id);
-    else if (isLive() && TICK.test(id) && id !== 'CABINET') {      // ссылка на разбор любой акции: #VKCO
+    if (R.byId[id] && !section) ask(id);
+    else if (isLive() && TICK.test(id) && id !== 'CABINET' && !section) {   // ссылка на разбор любой акции: #VKCO
       analyzeAny(id, null, { fallback: first });
       $('#demo').scrollIntoView({ block: 'start' });
     } else first();
-    if (R.byId[id]) $('#demo').scrollIntoView({ block: 'start' });
+    if (R.byId[id] && !section) $('#demo').scrollIntoView({ block: 'start' });
   }
   $('#srcBtn').addEventListener('click', () => {
     if (!R) return;

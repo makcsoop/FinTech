@@ -166,7 +166,8 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
     q = (ctx.get("quotes") or {}).get(t)
     if q and q.get("last"):
         chg = q.get("change")
-        checks.append(dict(cls="info", status="MOEX ISS", title=L("Цена на бирже", "Exchange price"),
+        checks.append(dict(cls="info", status="T-Invest" if q.get("delayed") is False else "MOEX ISS",
+                           title=L("Цена на бирже", "Exchange price"),
                            text=f"{name} ({t}): {num(q['last'])} ₽"
                                 + (L(f", {signed(chg, 1)}% к прошлому закрытию", f", {signed(chg, 1)}% vs previous close") if chg is not None else "")
                                 + (f" · {q['time']}" if q.get("time") else "") + ".", effect=""))
