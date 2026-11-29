@@ -22,17 +22,20 @@
     return root + p + (lang === 'en' ? (p.includes('?') ? '&' : '?') + 'lang=en' : '');
   };
   const TICK = /^[A-Z0-9]{1,8}$/;
+  // кабинет — только бумаги, которые разбирает агент новостей (по ним есть оценки Мани)
+  const AGENT = new Set(['SBER', 'LKOH', 'ROSN', 'GAZP', 'VTBR', 'YDEX', 'PLZL', 'NVTK', 'X5', 'GMKN', 'MGNT', 'ALRS', 'AFLT', 'CHMF', 'NLMK', 'MOEX', 'SNGSP', 'MTSS']);
   const PERIODS = [[1, tx('1 день')], [3, tx('3 дня')], [7, tx('неделя')], [14, tx('2 недели')], [30, tx('месяц')]];
   const HOUR = 3600; const DAY = 86400;
 
   /* ---------- состояние: что закреплено — переживает перезагрузку ---------- */
-  let list = (store.get('watch', []) || []).filter((x) => x && TICK.test(x.t));
+  const stored = store.get('watch', []) || [];
+  let list = stored.filter((x) => x && TICK.test(x.t) && AGENT.has(x.t));
+  if (list.length !== stored.length) store.set('watch', list);   // бумаги без разбора Мани убираем
   let sel = store.get('watch.sel', null);
   let days = store.get('watch.days', 7);
   let picked = null;                  // выбранная новость: { t, id }
   let data = {};                      // тикер → ответ /api/watch
   let universe = [];                  // бумаги, которые читает Мани: [{ ticker, name }]
-  let catalog = [];                   // все акции Мосбиржи (TQBR)
   let meta = { source: null, delayed: true };
   let prices = {};
   let apiDown = false;
@@ -44,7 +47,7 @@
   try { localStorage.removeItem('hm.journal'); } catch (e) { /* журнала решений больше нет */ }
   const save = () => { store.set('watch', list); window.dispatchEvent(new CustomEvent('hm:watch')); renderCount(); };
   function add(t, quiet) {
-    if (!TICK.test(t) || has(t)) return false;
+    if (!AGENT.has(t) || has(t)) return false;
     list.push({ t, at: Date.now() }); save();
     if (!quiet) toast(tx('Следим за {t}: график и новости — в кабинете.', { t }));
     return true;
@@ -73,7 +76,7 @@
       : d.toLocaleString(LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   };
   const firstLine = (s) => { const l = String(s || '').split('\n').map((x) => x.trim()).filter(Boolean)[0] || ''; return l.length > 160 ? l.slice(0, 158) + '…' : l; };
-  const nameOf = (t) => (data[t] && data[t].name) || (catalog.find((u) => u.ticker === t) || universe.find((u) => u.ticker === t) || {}).name || t;
+  const nameOf = (t) => (data[t] && data[t].name) || (universe.find((u) => u.ticker === t) || {}).name || t;
   const isAgent = (t) => universe.some((u) => u.ticker === t);
 
   /** Цена до новости и после: свеча — час торгов, [начало, начало + 1 ч) */
@@ -107,7 +110,7 @@
           <div class="cab__per" role="radiogroup" aria-label="${tx('Период графика')}">${PERIODS.map(([d, l]) => `<button type="button" role="radio" data-days="${d}">${l}</button>`).join('')}</div>
         </div>
         <div class="cab__pick" id="cabPick" hidden>
-          <input type="search" id="cabQ" placeholder="${tx('Любая акция Мосбиржи: тикер или название')}" aria-label="${tx('Найти бумагу')}" autocomplete="off">
+          <input type="search" id="cabQ" placeholder="${tx('Тикер или название — 18 бумаг, которые разбирает Мани')}" aria-label="${tx('Найти бумагу')}" autocomplete="off">
           <div class="cab__chips" id="cabChips"></div>
         </div>
         <div class="cab__body" id="cabBody"></div>
@@ -151,9 +154,9 @@
   function chipsHTML(q) {
     const low = q.toLowerCase().replace(/ё/g, 'е');
     const norm = (x) => x.toLowerCase().replace(/ё/g, 'е');
-    const all = catalog.length ? catalog : universe;
+    const all = universe.length ? universe : [...AGENT].map((t) => ({ ticker: t, name: t }));
     let rows;
-    if (!low) rows = universe;
+    if (!low) rows = all;
     else {
       const rank = (u) => { const t = u.ticker.toLowerCase(); const n = norm(u.name);
         return t === low ? 0 : t.startsWith(low) ? 1 : n.startsWith(low) ? 2 : n.split(/[\s«»"-]+/).some((w) => w.startsWith(low)) ? 3 : t.includes(low) || n.includes(low) ? 4 : 9; };
@@ -162,12 +165,10 @@
     const chips = rows.map((u) => {
       const p = prices[u.ticker];
       return `<button type="button" class="cchip ${has(u.ticker) ? 'on' : ''}" data-t="${esc(u.ticker)}" aria-pressed="${has(u.ticker)}">
-        <i>${has(u.ticker) ? '★' : '☆'}</i><b>${esc(u.ticker)}</b><span>${esc(u.name)}</span>${isAgent(u.ticker) && low ? `<em class="cchip__m" title="${tx('Эту бумагу оценивает Мани')}">${tx('Мани')}</em>` : ''}${p && p.change != null ? `<small class="${tone(p.change)}">${chg(p.change)}</small>` : ''}</button>`;
+        <i>${has(u.ticker) ? '★' : '☆'}</i><b>${esc(u.ticker)}</b><span>${esc(u.name)}</span>${p && p.change != null ? `<small class="${tone(p.change)}">${chg(p.change)}</small>` : ''}</button>`;
     }).join('');
-    if (!rows.length) return `<p class="cab__none">${tx('Не нашёл такую акцию на Мосбирже. Попробуйте тикер, например SMLT.')}</p>`;
-    const more = !low && catalog.length > universe.length
-      ? `<p class="cab__more">${tx('Это бумаги, которые читает Мани. Ещё {n} акций Мосбиржи — найдите через поиск выше.', { n: catalog.length - universe.length })}</p>` : '';
-    return chips + more;
+    if (!rows.length) return `<p class="cab__none">${tx('Мани разбирает только 18 крупнейших бумаг Мосбиржи — такой среди них нет.')}</p>`;
+    return chips;
   }
 
   function renderBody() {
@@ -407,13 +408,12 @@
     const my = ++seq;                 // ответ на устаревший запрос (список уже поменялся) не рисуем
     try {
       const [w, p] = await Promise.all([
-        fetch(API(`/api/watch?t=${encodeURIComponent(ts.join(','))}&days=${days}${catalog.length ? '' : '&catalog=1'}`), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
+        fetch(API(`/api/watch?t=${encodeURIComponent(ts.join(','))}&days=${days}`), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
         fetch(API('/api/prices'), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       if (my !== seq) return;
       apiDown = false;
-      universe = w.universe || universe;
-      if (w.catalog) catalog = w.catalog;
+      universe = (w.universe || universe).filter((u) => AGENT.has(u.ticker));
       meta = { source: w.source, delayed: w.delayed };
       data = Object.fromEntries((w.items || []).map((x) => [x.ticker, x]));
       prices = p && p.items ? Object.fromEntries(p.items.map((x) => [x.ticker, x])) : prices;
@@ -432,7 +432,7 @@
     try {
       const L = await fetch(API('/api/live'), { cache: 'no-store' }).then((r) => r.json());
       const names = Object.fromEntries((L.cards || []).map((c) => [c.ticker, c.issuer]));
-      universe = (L.universe || []).map((t) => ({ ticker: t, name: names[t] || t }));
+      universe = (L.universe || []).filter((t) => AGENT.has(t)).map((t) => ({ ticker: t, name: names[t] || t }));
     } catch (e) { /* сервера нет — список пустой */ }
   }
 
@@ -440,7 +440,7 @@
   const isOpen = () => !$('#cab').hidden;
   let lastFocus = null;
   function open(t) {
-    if (t && TICK.test(t)) { add(t, true); sel = t; }
+    if (t && AGENT.has(t)) { add(t, true); sel = t; }
     lastFocus = document.activeElement;
     $('#cab').hidden = false; document.documentElement.classList.add('cab-open');
     if (location.hash !== '#cabinet') history.replaceState(null, '', location.pathname + location.search + '#cabinet');
@@ -465,7 +465,7 @@
   function fromHash() {
     const m = /^#cabinet(?:=([A-Za-z0-9,]*))?$/.exec(location.hash);
     if (!m) return;
-    const got = (m[1] || '').toUpperCase().split(',').filter((t) => TICK.test(t));
+    const got = (m[1] || '').toUpperCase().split(',').filter((t) => AGENT.has(t));
     const n = got.filter((t) => add(t, true)).length;
     open();
     if (n) toast(tx('Добавил из ссылки: {n} {p}', { n, p: plural(n, ['бумагу', 'бумаги', 'бумаг'], ['stock', 'stocks']) }));
@@ -481,5 +481,5 @@
     $('#consentOk').addEventListener('click', () => { store.set('notice', NOTICE); consent.hidden = true; });
   }
 
-  window.HMWatch = { has, toggle, open, list: () => list.map((x) => x.t), since: (t) => { const s0 = since(t); return s0 ? s0 * 1000 : null; } };
+  window.HMWatch = { has, can: (t) => AGENT.has(t), toggle, open, list: () => list.map((x) => x.t), since: (t) => { const s0 = since(t); return s0 ? s0 * 1000 : null; } };
 })();

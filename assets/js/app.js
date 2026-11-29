@@ -239,7 +239,7 @@
     renderTicketList();
     $('#demoAside').innerHTML = tx('Настоящие раскрытия из отчёта — <b>{n} новостей</b>. Выберите пример или найдите свою.', { n: R.items.length });
   }
-  const watchT = (it) => { const t = it && window.HMWatch ? ticker(it) : null; return t && /^[A-Z0-9]{1,8}$/.test(t) ? t : null; };
+  const watchT = (it) => { const t = it && window.HMWatch ? ticker(it) : null; return t && window.HMWatch.can(t) ? t : null; };
   const watched = (it) => { const t = watchT(it); return !!t && window.HMWatch.has(t); };
   const watchBtn = (it) => { const t = watchT(it); if (!t) return '';
     const on = window.HMWatch.has(t);
@@ -426,7 +426,7 @@
   function decideHTML(it) {
     const t = watchT(it);
     const share = `<button type="button" class="ghost" data-act="link">${tx('Поделиться разбором')}</button>`;
-    if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('У этой новости нет акции на Мосбирже, за которой можно следить.')}</small></div>`;
+    if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('Следить можно за 18 бумагами, которые разбирает Мани. Эта новость — не про них.')}</small></div>`;
     if (!window.HMWatch.has(t)) return `<div class="decide" id="decide"><span>${tx('Следить за {t}?', { t })}</span>
         <div class="decide__btns"><button type="button" class="main" data-d="watch">★ ${tx('Следить')}</button>${share}</div>
         <small>${tx('Бумага попадёт в кабинет: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.')}</small></div>`;

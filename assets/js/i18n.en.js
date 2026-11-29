@@ -236,11 +236,7 @@ window.HM_EN = {
   'Добавил из ссылки: {n} {p}': 'Added from the link: {n} {p}',
   // кабинет: любая акция Мосбиржи
   'месяц': 'month',
-  'Любая акция Мосбиржи: тикер или название': 'Any Moscow Exchange stock: ticker or name',
   'Не является индивидуальной инвестиционной рекомендацией.': 'Not individual investment advice.',
-  'Эту бумагу оценивает Мани': 'Mani scores this stock',
-  'Не нашёл такую акцию на Мосбирже. Попробуйте тикер, например SMLT.': 'No such stock on the Moscow Exchange. Try a ticker, e.g. SMLT.',
-  'Это бумаги, которые читает Мани. Ещё {n} акций Мосбиржи — найдите через поиск выше.': 'These are the stocks Mani reads. {n} more Moscow Exchange stocks: find them with the search above.',
   'Найдите любую акцию Мосбиржи или нажмите на бумагу ниже, чтобы закрепить её. Мани покажет новости по ней и как менялась цена до и после каждой новости.': 'Find any Moscow Exchange stock or click one below to pin it. Mani will show its news and how the price moved before and after each story.',
   'эту бумагу пока не оценивает': 'doesn’t score this stock yet',
   'Агент новостей Honey Money читает только 18 крупнейших бумаг. По остальным показываем цену и новости с упоминанием компании.': 'The Honey Money news agent reads only the 18 largest stocks. For the rest we show the price and news that mention the company.',
@@ -255,7 +251,6 @@ window.HM_EN = {
   'Цены и графики — T-Invest API, без задержки.': 'Prices and charts: T-Invest API, real time.',
   // «Следить» вместо журнала решений
   'Поделиться разбором': 'Share this analysis',
-  'У этой новости нет акции на Мосбирже, за которой можно следить.': 'This news has no Moscow Exchange stock to follow.',
   'Следить за {t}?': 'Follow {t}?',
   'Бумага попадёт в кабинет: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.': 'The stock goes to your dashboard: a price chart marking when you started following it, plus new headlines. Mani does not trade.',
   'Вы следите за {t}': 'You follow {t}',
@@ -274,4 +269,7 @@ window.HM_EN = {
   'вы следите': 'following',
   'Вы начали следить: {at}': 'You started following: {at}',
   'Здесь вы начали следить': 'You started following here',
+  'Следить можно за 18 бумагами, которые разбирает Мани. Эта новость — не про них.': 'You can follow the 18 stocks Mani analyses. This news is not about one of them.',
+  'Тикер или название — 18 бумаг, которые разбирает Мани': 'Ticker or name: the 18 stocks Mani analyses',
+  'Мани разбирает только 18 крупнейших бумаг Мосбиржи — такой среди них нет.': 'Mani analyses only the 18 largest Moscow Exchange stocks, and this one is not among them.',
 };
