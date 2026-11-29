@@ -41,6 +41,13 @@
   let runToken = 0;
   let scenarios = [];
   const isLive = () => !!(R && R.live);
+  /* любая акция Мосбиржи: разбор по запросу (/api/analyze) */
+  const TICK = /^[A-Z0-9]{1,12}$/;
+  let CATALOG = null;              // все акции TQBR [{ ticker, name }] — подсказки поиска
+  let catalogP = null;
+  const EXTRA = {};                // разобранные по запросу за этот визит: тикер → пункт консоли
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const anyDays = () => (R && R.live && R.live.ondemand && R.live.ondemand.days) || 3;
   const hm = (iso) => new Date(iso).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 
   function toast(msg) {
@@ -103,6 +110,7 @@
     const m = mood(it); const p = [];
     const n = it.n_claims || 0;
     const heads = `${n} ${plural(n, ['заголовок', 'заголовка', 'заголовков'], ['headline', 'headlines'])}`;
+    if (it.score == null && it.ondemand && it.checks[0]) return it.checks[0].text;
     if (it.score == null) {
       p.push(tx('По {issuer} в журнале {heads}, но агент новостей бумагу не оценил — модель пишет «нет данных».', { issuer: it.issuer, heads }));
       return p.join(' ');
@@ -217,7 +225,8 @@
   function liveScenarios() {
     const rank = (it) => (it.score == null ? 0 : 1 + Math.abs(it.score) * (it.confidence || 0)) + Math.min(0.5, (it.n_claims || 0) * 0.05);
     const out = []; const seen = new Set();
-    R.items.slice().sort((a, b) => (a.stale - b.stale) || rank(b) - rank(a)).forEach((it) => {
+    R.items.slice().sort((a, b) => (!!b.ondemand - !!a.ondemand) || (b.analyzed_ts || 0) - (a.analyzed_ts || 0)
+      || (a.stale - b.stale) || rank(b) - rank(a)).forEach((it) => {
       if (!seen.has(it.ticker)) { seen.add(it.ticker); out.push({ id: it.id, hook: clip(it.title, 72) }); }
     });
     return out;
@@ -231,7 +240,8 @@
       const L = R.live;
       $('#demoAside').innerHTML = tx('Живая лента: <b>агент оценил {n} {papers}</b> · {total} заголовков за {h} ч из {src} источников · обновлено в {time}', {
         n: R.items.length, papers: plural(R.items.length, ['бумагу', 'бумаги', 'бумаг'], ['stock', 'stocks']),
-        total: L.items_total, h: L.window_h, src: L.sources_active, time: hm(L.updated_at) });
+        total: L.items_total, h: L.window_h, src: L.sources_active, time: hm(L.updated_at) })
+        + (L.ondemand && L.ondemand.enabled ? ' · ' + tx('любую другую акцию Мосбиржи Мани разберёт по запросу — найдите её поиском') : '');
       return;
     }
     const list = SCENARIOS.filter((s) => R.byId[s.id]);
@@ -239,7 +249,7 @@
     renderTicketList();
     $('#demoAside').innerHTML = tx('Настоящие раскрытия из отчёта — <b>{n} новостей</b>. Выберите пример или найдите свою.', { n: R.items.length });
   }
-  const watchT = (it) => { const t = it && window.HMWatch ? ticker(it) : null; return t && window.HMWatch.can(t) ? t : null; };
+  const watchT = (it) => { const t = it && window.HMWatch ? ticker(it) : null; return t && /^[A-Z0-9]{1,8}$/.test(t) ? t : null; };
   const watched = (it) => { const t = watchT(it); return !!t && window.HMWatch.has(t); };
   const watchBtn = (it) => { const t = watchT(it); if (!t) return '';
     const on = window.HMWatch.has(t);
@@ -283,31 +293,70 @@
     return R.items.map((it) => [it, score(it)]).filter(([, s]) => s > 0)
       .sort((a, b) => b[1] - a[1] || (b[0].significance || 0) - (a[0].significance || 0)).slice(0, 6).map(([it]) => it);
   }
+  /** Все акции Мосбиржи (TQBR) — только в живом режиме, один раз за визит */
+  function loadCatalog() {
+    if (!isLive()) return Promise.resolve(null);
+    if (!catalogP) {
+      catalogP = fetch(window.HMReport.apiUrl('api/watch', 'catalog=1'), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((w) => { CATALOG = (w && w.catalog) || null; if (!CATALOG) catalogP = null; return CATALOG; })
+        .catch(() => { catalogP = null; return null; });
+    }
+    return catalogP;
+  }
+  /** Акции каталога, которых нет среди разборов: тикер или название */
+  function anyMatches(text) {
+    const low = text.trim().toLowerCase().replace(/ё/g, 'е');
+    if (!isLive() || !CATALOG || !low) return [];
+    const norm = (x) => String(x || '').toLowerCase().replace(/ё/g, 'е');
+    const rank = (u) => { const t = u.ticker.toLowerCase(); const n = norm(u.name);
+      return t === low ? 0 : t.startsWith(low) ? 1 : n.startsWith(low) ? 2 : n.split(/[\s«»"-]+/).some((w) => w.startsWith(low)) ? 3 : low.length >= 3 && n.includes(low) ? 4 : 9; };
+    return CATALOG.filter((u) => !R.byId[u.ticker]).map((u) => [u, rank(u)]).filter(([, r]) => r < 9)
+      .sort((a, b) => a[1] - b[1] || a[0].ticker.localeCompare(b[0].ticker)).slice(0, 5).map(([u]) => u);
+  }
   function renderSuggest() {
-    sugItems = matches(q.value); sugIdx = sugItems.length ? 0 : -1;
+    const found = matches(q.value);
+    const any = anyMatches(q.value).filter((u) => !found.some((it) => it.ticker === u.ticker));
+    sugItems = [...found.map((it) => ({ id: it.id })), ...any.map((u) => ({ t: u.ticker, name: u.name }))];
+    sugIdx = sugItems.length ? 0 : -1;
     if (!q.value.trim()) { sug.hidden = true; q.setAttribute('aria-expanded', 'false'); return; }
     sug.hidden = false; q.setAttribute('aria-expanded', 'true');
-    sug.innerHTML = sugItems.length ? sugItems.map((it, i) => `<li role="option" data-id="${esc(it.id)}" class="${i === sugIdx ? 'on' : ''}">
+    const days = anyDays();
+    sug.innerHTML = sugItems.length ? found.map((it, i) => `<li role="option" data-id="${esc(it.id)}" class="${i === sugIdx ? 'on' : ''}">
         <i class="dot ${toneOf({ tone: it.verdict.tone, weak: it.strength === 'none' })}"></i>
         <span><b>${esc(shortName(it.issuer))}</b><small>${esc(clip(it.kind, 40))} · ${esc(it.date)}</small></span>
         <em class="num">${fmt(it.score, { sign: true })}</em></li>`).join('')
-      : (isLive() ? `<li class="empty">${tx('Такой бумаги в ленте пока нет. Попробуйте «ВТБ», «Сбер» или «прибыль».')}</li>`
+      + any.map((u, j) => `<li role="option" data-t="${esc(u.ticker)}" class="any ${found.length + j === sugIdx ? 'on' : ''}">
+        <i class="dot neu"></i>
+        <span><b>${esc(u.name)}</b><small>${esc(u.ticker)} · ${esc(tx('Мани прочитает новости за {d} дн.', { d: days }))}</small></span>
+        <em>${tx('Разобрать')} →</em></li>`).join('')
+      : (isLive() ? `<li class="empty">${CATALOG ? tx('Не нашёл такую акцию на Мосбирже. Попробуйте тикер, например SMLT.') : tx('Такой бумаги в ленте пока нет. Попробуйте «ВТБ», «Сбер» или «прибыль».')}</li>`
         : `<li class="empty">${tx('Такой новости в отчёте нет. Попробуйте «Роснефть», «облигации» или «дивиденды».')}</li>`);
   }
-  q.addEventListener('input', renderSuggest);
-  q.addEventListener('focus', () => { if (q.value.trim()) renderSuggest(); });
+  q.addEventListener('input', () => { renderSuggest(); if (!CATALOG && isLive()) loadCatalog().then(() => { if (q.value.trim()) renderSuggest(); }); });
+  q.addEventListener('focus', () => { loadCatalog(); if (q.value.trim()) renderSuggest(); });
   q.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!sugItems.length) return; e.preventDefault();
       sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length;
       $$('li', sug).forEach((li, i) => li.classList.toggle('on', i === sugIdx));
     } else if (e.key === 'Enter') {
-      e.preventDefault(); if (sugItems[sugIdx]) pick(sugItems[sugIdx].id);
+      e.preventDefault();
+      const typed = q.value.trim().toUpperCase();
+      if (sugItems[sugIdx]) choose(sugItems[sugIdx]);
+      else if (isLive() && TICK.test(typed)) { sug.hidden = true; q.value = ''; q.blur(); analyzeAny(typed, null, { scroll: true }); }
     } else if (e.key === 'Escape') { sug.hidden = true; }
   });
-  sug.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-id]'); if (li) { e.preventDefault(); pick(li.dataset.id); } });
+  sug.addEventListener('mousedown', (e) => {
+    const li = e.target.closest('li[data-id], li[data-t]'); if (!li) return;
+    e.preventDefault(); choose(li.dataset.id ? { id: li.dataset.id } : { t: li.dataset.t, name: $('b', li).textContent });
+  });
   document.addEventListener('click', (e) => { if (!e.target.closest('#search')) sug.hidden = true; });
   function pick(id) { sug.hidden = true; q.value = ''; q.blur(); ask(id, { scroll: true }); }
+  function choose(s) {
+    if (s.id) { pick(s.id); return; }
+    sug.hidden = true; q.value = ''; q.blur(); analyzeAny(s.t, s.name, { scroll: true });
+  }
 
   /* ---------- ответ Мани ---------- */
   const STEP_HINT = [
@@ -339,12 +388,7 @@
     if (opts && opts.scroll && matchMedia('(max-width: 900px)').matches) stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 
     const steps = R.method.flow;
-    stage.classList.add('busy');
-    let scan = $('.scan', stage);
-    if (!scan) {
-      stage.insertAdjacentHTML('beforeend', `<div class="scan"><img src="${BASE}assets/img/mani/laptop.webp" alt="" width="900" height="575"><div class="scan__t"><b>${tx('Мани читает…')}</b><span id="scanMsg"></span></div><ol class="scan__bar">${steps.map(() => '<li></li>').join('')}</ol></div>`);
-      scan = $('.scan', stage);
-    }
+    const scan = scanEl(stage, steps.length);
     window.dispatchEvent(new CustomEvent('mani:thinking', { detail: { id, issuer: shortName(it.issuer), silent: !!(opts && opts.silent) } }));
     const bars = $$('.scan__bar li', scan);
     bars.forEach((b) => { b.className = ''; });
@@ -365,6 +409,77 @@
       stage.classList.add('shown');
       window.dispatchEvent(new CustomEvent('mani:answer', { detail: Object.assign({ id, line: oneLine(it), silent: !!(opts && opts.silent) }, mood(it)) }));
     }));
+  }
+
+  function scanEl(stage, n) {
+    stage.classList.add('busy');
+    let scan = $('.scan', stage);
+    if (scan && $$('.scan__bar li', scan).length !== n) {
+      $('.scan__bar', scan).innerHTML = Array.from({ length: n }, () => '<li></li>').join('');
+    }
+    if (!scan) {
+      stage.insertAdjacentHTML('beforeend', `<div class="scan"><img src="${BASE}assets/img/mani/laptop.webp" alt="" width="900" height="575"><div class="scan__t"><b>${tx('Мани читает…')}</b><span id="scanMsg"></span></div><ol class="scan__bar">${Array.from({ length: n }, () => '<li></li>').join('')}</ol></div>`);
+      scan = $('.scan', stage);
+    }
+    return scan;
+  }
+
+  /** Разбор любой акции Мосбиржи: сервер читает журнал и спрашивает агента (GET /api/analyze?t=…) */
+  async function analyzeAny(t, name, opts) {
+    t = String(t || '').toUpperCase();
+    if (!R || !isLive() || !TICK.test(t)) return;
+    if (R.byId[t] && !R.byId[t].stale) { ask(t, opts); return; }
+    const tok = ++runToken;
+    current = null;
+    $$('.ticket').forEach((b) => b.classList.toggle('sel', false));
+    if (!(opts && opts.silent)) history.replaceState(null, '', '#' + t);
+    const stage = $('#stage');
+    if (opts && opts.scroll && matchMedia('(max-width: 900px)').matches) stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    const d = anyDays();
+    const msgs = [tx('Ищу {t} в каталоге Мосбиржи', { t }), tx('Собираю заголовки за {d} дн., где названа компания', { d }),
+      tx('Отсеиваю случайные совпадения слов'), tx('Спрашиваю агента новостей'), tx('Проверяю ответ агента по схеме'), tx('Собираю ответ')];
+    const scan = scanEl(stage, msgs.length);
+    const bars = $$('.scan__bar li', scan);
+    bars.forEach((b) => { b.className = ''; });
+    window.dispatchEvent(new CustomEvent('mani:thinking', { detail: { id: t, issuer: name || t, silent: !!(opts && opts.silent) } }));
+    const fail = (msg) => {
+      if (tok !== runToken) return;
+      if (opts && opts.fallback) { opts.fallback(); return; }
+      stage.classList.toggle('busy', false);
+      stage.innerHTML = `<p class="pane__empty">${esc(msg)}</p>`;
+      toast(msg);
+    };
+    const t0 = Date.now();
+    for (let i = 0; ; i++) {
+      if (tok !== runToken) return;
+      const k = Math.min(msgs.length - 2, i);                      // последний шаг — когда придёт ответ
+      $('#scanMsg', scan).textContent = `${k + 1}/${msgs.length} · ${msgs[k]}`;
+      bars.forEach((b, j) => { b.className = j <= k ? 'done' : ''; });
+      let r = null;
+      try {
+        r = await fetch(window.HMReport.apiUrl('api/analyze', 't=' + encodeURIComponent(t)), { cache: 'no-store' }).then((x) => x.json());
+      } catch (e) { r = null; }
+      if (tok !== runToken) return;
+      if (!r) { fail(tx('Сервер не ответил — попробуйте ещё раз.')); return; }
+      if (r.status === 'done' && r.card) {
+        const it = window.HMReport.liveItem(r.card);
+        EXTRA[it.id] = it;
+        putExtra(it);
+        renderTickets();
+        bars.forEach((b) => { b.className = 'done'; });
+        ask(it.id, Object.assign({}, opts, { silent: true }));
+        return;
+      }
+      if (r.status !== 'pending') { fail(r.error || tx('Не получилось разобрать бумагу.')); return; }
+      if (Date.now() - t0 > 150000) { fail(tx('Агент отвечает слишком долго — попробуйте через минуту.')); return; }
+      await sleep(1500);
+    }
+  }
+  /** Разбор по запросу — в список консоли; свежая карточка живой ленты главнее */
+  function putExtra(it) {
+    if (R.byId[it.id] && !R.byId[it.id].stale && !R.byId[it.id].ondemand) return;
+    R.items = R.items.filter((x) => x.id !== it.id).concat(it);
+    R.byId[it.id] = it;
   }
 
   function gauge(score) {
@@ -426,7 +541,7 @@
   function decideHTML(it) {
     const t = watchT(it);
     const share = `<button type="button" class="ghost" data-act="link">${tx('Поделиться разбором')}</button>`;
-    if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('Следить можно за 18 бумагами, которые разбирает Мани. Эта новость — не про них.')}</small></div>`;
+    if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('У этой новости нет акции на Мосбирже, за которой можно следить.')}</small></div>`;
     if (!window.HMWatch.has(t)) return `<div class="decide" id="decide"><span>${tx('Следить за {t}?', { t })}</span>
         <div class="decide__btns"><button type="button" class="main" data-d="watch">★ ${tx('Следить')}</button>${share}</div>
         <small>${tx('Бумага попадёт в кабинет: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.')}</small></div>`;
@@ -512,8 +627,11 @@
     const dc = $('#decide'); if (dc && current) dc.outerHTML = decideHTML(current);
   });
   window.addEventListener('hm:open', (e) => {
-    const id = e.detail && e.detail.id; if (!R || !R.byId[id]) return;
-    ask(id); $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    const id = e.detail && e.detail.id; if (!R) return;
+    if (R.byId[id]) ask(id);
+    else if (isLive() && TICK.test(id || '')) analyzeAny(id);            // кабинет: «Разобрать» любую акцию
+    else return;
+    $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   });
 
   /* ---------- «Следить»: бумага уходит в кабинет ---------- */
@@ -640,6 +758,7 @@
   function setReport(rep, opts) {
     const refresh = opts && opts.refresh;
     R = rep;
+    if (isLive()) Object.values(EXTRA).forEach(putExtra);
     window.HMState = { report: R };
     renderHero(); renderTickets();
     if (!refresh) { renderTrust(); renderHow(); }
@@ -654,7 +773,12 @@
       return;
     }
     const id = decodeURIComponent(location.hash.slice(1)).toUpperCase();
-    if (R.byId[id]) ask(id); else if (scenarios.length) ask(scenarios[0].id, { silent: true });
+    const first = () => { if (scenarios.length) ask(scenarios[0].id, { silent: true }); };
+    if (R.byId[id]) ask(id);
+    else if (isLive() && TICK.test(id) && id !== 'CABINET') {      // ссылка на разбор любой акции: #VKCO
+      analyzeAny(id, null, { fallback: first });
+      $('#demo').scrollIntoView({ block: 'start' });
+    } else first();
     if (R.byId[id]) $('#demo').scrollIntoView({ block: 'start' });
   }
   $('#srcBtn').addEventListener('click', () => {
