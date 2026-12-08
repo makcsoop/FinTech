@@ -268,13 +268,13 @@
   const watched = (it) => { const t = watchT(it); return !!t && window.HMWatch.has(t); };
   const watchBtn = (it) => { const t = watchT(it); if (!t) return '';
     const on = window.HMWatch.has(t);
-    return `<button type="button" class="st-watch ${on ? 'on' : ''}" data-act="watch" aria-pressed="${on}" title="${on ? tx('Бумага в кабинете — нажмите, чтобы убрать') : tx('Закрепить бумагу в кабинете и следить за новостями по ней')}">${on ? '★ ' + tx('В кабинете') : '☆ ' + tx('Следить')}</button>`; };
+    return `<button type="button" class="st-watch ${on ? 'on' : ''}" data-act="watch" aria-pressed="${on}" title="${on ? tx('Бумага в терминале — нажмите, чтобы убрать') : tx('Закрепить бумагу в терминале и следить за новостями по ней')}">${on ? '★ ' + tx('В терминале') : '☆ ' + tx('Следить')}</button>`; };
   function renderTicketList() {
     $('#tickets').innerHTML = scenarios.map((sc) => {
       const it = R.byId[sc.id]; const m = mood(it);
       return `<button type="button" class="ticket ${m.key}" data-id="${esc(it.id)}">
         <span class="ticket__b">${esc(badge(it))}</span>
-        <span class="ticket__body"><b>${watched(it) ? '<i class="ticket__star" title="' + tx('В кабинете') + '">★</i>' : ''}${esc(sc.hook)}</b><small>${esc(shortName(it.issuer))} · ${esc(it.analyzed_at ? tx('разбор в {at}', { at: it.analyzed_at }) : it.time ? it.date.slice(0, 5) + ' ' + it.time : it.date)}</small></span>
+        <span class="ticket__body"><b>${watched(it) ? '<i class="ticket__star" title="' + tx('В терминале') + '">★</i>' : ''}${esc(sc.hook)}</b><small>${esc(shortName(it.issuer))} · ${esc(it.analyzed_at ? tx('разбор в {at}', { at: it.analyzed_at }) : it.time ? it.date.slice(0, 5) + ' ' + it.time : it.date)}</small></span>
         <span class="ticket__s num">${fmt(it.score, { sign: true })}</span>
       </button>`;
     }).join('');
@@ -552,18 +552,18 @@
     return '';
   }
 
-  // нижний блок карточки: следить за бумагой — значит закрепить её в кабинете
+  // нижний блок карточки: следить за бумагой — значит закрепить её в терминале
   function decideHTML(it) {
     const t = watchT(it);
     const share = `<button type="button" class="ghost" data-act="link">${tx('Поделиться разбором')}</button>`;
     if (!t) return `<div class="decide" id="decide"><span>${tx('Что дальше')}</span><div class="decide__btns">${share}</div><small>${tx('У этой новости нет акции на Мосбирже, за которой можно следить.')}</small></div>`;
     if (!window.HMWatch.has(t)) return `<div class="decide" id="decide"><span>${tx('Следить за {t}?', { t })}</span>
         <div class="decide__btns"><button type="button" class="main" data-d="watch">★ ${tx('Следить')}</button>${share}</div>
-        <small>${tx('Бумага попадёт в кабинет: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.')}</small></div>`;
+        <small>${tx('Бумага попадёт в терминал: график цены с отметкой, с какого момента вы следите, и новые новости по ней. Мани не совершает сделок.')}</small></div>`;
     const at = window.HMWatch.since(t);
     return `<div class="decide on" id="decide"><span>★ ${tx('Вы следите за {t}', { t })}</span>
-        <div class="decide__btns"><button type="button" class="main" data-d="open">${tx('Открыть в кабинете')} →</button><button type="button" data-d="unwatch">${tx('Перестать следить')}</button>${share}</div>
-        <small>${at ? tx('В кабинете с {at} — этот момент отмечен на графике цены.', { at: new Date(at).toLocaleString(LOC, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : tx('Бумага в кабинете.')}</small></div>`;
+        <div class="decide__btns"><button type="button" class="main" data-d="open">${tx('Открыть в терминале')} →</button><button type="button" data-d="unwatch">${tx('Перестать следить')}</button>${share}</div>
+        <small>${at ? tx('В терминале с {at} — этот момент отмечен на графике цены.', { at: new Date(at).toLocaleString(LOC, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : tx('Бумага в терминале.')}</small></div>`;
   }
 
   function answerHTML(it) {
@@ -634,7 +634,7 @@
     }
   });
 
-  /* ---------- кабинет: звёздочки и переход к разбору ---------- */
+  /* ---------- терминал: звёздочки и переход к разбору ---------- */
   window.addEventListener('hm:watch', () => {
     if (!R) return;
     renderTicketList();
@@ -644,12 +644,12 @@
   window.addEventListener('hm:open', (e) => {
     const id = e.detail && e.detail.id; if (!R) return;
     if (R.byId[id]) openItem(id);
-    else if (isLive() && TICK.test(id || '')) analyzeAny(id);            // кабинет: «Разобрать» любую акцию
+    else if (isLive() && TICK.test(id || '')) analyzeAny(id);            // терминал: «Разобрать» любую акцию
     else return;
     $('#demo').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   });
 
-  /* ---------- «Следить»: бумага уходит в кабинет ---------- */
+  /* ---------- «Следить»: бумага уходит в терминал ---------- */
   function decide(it, d) {
     const t = watchT(it); if (!t) return;
     if (d === 'open') { window.HMWatch.open(t); return; }

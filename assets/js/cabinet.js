@@ -1,5 +1,5 @@
 /* ============================================================
-   Honey Money · личный кабинет
+   Honey Money · терминал
    Человек закрепляет бумаги и следит за ними: цена, новости по бумаге,
    оценки Мани и как цена вела себя до и после каждой новости.
    Список хранится только в браузере (localStorage), на сервер уходят лишь тикеры
@@ -22,13 +22,25 @@
     return root + p + (lang === 'en' ? (p.includes('?') ? '&' : '?') + 'lang=en' : '');
   };
   const TICK = /^[A-Z0-9]{1,8}$/;
-  const PERIODS = [[1, tx('1 день')], [3, tx('3 дня')], [7, tx('неделя')], [14, tx('2 недели')], [30, tx('месяц')]];
+  // период графика: [ключ, дней, таймфрейм по умолчанию, подпись]; час — до 120 дней, день — до 3 лет
+  const PERIODS = [['1d', 1, '1h', tx('1Д')], ['1w', 7, '1h', tx('1Н')], ['1m', 30, '1h', tx('1М')], ['3m', 90, '1d', tx('3М')],
+    ['6m', 182, '1d', tx('6М')], ['1y', 365, '1d', tx('1Г')], ['3y', 1095, '1d', tx('3Г')]];
+  const TFS = [['1h', tx('Час')], ['1d', tx('День')]];
+  const H_MAX = 120;
   const HOUR = 3600; const DAY = 86400;
 
   /* ---------- состояние: что закреплено — переживает перезагрузку ---------- */
   let list = (store.get('watch', []) || []).filter((x) => x && TICK.test(x.t));
   let sel = store.get('watch.sel', null);
-  let days = store.get('watch.days', 7);
+  let per = PERIODS.find((p) => p[0] === store.get('watch.per', '1m')) || PERIODS[2];
+  let tf = store.get('watch.tf', per[2]) === '1d' ? '1d' : '1h';
+  if (tf === '1h' && per[1] > H_MAX) tf = '1d';
+  const days = () => Math.min(31, per[1]);          // новости, оценки и мини-графики списка — /api/watch, до 31 дня
+  let preview = null;                 // бумага, открытая из скринера без добавления в терминал
+  let charts = {};                    // `${t}|${tf}|${дней}` → { candles, source }
+  let techs = {};                     // тикер → ответ /api/tech
+  let seg = null;                     // выделенный на графике отрезок
+  let chart = null; let chartHost = null; let chartKey = '';
   let picked = null;                  // выбранная новость: { t, id }
   let data = {};                      // тикер → ответ /api/watch
   let universe = [];                  // бумаги, которые читает Мани: [{ ticker, name }]
@@ -46,7 +58,7 @@
   function add(t, quiet) {
     if (!TICK.test(t) || has(t)) return false;
     list.push({ t, at: Date.now() }); save();
-    if (!quiet) toast(tx('Следим за {t}: график и новости — в кабинете.', { t }));
+    if (!quiet) toast(tx('Следим за {t}: график и новости — в терминале.', { t }));
     return true;
   }
   function remove(t) {
@@ -99,12 +111,15 @@
     el.innerHTML = `
       <div class="cab__box">
         <header class="cab__head">
-          <div><h2 id="cabTitle">${tx('Мой кабинет')}</h2><p>${tx('Бумаги, за которыми вы следите: цена, новости и оценки Мани. Список сохраняется в этом браузере.')}</p></div>
+          <div><h2 id="cabTitle">${tx('Терминал')}</h2><p>${tx('График, технический анализ, новости и оценки Мани по бумагам, за которыми вы следите. Список сохраняется в этом браузере.')}</p></div>
           <button type="button" class="x" id="cabClose" aria-label="${tx('Закрыть')}">×</button>
         </header>
         <div class="cab__bar">
           <button type="button" class="cab__add" id="cabAdd" aria-expanded="false"><i>+</i>${tx('Добавить бумагу')}</button>
-          <div class="cab__per" role="radiogroup" aria-label="${tx('Период графика')}">${PERIODS.map(([d, l]) => `<button type="button" role="radio" data-days="${d}">${l}</button>`).join('')}</div>
+          <div class="cab__ctl">
+            <div class="cab__per cab__tf" role="radiogroup" aria-label="${tx('Таймфрейм')}">${TFS.map(([k, l]) => `<button type="button" role="radio" data-tf="${k}">${l}</button>`).join('')}</div>
+            <div class="cab__per" role="radiogroup" aria-label="${tx('Период графика')}">${PERIODS.map(([k, , , l]) => `<button type="button" role="radio" data-per="${k}">${l}</button>`).join('')}</div>
+          </div>
         </div>
         <div class="cab__pick" id="cabPick" hidden>
           <input type="search" id="cabQ" placeholder="${tx('Любая акция Мосбиржи: тикер или название')}" aria-label="${tx('Найти бумагу')}" autocomplete="off">
@@ -128,9 +143,12 @@
       const b = $('#cabChips [data-t]:not(.on)'); if (b) { add(b.dataset.t); sel = b.dataset.t; picked = null; $('#cabQ').value = ''; picker(false); refresh(); }
     });
     el.addEventListener('click', onClick);
-    $('.cab__per').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-days]'); if (!b) return;
-      days = +b.dataset.days; store.set('watch.days', days); refresh();
+    $('.cab__ctl').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-per]'); const f = e.target.closest('[data-tf]');
+      if (b) { per = PERIODS.find((p) => p[0] === b.dataset.per) || per; tf = per[2]; }
+      else if (f) { tf = f.dataset.tf; if (tf === '1h' && per[1] > H_MAX) per = PERIODS.find((p) => p[0] === '3m'); }
+      else return;
+      store.set('watch.per', per[0]); store.set('watch.tf', tf); seg = null; refresh();
     });
     $('#cabShare').addEventListener('click', () => {
       if (!list.length) { toast(tx('Сначала добавьте бумаги')); return; }
@@ -172,9 +190,11 @@
 
   function renderBody() {
     const body = $('#cabBody');
-    $$('.cab__per [data-days]').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.days === days)));
-    $('#cab').classList.toggle('is-empty', !list.length);
-    if (!list.length) {
+    $$('.cab__ctl [data-per]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.per === per[0])));
+    $$('.cab__ctl [data-tf]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.tf === tf)); b.disabled = b.dataset.tf === '1h' && per[1] > H_MAX; });
+    const rowsT = (preview && !has(preview) ? [preview] : []).concat(list.map((x) => x.t));
+    $('#cab').classList.toggle('is-empty', !rowsT.length);
+    if (!rowsT.length) {
       body.innerHTML = `<div class="cab__empty">
         <img src="${BASE}assets/img/mani/book.webp" alt="" width="900" height="780">
         <h3>${tx('Соберите свои бумаги')}</h3>
@@ -183,22 +203,27 @@
       picker(true, true);
       return;
     }
-    if (!sel || !has(sel)) sel = list[0].t;
-    store.set('watch.sel', sel);
+    if (!sel || !rowsT.includes(sel)) sel = rowsT[0];
+    if (has(sel)) store.set('watch.sel', sel);
+    const keep = $('#cabBody .cab__detail'); const st = keep ? keep.scrollTop : 0;
     body.innerHTML = `<div class="cab__grid">
-      <ul class="cab__list" aria-label="${tx('Ваши бумаги')}">${list.map(({ t }) => rowHTML(t)).join('')}</ul>
+      <ul class="cab__list" aria-label="${tx('Ваши бумаги')}">${rowsT.map((t) => rowHTML(t)).join('')}</ul>
       <div class="cab__detail" id="cabDetail">${detailHTML(sel)}</div>
     </div>`;
-    drawChart();
+    mountChart();
+    if (keep) $('#cabDetail').scrollTop = st;
   }
 
   function rowHTML(t) {
-    const d = data[t]; const c = d && d.candles; const p = prices[t];
+    const d = data[t]; const p = prices[t];
+    const big = charts[ckey(t)]; const c = big && big.candles.length ? big.candles : d && d.candles;   // «за период» — по периоду графика
     const last = p ? p.last : c && c.length ? c[c.length - 1][2] : null;
     const per = c && c.length ? (c[c.length - 1][2] / c[0][1] - 1) * 100 : null;
     const n = d ? d.events.filter((e) => e.ts >= Date.now() / 1000 - DAY).length : 0;
-    return `<li><button type="button" class="crow ${t === sel ? 'sel' : ''}" data-sel="${esc(t)}" aria-current="${t === sel}">
-      <span class="crow__n"><b>${esc(t)}</b><small>${esc(nameOf(t))}</small></span>
+    const tt = techs[t] && techs[t].ok ? techs[t].summary : null;
+    const arrow = tt ? { up: '↗', down: '↘', flat: '→', mixed: '⇅' }[tt.state] || '' : '';
+    return `<li><button type="button" class="crow ${t === sel ? 'sel' : ''} ${has(t) ? '' : 'crow--pv'}" data-sel="${esc(t)}" aria-current="${t === sel}">
+      <span class="crow__n"><b>${esc(t)}${arrow ? ` <i class="crow__tr ${tt.state}" title="${esc(tx('Тренд по теханализу'))}">${arrow}</i>` : ''}${has(t) ? '' : ` <em>${tx('просмотр')}</em>`}</b><small>${esc(nameOf(t))}</small></span>
       ${spark(c)}
       <span class="crow__p"><b class="num">${money(last)}</b><small class="${tone(per)}">${chg(per)} ${tx('за период')}</small></span>
       ${n ? `<em class="crow__new" title="${tx('Новостей за сутки')}">${n}</em>` : ''}
@@ -236,14 +261,16 @@
         ${card ? `<button type="button" class="cbtn" data-open="${esc(t)}">${tx('Открыть разбор')} →</button>`
           : apiDown ? '' : `<button type="button" class="cbtn" data-open="${esc(t)}" title="${tx('Мани прочитает новости по бумаге и даст оценку')}">${tx('Разобрать')} →</button>`}
         ${sinceHTML(t, c, last)}
-        <button type="button" class="cbtn ghost" data-rm="${esc(t)}">${tx('Перестать следить')}</button>
+        ${has(t) ? `<button type="button" class="cbtn ghost" data-rm="${esc(t)}">${tx('Перестать следить')}</button>`
+          : `<button type="button" class="cbtn cbtn--lime" data-add="${esc(t)}">★ ${tx('Следить')}</button>`}
       </div>
-      ${apiDown ? `<p class="cab__none">${tx('Графики временно недоступны — попробуйте чуть позже.')}</p>` : !d ? `<div class="cd__chart is-loading" aria-busy="true"></div>` : `
-      <figure class="cd__chart" id="cabChart" aria-label="${tx('График цены {t} с отметками новостей', { t })}"></figure>
-      <p class="cd__legend"><span><i class="lg-line"></i>${tx('цена, час')}</span><span><i class="lg-news"></i>${tx('новость')}</span>${since(t) ? `<span><i class="lg-since"></i>${tx('вы начали следить')}</span>` : ''}${agent ? `<span><i class="lg-mani"></i>${tx('оценка Мани')}</span>` : ''}</p>`}
+      ${apiDown ? `<p class="cab__none">${tx('Графики временно недоступны — попробуйте чуть позже.')}</p>` : `<div id="cabChartSlot" class="cd__slot"></div>`}
+      ${apiDown ? '' : techHTML(t)}
+      ${apiDown ? '' : segHTML(t)}
+      ${d ? alignHTML(t, vs, agent) : ''}
       ${d ? beforeAfter(t, pk, c) : ''}
       ${d ? divsHTML(d.dividends) : ''}
-      ${d ? `<h4 class="cd__h">${tx('Новости по бумаге')} <small>${ev.length ? tx('{n} за период · нажмите, чтобы увидеть на графике', { n: ev.length }) : ''}</small></h4>
+      ${d ? `<h4 class="cd__h">${tx('Новости и оценка Мани')} <small>${ev.length ? tx('{n} за период · нажмите, чтобы увидеть на графике', { n: ev.length }) : ''}</small></h4>
       <ol class="cd__news">${ev.length ? ev.map((e) => newsHTML(e, c, pk)).join('') : `<li class="cab__none">${tx('За этот период новостей по бумаге не было. Попробуйте период длиннее.')}</li>`}</ol>` : ''}`;
   }
   // с какого момента пользователь следит и что стало с ценой с тех пор
@@ -252,7 +279,7 @@
     const day = new Date(at * 1000).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     let k = null; if (c && c.length && at >= c[0][0]) { for (const x of c) { if (x[0] <= at) k = x; else break; } if (!k) k = c[0]; }
     const per = k && last != null ? (last / k[2] - 1) * 100 : null;
-    return `<span class="cd__since" title="${tx('Когда вы добавили бумагу в кабинет. Отмечено на графике.')}">★ ${tx('Следите с {at}', { at: day })}${per != null ? ` · <b class="${tone(per)}">${chg(per)}</b> ${tx('с тех пор')}` : ''}</span>`;
+    return `<span class="cd__since" title="${tx('Когда вы добавили бумагу в терминал. Отмечено на графике.')}">★ ${tx('Следите с {at}', { at: day })}${per != null ? ` · <b class="${tone(per)}">${chg(per)}</b> ${tx('с тех пор')}` : ''}</span>`;
   }
   function beforeAfter(t, e, c) {
     if (!e) return `<div class="ba ba--hint"><b>${tx('До и после новости')}</b><span>${tx('Выберите новость на графике или в списке ниже — покажу, как менялась цена.')}</span></div>`;
@@ -291,95 +318,111 @@
     </button>${u ? `<a class="cnews__src" href="${u}" target="_blank" rel="noopener" aria-label="${tx('Источник')}">↗</a>` : ''}</li>`;
   }
 
-  /* ---------- график: цена по часам торгов, снизу отметки новостей, сверху — оценки Мани ---------- */
-  function drawChart() {
-    const fig = $('#cabChart'); const d = data[sel]; if (!fig || !d) return;
-    const c = d.candles;
-    if (!c.length) { fig.innerHTML = `<p class="cab__none">${tx('Нет торгов за период.')}</p>`; return; }
-    const W = Math.max(280, fig.clientWidth); const H = W < 520 ? 220 : 280;
-    const P = { l: 8, r: 58, t: 22, b: 46 };
-    const iw = W - P.l - P.r; const ih = H - P.t - P.b;
-    const ys = c.flatMap((k) => [k[3], k[4]]).filter((x) => x != null);
-    let lo = Math.min(...ys); let hi = Math.max(...ys); const pad = (hi - lo) * 0.08 || hi * 0.01; lo -= pad; hi += pad;
-    const n = c.length;
-    const X = (i) => P.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
-    const Y = (v) => P.t + (1 - (v - lo) / (hi - lo)) * ih;
-    const idx = (ts) => { let i = c.findIndex((k) => k[0] + HOUR > ts); return i < 0 ? n - 1 : i; };
-    const line = c.map((k, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(k[2]).toFixed(1)}`).join('');
-    const area = `${line}L${X(n - 1).toFixed(1)},${P.t + ih}L${X(0).toFixed(1)},${P.t + ih}Z`;
-    // деления: начало каждого торгового дня
-    const ticks = []; let prevDay = null;
-    c.forEach((k, i) => { const dd = new Date(k[0] * 1000).toDateString(); if (dd !== prevDay) { ticks.push(i); prevDay = dd; } });
-    const step = Math.ceil(ticks.length / Math.max(2, Math.floor(iw / 70)));
-    const grid = [0, 0.5, 1].map((f) => lo + (hi - lo) * (1 - f));
-    // новости — кучками по свече
-    // отметки ближе 18 px друг к другу сливаются в одну с числом новостей
-    const groups = new Map();
-    const gap = Math.max(1, Math.round((18 / iw) * (n - 1)));
-    d.events.map((e) => [idx(e.ts), e]).sort((a, b) => a[0] - b[0]).forEach(([i, e]) => {
-      const lastKey = [...groups.keys()].pop();
-      const key = lastKey != null && i - lastKey < gap ? lastKey : i;
-      if (!groups.has(key)) groups.set(key, []); groups.get(key).push(e);
-    });
-    const pk = picked && picked.t === sel ? d.events.find((e) => e.id === picked.id) : null;
-    const pi = pk ? idx(pk.ts) : null;
-    const after = pk ? Math.min(n - 1, idx(pk.ts + DAY)) : null;
-    const railY = P.t + ih + 16;
-    // отметка «вы начали следить»: на свече, внутри которой добавили бумагу; позже последней свечи — у правого края
-    const sAt = since(sel); let sx = null; let sy = null; let sTag = '';
-    if (sAt && sAt >= c[0][0]) {
-      const si = c.findIndex((k) => k[0] + HOUR > sAt);
-      sx = si < 0 ? P.l + iw : X(si); sy = si < 0 ? Y(c[n - 1][2]) : Y(c[si][2]);
-      const lbl = tx('вы следите'); const tw = lbl.length * 6.4 + 14; const right = sx + tw + 6 > P.l + iw;
-      const tx0 = right ? sx - tw - 4 : sx + 4;
-      sTag = `<line class="since" x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${P.t}" y2="${P.t + ih}"/><circle class="since-dot" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.5"/>
-        <g class="since-tag"><rect x="${tx0.toFixed(1)}" y="${P.t + 4}" width="${tw.toFixed(1)}" height="18" rx="9"/><text x="${(tx0 + tw / 2).toFixed(1)}" y="${P.t + 16.5}" text-anchor="middle">${esc(lbl)}</text>
-        <title>${esc(tx('Вы начали следить: {at}', { at: when(sAt) }))}</title></g>`;
+  /* ---------- терминал: профессиональный график (assets/js/chart.js) ---------- */
+  // Один экземпляр графика на терминал: узел переносится между перерисовками карточки,
+  // поэтому зум, сдвиг и выделенный отрезок не сбрасываются при обновлении данных раз в минуту.
+  const ckey = (t) => `${t}|${tf}|${tf === '1h' ? Math.min(H_MAX, per[1]) : per[1]}`;
+  function mountChart() {
+    const slot = $('#cabChartSlot');
+    if (!slot && !(chartHost && chartHost.isConnected)) return;   // слота нет и график не на странице — рисовать некуда
+    if (!window.HMChart) { slot.innerHTML = `<p class="cab__none">${tx('График не загрузился — обновите страницу.')}</p>`; return; }
+    if (!chartHost) {
+      chartHost = document.createElement('div'); chartHost.className = 'cd__term';
+      chart = window.HMChart.create(chartHost, { t: tx, locale: LOC, height: 460 });
+      const ind = store.get('chart.ind', null); if (ind) chart.setIndicators(ind);
+      const ty = store.get('chart.type', null); if (ty) chart.setType(ty);
+      chart.on('select', (r) => { seg = r ? { t: sel, from: r.from, to: r.to, i0: r.i0, i1: r.i1, candles: r.candles } : null; paintSeg(); });
+      chart.on('pick', (id) => pick(id, true));
+      chart.on('view', () => { const s0 = chart.getState && chart.getState(); if (s0) { store.set('chart.ind', s0.indicators); store.set('chart.type', s0.type); } });
     }
-    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${tx('Цена {t} за период', { t: sel })}">
-      <defs><linearGradient id="cabFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#DFF867" stop-opacity=".55"/><stop offset="1" stop-color="#DFF867" stop-opacity="0"/></linearGradient></defs>
-      ${grid.map((v) => `<line class="g" x1="${P.l}" x2="${P.l + iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${P.l + iw + 8}" y="${(Y(v) + 4).toFixed(1)}">${v.toLocaleString(LOC, { maximumFractionDigits: dec(v) })}</text>`).join('')}
-      ${ticks.filter((_, j) => j % step === 0).map((i) => `<line class="g g--d" x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${P.t}" y2="${P.t + ih}"/><text class="ax" x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="start">${new Date(c[i][0] * 1000).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })}</text>`).join('')}
-      ${pk ? `<rect class="after" x="${X(pi).toFixed(1)}" y="${P.t}" width="${Math.max(2, X(after) - X(pi)).toFixed(1)}" height="${ih}"/>` : ''}
-      <path class="area" d="${area}"/>
-      <path class="ln" d="${line}"/>
-      ${sTag}
-      ${pk ? `<line class="pk" x1="${X(pi).toFixed(1)}" x2="${X(pi).toFixed(1)}" y1="${P.t - 6}" y2="${railY}"/><circle class="pkdot" cx="${X(pi).toFixed(1)}" cy="${Y(c[pi][2]).toFixed(1)}" r="5"/>` : ''}
-      <line class="rail" x1="${P.l}" x2="${P.l + iw}" y1="${railY}" y2="${railY}"/>
-      ${[...groups].map(([i, es]) => `<g class="nv ${pk && es.includes(pk) ? 'on' : ''}" data-ev="${esc(es[0].id)}" tabindex="-1"><circle cx="${X(i).toFixed(1)}" cy="${railY}" r="${es.length > 1 ? 7 : 5}"/>${es.length > 1 ? `<text x="${X(i).toFixed(1)}" y="${railY + 3.5}" text-anchor="middle">${es.length}</text>` : ''}<circle class="hit" cx="${X(i).toFixed(1)}" cy="${railY}" r="12"/></g>`).join('')}
-      ${d.verdicts.filter((v) => v.at >= c[0][0]).map((v) => { const i = idx(v.at); const t = v.s >= 0.05 ? 'pos' : v.s <= -0.05 ? 'neg' : 'neu';
-        return `<path class="mv ${t}" d="M${X(i).toFixed(1)},${P.t - 14}l5,5l-5,5l-5,-5z"><title>${esc(tx('Мани: {s} · {at}', { s: (v.s > 0 ? '+' : '') + v.s.toFixed(2), at: when(v.at) }))}</title></path>`; }).join('')}
-      <line class="cross" id="cabX" x1="0" x2="0" y1="${P.t}" y2="${P.t + ih}" hidden/>
-      <circle class="crossdot" id="cabXd" r="4" hidden/>
-      <rect class="hover" x="${P.l}" y="${P.t}" width="${iw}" height="${ih}"/>
-    </svg><div class="tip" id="cabTip" hidden></div>`;
-    const svg = fig.querySelector('svg'); const tip = $('#cabTip'); const xl = $('#cabX'); const xd = $('#cabXd');
-    const move = (ev) => {
-      const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width);
-      const i = Math.max(0, Math.min(n - 1, Math.round(((px - P.l) / iw) * (n - 1))));
-      const k = c[i]; const gk = [...groups.keys()].filter((g) => g <= i && i - g < gap).pop(); const es = gk != null ? groups.get(gk) : [];
-      xl.setAttribute('x1', X(i)); xl.setAttribute('x2', X(i)); xl.hidden = false; xl.removeAttribute('hidden');
-      xd.setAttribute('cx', X(i)); xd.setAttribute('cy', Y(k[2])); xd.removeAttribute('hidden');
-      const sHere = sAt && k[0] <= sAt && sAt < k[0] + HOUR;
-      tip.innerHTML = `<b class="num">${money(k[2])}</b><small>${esc(when(k[0]))}</small>${sHere ? `<span>★ ${tx('Здесь вы начали следить')}</span>` : ''}${es.length ? `<span>${esc(firstLine(es[0].title))}${es.length > 1 ? ' ' + tx('и ещё {n}', { n: es.length - 1 }) : ''}</span>` : ''}`;
-      tip.hidden = false;
-      const left = (X(i) / W) * r.width;
-      tip.style.left = Math.min(r.width - 230, Math.max(0, left - 115)) + 'px';
-    };
-    const leave = () => { tip.hidden = true; xl.setAttribute('hidden', ''); xd.setAttribute('hidden', ''); };
-    const hov = svg.querySelector('.hover');
-    hov.addEventListener('pointermove', move); hov.addEventListener('pointerleave', leave);
-    hov.addEventListener('click', (ev) => {   // клик по графику — ближайшая новость к этому месту
-      const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width);
-      const i = Math.round(((px - P.l) / iw) * (n - 1)); let best = null;
-      groups.forEach((es, gi) => { if (best == null || Math.abs(gi - i) < Math.abs(best - i)) best = gi; });
-      if (best != null && Math.abs(best - i) <= Math.max(3, n / 30)) pick(groups.get(best)[0].id);
-    });
+    if (slot) slot.replaceWith(chartHost);
+    const k = ckey(sel); const got = charts[k]; const d = data[sel];
+    if (!got) { chartHost.classList.add('is-loading'); loadChart(sel); return; }
+    chartHost.classList.remove('is-loading');
+    const sameView = chartKey === k;
+    chart.setData({ candles: got.candles, tf, events: d ? d.events : [], verdicts: d ? d.verdicts : [], since: since(sel), keepView: sameView });
+    if (!sameView) { chartKey = k; seg = null; paintSeg(); }
+    const pk = picked && picked.t === sel ? picked.id : null; chart.highlight(pk);
+    chart.resize();
+  }
+  async function loadChart(t) {
+    const k = ckey(t); const dd = tf === '1h' ? Math.min(H_MAX, per[1]) : per[1];
+    try {
+      const r = await fetch(API(`/api/candles?t=${encodeURIComponent(t)}&tf=${tf}&days=${dd}`), { cache: 'no-store' }).then((x) => (x.ok ? x.json() : Promise.reject(new Error(x.status))));
+      charts[k] = { candles: r.ok ? r.candles : [], source: r.source, at: Date.now() };
+    } catch (e) {
+      // старый сервер без /api/candles — показываем часовые свечи из /api/watch
+      charts[k] = { candles: (data[t] && data[t].candles) || [], at: Date.now() };
+    }
+    if (isOpen() && sel === t && ckey(sel) === k) { mountChart(); paintRow(t); }
+  }
+  async function loadTech(t) {
+    if (techs[t] && Date.now() - techs[t].at < 5 * 60000) return;
+    techs[t] = Object.assign({}, techs[t], { at: Date.now() });
+    try {
+      const r = await fetch(API(`/api/tech?t=${encodeURIComponent(t)}`), { cache: 'no-store' }).then((x) => (x.ok ? x.json() : Promise.reject(new Error(x.status))));
+      techs[t] = Object.assign(r, { at: Date.now() });
+    } catch (e) { techs[t] = { ok: false, at: Date.now() }; }
+    if (isOpen()) paintTech(t);
+  }
+  function paintTech(t) {
+    const el = $('#cabTech'); if (el && sel === t) el.outerHTML = techHTML(t);
+    const al = $('#cabAlign'); if (al && sel === t) { const d = data[t]; const card = liveCard(t); const v = d && d.verdicts.length ? d.verdicts[d.verdicts.length - 1] : null; al.outerHTML = alignHTML(t, card && card.score != null ? card.score : v ? v.s : null, d ? d.agent : isAgent(t)); }
+    paintRow(t);
+  }
+  function paintRow(t) { $$('.crow[data-sel]').forEach((b) => { if (b.dataset.sel === t) b.outerHTML = rowHTML(t).replace(/^<li>|<\/li>$/g, ''); }); }
+  function paintSeg() { const el = $('#cabSeg'); if (el) el.outerHTML = segHTML(sel); }
+
+  const TONE = { up: 'pos', down: 'neg', flat: 'neu', mixed: 'mix' };
+  function techHTML(t) {
+    const r = techs[t];
+    if (!r || (r.ok == null && !r.summary)) return `<section class="ta is-loading" id="cabTech" aria-busy="true"><h4 class="cd__h">${tx('Технический анализ')}</h4><p class="cab__none">${tx('Считаю индикаторы…')}</p></section>`;
+    if (!r.ok || !window.HMTech) return `<section class="ta" id="cabTech"><h4 class="cd__h">${tx('Технический анализ')}</h4><p class="cab__none">${tx('Технический анализ сейчас недоступен.')}</p></section>`;
+    const v = window.HMTech.describe(r.summary, tx, plural, LOC);
+    return `<section class="ta" id="cabTech">
+      <h4 class="cd__h">${tx('Технический анализ')} <small>${tx('день и час · методика модели Honey Money')}</small></h4>
+      <div class="ta__head ${TONE[v.state] || 'neu'}"><b>${esc(v.title)}</b></div>
+      ${v.chips && v.chips.length ? `<div class="ta__chips">${v.chips.map((c) => `<span class="ta__chip ${c.tone || ''}"><small>${esc(c.label)}</small><b class="num">${esc(c.value)}</b></span>`).join('')}</div>` : ''}
+      ${v.lines && v.lines.length ? `<ul class="ta__lines">${v.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+    </section>`;
+  }
+  function segHTML(t) {
+    if (!seg || seg.t !== t || !window.HMTech) {
+      return `<div class="ba ba--hint" id="cabSeg"><b>${tx('Анализ отрезка')}</b><span>${tx('Выделите участок графика инструментом «Отрезок» или протяните с Shift — посчитаю изменение, просадку, наклон тренда и новости за этот период.')}</span></div>`;
+    }
+    const s0 = window.HMTech.segment(seg.candles);
+    const v = window.HMTech.describeSegment(s0, tx, plural, LOC);
+    const d = data[t];
+    const evs = d ? d.events.filter((e) => e.ts >= seg.from && e.ts <= seg.to + (tf === '1d' ? DAY : HOUR)) : [];
+    const vds = d ? d.verdicts.filter((x) => x.at >= seg.from && x.at <= seg.to + (tf === '1d' ? DAY : HOUR)) : [];
+    return `<section class="ta ta--seg" id="cabSeg">
+      <h4 class="cd__h">${tx('Анализ отрезка')} <small>${esc(when(seg.from))} — ${esc(when(seg.to))}</small><button type="button" class="link" data-segx>${tx('Сбросить')}</button></h4>
+      ${v.title ? `<div class="ta__head ${TONE[v.state] || (s0.change_pct > 0 ? 'pos' : s0.change_pct < 0 ? 'neg' : 'neu')}"><b>${esc(v.title)}</b></div>` : ''}
+      ${v.chips && v.chips.length ? `<div class="ta__chips">${v.chips.map((c) => `<span class="ta__chip ${c.tone || ''}"><small>${esc(c.label)}</small><b class="num">${esc(c.value)}</b></span>`).join('')}</div>` : ''}
+      ${v.lines && v.lines.length ? `<ul class="ta__lines">${v.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+      <p class="ta__news">${evs.length ? tx('Новостей за отрезок: {n}', { n: evs.length }) + (vds.length ? ' · ' + tx('оценок Мани: {n}', { n: vds.length }) : '') : tx('Новостей за этот отрезок в журнале нет (журнал хранит последние недели).')}</p>
+      ${evs.length ? `<ol class="cd__news cd__news--seg">${evs.slice(0, 6).map((e) => newsHTML(e, d.candles, null)).join('')}</ol>` : ''}
+    </section>`;
+  }
+  // сверка: совпадает ли новостной фон (оценка Мани) с технической картиной
+  function alignHTML(t, vs, agent) {
+    const r = techs[t]; const st = r && r.ok ? r.summary.state : null;
+    if (!st || vs == null || !agent) return '<div id="cabAlign" hidden></div>';
+    const news = vs >= 0.05 ? 'pos' : vs <= -0.05 ? 'neg' : 'neu'; const tech = TONE[st];
+    let txt; let cls;
+    if (news === 'neu') { txt = tx('Новостной фон нейтральный — картину определяет технический тренд.'); cls = 'neu'; }
+    else if (tech === 'mix' || tech === 'neu') { txt = news === 'pos' ? tx('Новости позитивные, а явного тренда нет — рынок может ещё не отыграть новость.') : tx('Новости негативные, а явного тренда нет — рынок может ещё не отыграть новость.'); cls = 'mix'; }
+    else if (news === tech) { txt = news === 'pos' ? tx('Новости и технический тренд совпадают: оба указывают вверх.') : tx('Новости и технический тренд совпадают: оба указывают вниз.'); cls = news; }
+    else { txt = news === 'pos' ? tx('Расхождение: новости позитивные, а тренд нисходящий.') : tx('Расхождение: новости негативные, а тренд восходящий.'); cls = 'mix'; }
+    return `<div class="align ${cls}" id="cabAlign"><b>${tx('Сверка')}</b><span>${txt}</span></div>`;
   }
 
-  function pick(id) {
+  function pick(id, fromChart) {
     picked = { t: sel, id };
-    $('#cabDetail').innerHTML = detailHTML(sel); drawChart();
+    const ba = $('#cabDetail .ba:not(#cabSeg)'); const d = data[sel];
+    if (ba && d) { const pk = d.events.find((e) => e.id === id); ba.outerHTML = beforeAfter(sel, pk, d.candles); }
+    $$('#cabDetail .cnews[data-ev]').forEach((b) => b.classList.toggle('sel', b.dataset.ev === id));
+    if (chart && !fromChart) chart.highlight(id);
     const li = $(`#cabDetail .cnews[data-ev="${CSS.escape(id)}"]`);
     if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -389,12 +432,14 @@
     if (chip) {
       const t = chip.dataset.t;
       if (has(t)) remove(t);
-      else { add(t, true); sel = t; picked = null; $('#cabQ').value = ''; picker(false); toast(tx('{t} — в кабинете', { t })); }
+      else { add(t, true); sel = t; picked = null; $('#cabQ').value = ''; picker(false); toast(tx('{t} — в терминале', { t })); }
       renderChips(); refresh(); return;
     }
     const row = e.target.closest('[data-sel]');
-    if (row) { sel = row.dataset.sel; picked = null; store.set('watch.sel', sel); renderBody(); return; }
+    if (row) { sel = row.dataset.sel; picked = null; seg = null; if (has(sel)) store.set('watch.sel', sel); renderBody(); loadTech(sel); return; }
     const rm = e.target.closest('[data-rm]'); if (rm) { remove(rm.dataset.rm); refresh(); return; }
+    const ad = e.target.closest('[data-add]'); if (ad) { add(ad.dataset.add); sel = ad.dataset.add; preview = null; refresh(); return; }
+    if (e.target.closest('[data-segx]')) { seg = null; if (chart) chart.clearSelection(); paintSeg(); return; }
     const ev = e.target.closest('[data-ev]'); if (ev && !e.target.closest('a')) { pick(ev.dataset.ev); return; }
     const op = e.target.closest('[data-open]');
     if (op) { close(); window.dispatchEvent(new CustomEvent('hm:open', { detail: { id: op.dataset.open } })); }
@@ -404,11 +449,11 @@
   async function refresh() {
     if (!isOpen()) return;
     renderBody(); renderChips();
-    const ts = list.map((x) => x.t);
+    const ts = (preview && !has(preview) ? [preview] : []).concat(list.map((x) => x.t));
     const my = ++seq;                 // ответ на устаревший запрос (список уже поменялся) не рисуем
     try {
       const [w, p] = await Promise.all([
-        fetch(API(`/api/watch?t=${encodeURIComponent(ts.join(','))}&days=${days}${catalog.length ? '' : '&catalog=1'}`), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
+        fetch(API(`/api/watch?t=${encodeURIComponent(ts.join(','))}&days=${days()}${catalog.length ? '' : '&catalog=1'}`), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
         fetch(API('/api/prices'), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       if (my !== seq) return;
@@ -426,7 +471,10 @@
       apiDown = true;
       if (!universe.length) await loadUniverse();
     }
+    if (sel) { const k = ckey(sel); if (charts[k] && Date.now() - charts[k].at > 60000) delete charts[k]; }
     renderBody(); renderChips();
+    if (sel && !apiDown) loadTech(sel);
+    ts.filter((t) => t !== sel).forEach((t) => loadTech(t));
     clearTimeout(timer); timer = setTimeout(refresh, 60000);
   }
   async function loadUniverse() {
@@ -441,7 +489,7 @@
   const isOpen = () => !$('#cab').hidden;
   let lastFocus = null;
   function open(t) {
-    if (t && TICK.test(t)) { add(t, true); sel = t; }
+    if (t && TICK.test(t)) { add(t, true); sel = t; preview = null; }
     lastFocus = document.activeElement;
     $('#cab').hidden = false; document.documentElement.classList.add('cab-open');
     if (location.hash !== '#cabinet') history.replaceState(null, '', location.pathname + location.search + '#cabinet');
@@ -449,8 +497,17 @@
     refresh();
     $('#cabClose').focus();
   }
+  // открыть бумагу из скринера: без добавления в терминал, со звёздочкой «Следить»
+  function view(t) {
+    if (!t || !TICK.test(t)) return;
+    if (!has(t)) preview = t;
+    sel = t; picked = null; seg = null;
+    lastFocus = document.activeElement;
+    $('#cab').hidden = false; document.documentElement.classList.add('cab-open');
+    picker(false); refresh(); $('#cabClose').focus();
+  }
   function close() {
-    $('#cab').hidden = true; document.documentElement.classList.remove('cab-open');
+    $('#cab').hidden = true; document.documentElement.classList.remove('cab-open'); preview = null;
     clearTimeout(timer); picked = null;
     if (/^#cabinet/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -460,9 +517,9 @@
   mount();
   renderCount();
   const btn = $('#cabBtn'); if (btn) btn.addEventListener('click', () => open());
-  addEventListener('resize', () => { if (isOpen()) drawChart(); });
+  // график сам следит за размером (ResizeObserver)
 
-  // #cabinet — открыть кабинет; #cabinet=SBER,GAZP — перенести список с другого устройства
+  // #cabinet — открыть терминал; #cabinet=SBER,GAZP — перенести список с другого устройства
   function fromHash() {
     const m = /^#cabinet(?:=([A-Za-z0-9,]*))?$/.exec(location.hash);
     if (!m) return;
@@ -474,13 +531,8 @@
   addEventListener('hashchange', fromHash);
   fromHash();
 
-  /* ---------- уведомление о cookie: один раз на версию текста политики ---------- */
-  const NOTICE = '2026-11-23';
-  const consent = $('#consent');
-  if (consent && store.get('notice', null) !== NOTICE) {
-    consent.hidden = false;
-    $('#consentOk').addEventListener('click', () => { store.set('notice', NOTICE); consent.hidden = true; });
-  }
+  /* уведомление о cookie и согласие на аналитику — assets/js/analytics.js */
+  try { localStorage.removeItem('hm.notice'); } catch (e) { /* старое уведомление без выбора */ }
 
-  window.HMWatch = { has, toggle, open, list: () => list.map((x) => x.t), since: (t) => { const s0 = since(t); return s0 ? s0 * 1000 : null; } };
+  window.HMWatch = { has, toggle, open, view, list: () => list.map((x) => x.t), since: (t) => { const s0 = since(t); return s0 ? s0 * 1000 : null; } };
 })();

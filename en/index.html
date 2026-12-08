@@ -3,11 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mani — the Honey Money AI agent</title>
-<meta name="description" content="Honey Money: the AI agent Mani reads issuer news, re-checks the numbers and explains its verdict. The decision stays with you.">
-<meta name="theme-color" content="#151512">
+<!--seo:head-->
+<title>Mani — AI News Analyst for Russian Stocks | Honey Money</title>
+<meta name="description" content="Mani, the Honey Money AI agent, reads MOEX issuer news and disclosures, checks the numbers and scores impact on a stock from −1 to +1. Not investment advice.">
+<meta name="keywords" content="Honey Money, Mani AI agent, AI news analyst, AI agent for investors, stock news impact analysis, news sentiment analysis, Russian stocks news, MOEX stock news AI, Moscow Exchange stocks, corporate disclosure analysis, material events, issuer disclosures, explainable AI for investment research, AI for banks, AI for brokers, Startoken">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Honey Money">
+<link rel="canonical" href="https://ciolkovsky.ru/en/">
 <link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/">
 <link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/">
+<link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="Mani reads the news for you — Honey Money AI analyst">
+<meta property="og:description" content="Issuer disclosure → a plain-language verdict, checked numbers and honest confidence. An AI agent scores how news affects Moscow Exchange stocks. The decision is yours.">
+<meta property="og:url" content="https://ciolkovsky.ru/en/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mani — the Honey Money AI agent that analyses Moscow Exchange stock news">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mani reads the news for you — Honey Money AI analyst">
+<meta name="twitter:description" content="AI news analyst for Moscow Exchange stocks: impact score from −1 to +1, number checks and a clear explanation. Not investment advice.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="../assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<!--/seo:head-->
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +39,166 @@
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/app.css">
 <link rel="stylesheet" href="../assets/css/fx.css">
+<link rel="stylesheet" href="../assets/css/chart.css">
+<!--seo:jsonld-->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "alternateName": [
+    "Хани Мани",
+    "Honey Money AI"
+   ],
+   "url": "https://ciolkovsky.ru/",
+   "logo": "https://ciolkovsky.ru/assets/img/logo-dark.png",
+   "description": "Honey Money is a fintech project by Startoken × R&D Lab: an investment decision-support system for the Moscow Exchange. Its news module is Mani, an AI agent that scores how news and issuer disclosures affect securities and explains why.",
+   "knowsAbout": [
+    "Stock market news analysis",
+    "Corporate disclosures",
+    "Material events of issuers",
+    "Financial news sentiment analysis",
+    "Moscow Exchange",
+    "Russian equities and bonds",
+    "Explainable AI",
+    "AI agents and multi-agent systems"
+   ],
+   "sameAs": [
+    "https://t.me/imnomberone",
+    "https://t.me/vcshss"
+   ],
+   "parentOrganization": {
+    "@type": "Organization",
+    "name": "Startoken Team",
+    "url": "https://startoken.ru/"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://ciolkovsky.ru/#website",
+   "url": "https://ciolkovsky.ru/",
+   "name": "Honey Money",
+   "inLanguage": [
+    "ru",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://ciolkovsky.ru/en/",
+   "url": "https://ciolkovsky.ru/en/",
+   "name": "Mani — AI News Analyst for Russian Stocks | Honey Money",
+   "description": "Mani, the Honey Money AI agent, reads MOEX issuer news and disclosures, checks the numbers and scores impact on a stock from −1 to +1. Not investment advice.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://ciolkovsky.ru/#website"
+   },
+   "about": {
+    "@id": "https://ciolkovsky.ru/#app"
+   },
+   "primaryImageOfPage": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "dateModified": "2026-12-08"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://ciolkovsky.ru/#app",
+   "name": "Mani",
+   "alternateName": "Honey Money Mani",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Web",
+   "url": "https://ciolkovsky.ru/en/",
+   "description": "A web service where the AI agent Mani analyses news and disclosures of Moscow Exchange issuers: it extracts facts, verifies calculations, compares with the issuer's history and returns an impact score from −1 to +1 with confidence and significance. The final score is computed by a deterministic formula. Not individual investment advice.",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "RUB"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://ciolkovsky.ru/en/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is Mani?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Mani is the Honey Money AI agent that reads news and disclosures of Moscow Exchange issuers and explains how an event may affect a security. It does not trade for you and does not give investment advice."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How does the AI score the impact of news on a stock?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Mani extracts facts from the text, applies rules for the event type, verifies calculations and compares with the issuer's history. In the extended mode AI analysts debate the verdict while a critic and an arbiter check their arguments against the text. The final score from −1 to +1 is computed by a deterministic formula, not by a language model."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How accurate is it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "In a blind test on 44 new news items labelled by an analyst, Mani got the direction right in 20 of 44 in base mode and 24 of 44 with AI analysts; answering “all neutral” would score 9 of 44. 13 of 15 base-mode signals had the correct sign, and significance AUC is 0.84. The site shows where Mani was wrong, too."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which stocks can Mani analyse?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On schedule the agent scores 18 stocks every 15 minutes. Any other Moscow Exchange share in the TQBR board (about 250) can be analysed on request using headlines about the company from the last 7–14 days."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is this investment advice?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Scores are generated automatically, are for information only and are not individual investment advice. Decisions and risks are yours."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where does the news come from?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From public issuer disclosures, news feeds, websites and Telegram channels. Mani only uses headlines that name the company explicitly, and when scoring it only sees earlier publications."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What do score, confidence and significance mean?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The score from −1 to +1 is the direction and strength of the impact; an absolute value of 0.15 or more counts as a signal. Confidence drops when checks find inconsistencies. Significance shows how much attention the news deserves regardless of direction."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can banks or brokers use Mani?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Mani is a module of the Honey Money system and can be embedded in bank and broker products — see the bank relationship-manager assistant demo under “For banks”."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!--/seo:jsonld-->
 </head>
 <body>
 
@@ -33,13 +217,16 @@
 <header class="nav">
   <a class="logo" href="#top" aria-label="Honey Money — back to top"><img src="../assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
   <nav class="nav__links" aria-label="Sections">
-    <a href="#demo">Signals</a>
+    <a href="#market">Market</a>
+    <a href="#signals">Signals</a>
     <a href="#trust">Accuracy</a>
     <a href="#how">How it works</a>
+    <a href="product/">Product</a>
+    <a href="about/">About us</a>
   </nav>
   <a class="nav__bank" href="/bank-demo/" title="AI assistant for bank managers — a demo for banks"><span class="nav__bt">For banks</span><span class="nav__bs">Banks</span> ↗</a>
   <a class="nav__lang" href="../" hreflang="ru" lang="ru" title="Русская версия">RU</a>
-  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="My dashboard"><span class="nav__t">Dashboard</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
+  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="My terminal"><span class="nav__t">Terminal</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
 </header>
 
 <main id="top">
@@ -70,7 +257,15 @@
   </section>
 
     <section class="demo" id="demo">
-    <div class="sec-head">
+        <div class="market" id="market" hidden>
+      <div class="sec-head">
+        <h2 class="big" data-split>Blue chips. <em>Trends right now.</em></h2>
+        <p class="sec-head__aside">Technical analysis of the 15 largest Moscow Exchange stocks: daily and hourly trend, strength, RSI. Click a stock to open the terminal with the chart and news.</p>
+      </div>
+      <div class="scr" id="scr" aria-live="polite"></div>
+    </div>
+
+    <div class="sec-head" id="signals">
       <h2 class="big" data-split>Pick a story. <em>Mani explains.</em></h2>
       <p class="sec-head__aside" id="demoAside">Real disclosures from the scoring report</p>
     </div>
@@ -148,6 +343,30 @@
       </div>
     </div>
   </section>
+
+    <!--seo:about-->
+  <section class="about" id="about" aria-labelledby="aboutTitle">
+    <div class="about__in">
+      <p class="caps">AI analyst for Moscow Exchange news and issuer disclosures</p>
+      <h2 class="about__h" id="aboutTitle">What is Mani — an AI news analyst for investors</h2>
+      <p class="about__lead"><strong>Mani</strong> is the Honey Money AI agent: it reads news and material-event disclosures of Moscow Exchange issuers, re-checks the numbers and estimates how the event may affect a stock or bond. Every verdict is explained; the decision stays with you.</p>
+      <p>Mani is the AI agent behind the Honey Money news module. It reads news and material-event disclosures of Moscow Exchange issuers and answers the investor's key question in seconds: does this news affect the stock or bond, in which direction and how much does it matter. Instead of eyeballing sentiment you get an impact score from −1 to +1, confidence and significance.</p>
+      <p>AI news analysis here is transparent: every number in the explanation comes from the disclosure text or is marked as computed, calculations are re-checked, and the final score is produced by a formula rather than a language model. When something in a disclosure does not add up — a signature date, for example — Mani lowers its confidence and says why.</p>
+      <p>We tested Mani blind on fresh news and show both the hits and the misses. Mani does not trade for you and gives no investment advice: it saves the time spent reading disclosures, while the decision stays with you.</p>
+      <h3 class="about__faqh" id="faq">Frequently asked questions</h3>
+      <div class="faq">
+        <details><summary>What is Mani?</summary><p>Mani is the Honey Money AI agent that reads news and disclosures of Moscow Exchange issuers and explains how an event may affect a security. It does not trade for you and does not give investment advice.</p></details>
+        <details><summary>How does the AI score the impact of news on a stock?</summary><p>Mani extracts facts from the text, applies rules for the event type, verifies calculations and compares with the issuer's history. In the extended mode AI analysts debate the verdict while a critic and an arbiter check their arguments against the text. The final score from −1 to +1 is computed by a deterministic formula, not by a language model.</p></details>
+        <details><summary>How accurate is it?</summary><p>In a blind test on 44 new news items labelled by an analyst, Mani got the direction right in 20 of 44 in base mode and 24 of 44 with AI analysts; answering “all neutral” would score 9 of 44. 13 of 15 base-mode signals had the correct sign, and significance AUC is 0.84. The site shows where Mani was wrong, too.</p></details>
+        <details><summary>Which stocks can Mani analyse?</summary><p>On schedule the agent scores 18 stocks every 15 minutes. Any other Moscow Exchange share in the TQBR board (about 250) can be analysed on request using headlines about the company from the last 7–14 days.</p></details>
+        <details><summary>Is this investment advice?</summary><p>No. Scores are generated automatically, are for information only and are not individual investment advice. Decisions and risks are yours.</p></details>
+        <details><summary>Where does the news come from?</summary><p>From public issuer disclosures, news feeds, websites and Telegram channels. Mani only uses headlines that name the company explicitly, and when scoring it only sees earlier publications.</p></details>
+        <details><summary>What do score, confidence and significance mean?</summary><p>The score from −1 to +1 is the direction and strength of the impact; an absolute value of 0.15 or more counts as a signal. Confidence drops when checks find inconsistencies. Significance shows how much attention the news deserves regardless of direction.</p></details>
+        <details><summary>Can banks or brokers use Mani?</summary><p>Yes. Mani is a module of the Honey Money system and can be embedded in bank and broker products — see the bank relationship-manager assistant demo under “For banks”.</p></details>
+      </div>
+    </div>
+  </section>
+  <!--/seo:about-->
 </main>
 
 <footer class="foot">
@@ -162,18 +381,17 @@
     <p>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
   </div>
   <nav class="foot__legal" aria-label="Documents">
+    <a href="product/">Product</a>
+    <a href="about/">About us</a>
+    <a href="https://startoken.ru/en/" target="_blank" rel="noopener">startoken.ru ↗</a>
     <a href="privacy/">Privacy policy</a>
     <a href="privacy/#cookies">Cookies and browser storage</a>
+    <a href="privacy/#cookies" data-consent-reset>Cookie settings</a>
   </nav>
 </footer>
 
 
 <div class="toast" id="toast" role="status"></div>
-
-<div class="consent" id="consent" role="region" aria-label="Cookie notice" hidden>
-  <p>We use no advertising or analytics cookies. Your browser keeps only your dashboard and settings. <a href="privacy/#cookies">Details</a></p>
-  <button type="button" id="consentOk">Got it</button>
-</div>
 
 <div class="buddy" id="buddy">
   <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Mani — click for a fact from the report"><img class="buddy__img" id="buddyImg" src="../assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
@@ -184,8 +402,12 @@
 <script src="../assets/js/i18n.en.js" defer></script>
 <script src="../assets/js/i18n.js" defer></script>
 <script src="../assets/js/report.js" defer></script>
+<script src="../assets/js/tech.js" defer></script>
+<script src="../assets/js/chart.js" defer></script>
 <script src="../assets/js/cabinet.js" defer></script>
+<script src="../assets/js/market.js" defer></script>
 <script src="../assets/js/app.js" defer></script>
+<script src="../assets/js/nav.js" defer></script>
 <script src="../assets/js/fx.js" defer></script>
 </body>
 </html>

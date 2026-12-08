@@ -3,11 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мани — AI-агент Honey Money</title>
-<meta name="description" content="Honey Money: AI-агент Мани читает новости эмитентов, перепроверяет цифры и объясняет вывод. Решение остаётся за вами.">
-<meta name="theme-color" content="#151512">
+<!-- Заголовок, описание, canonical, hreflang, Open Graph, подтверждения прав в Search Console / Вебмастере и
+     аналитика ставятся сборкой: python3 tools/seo_build.py (тексты — docs/seo/copy.json, номера — seo.config.json) -->
+<!--seo:head-->
+<title>Мани — ИИ-аналитик новостей по акциям | Honey Money</title>
+<meta name="description" content="AI-агент Мани читает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на акции от −1 до +1. Объясняет вывод. Не является ИИР.">
+<meta name="keywords" content="Honey Money, Хани Мани, Мани AI-агент, ИИ-аналитик новостей, AI-агент для инвестиций, ИИ-агент для инвестора, анализ новостей с помощью ИИ, нейросеть для анализа акций, влияние новостей на акции, анализ новостей по акциям, сентимент новостей, оценка тональности новостей, раскрытие информации эмитентов, существенные факты эмитентов, новости эмитентов Мосбиржи, новости акций Мосбиржи, ИИ-помощник инвестора, сигналы по акциям, ИИ для брокеров, ИИ для банков, Startoken">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Honey Money">
+<link rel="canonical" href="https://ciolkovsky.ru/">
 <link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/">
 <link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/">
+<link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="Мани читает новости за вас — ИИ-аналитик Honey Money">
+<meta property="og:description" content="Раскрытие эмитента → понятный вывод, проверенные цифры и честная уверенность. AI-агент оценивает влияние новостей на акции Мосбиржи. Решение — за вами.">
+<meta property="og:url" content="https://ciolkovsky.ru/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Мани — AI-агент Honey Money, который разбирает новости по акциям Мосбиржи">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Мани читает новости за вас — ИИ-аналитик Honey Money">
+<meta name="twitter:description" content="ИИ-аналитик новостей для акций Мосбиржи: оценка влияния от −1 до +1, проверка цифр, объяснение. Не является ИИР.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<!--/seo:head-->
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +41,166 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/fx.css">
+<link rel="stylesheet" href="assets/css/chart.css">
+<!--seo:jsonld-->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "alternateName": [
+    "Хани Мани",
+    "Honey Money AI"
+   ],
+   "url": "https://ciolkovsky.ru/",
+   "logo": "https://ciolkovsky.ru/assets/img/logo-dark.png",
+   "description": "Honey Money — финтех-проект команды Startoken × R&D Lab: система поддержки инвестиционных решений для рынка Мосбиржи. Новостной модуль — AI-агент Мани, который оценивает влияние новостей и раскрытий эмитентов на ценные бумаги и объясняет вывод.",
+   "knowsAbout": [
+    "Анализ новостей фондового рынка",
+    "Раскрытие информации эмитентами",
+    "Существенные факты эмитентов",
+    "Сентимент-анализ финансовых новостей",
+    "Московская биржа",
+    "Акции и облигации российских эмитентов",
+    "Объяснимый искусственный интеллект",
+    "AI-агенты и мультиагентные системы"
+   ],
+   "sameAs": [
+    "https://t.me/imnomberone",
+    "https://t.me/vcshss"
+   ],
+   "parentOrganization": {
+    "@type": "Organization",
+    "name": "Startoken Team",
+    "url": "https://startoken.ru/"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://ciolkovsky.ru/#website",
+   "url": "https://ciolkovsky.ru/",
+   "name": "Honey Money",
+   "inLanguage": [
+    "ru",
+    "en"
+   ],
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://ciolkovsky.ru/",
+   "url": "https://ciolkovsky.ru/",
+   "name": "Мани — ИИ-аналитик новостей по акциям | Honey Money",
+   "description": "AI-агент Мани читает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на акции от −1 до +1. Объясняет вывод. Не является ИИР.",
+   "inLanguage": "ru",
+   "isPartOf": {
+    "@id": "https://ciolkovsky.ru/#website"
+   },
+   "about": {
+    "@id": "https://ciolkovsky.ru/#app"
+   },
+   "primaryImageOfPage": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "dateModified": "2026-12-08"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://ciolkovsky.ru/#app",
+   "name": "Мани",
+   "alternateName": "Honey Money — Мани",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Web",
+   "url": "https://ciolkovsky.ru/",
+   "description": "Веб-сервис, в котором AI-агент Мани разбирает новости и раскрытия эмитентов Мосбиржи: выделяет факты, проверяет расчёты, сравнивает с историей эмитента и выдаёт оценку влияния на бумагу от −1 до +1 с уверенностью и значимостью. Итог считает детерминированная формула. Не является индивидуальной инвестиционной рекомендацией.",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "inLanguage": "ru",
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "RUB"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://ciolkovsky.ru/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Что такое Мани?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Мани — AI-агент Honey Money, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу. Он не торгует за вас и не даёт инвестиционных рекомендаций."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как ИИ оценивает влияние новости на акции?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Мани выделяет факты из текста, применяет правила для вида события, проверяет расчёты и сравнивает с историей эмитента. В расширенном режиме AI-аналитики спорят о выводе, критик и арбитр сверяют доводы с текстом. Итоговую оценку от −1 до +1 считает детерминированная формула, а не языковая модель."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Насколько точны оценки?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "В слепом тесте на 44 новых новостях, размеченных аналитиком, верный знак — 20 из 44 в базовом режиме и 24 из 44 с AI-аналитиками; ответ «всё нейтрально» дал бы 9 из 44. 13 из 15 сигналов базового режима верны по знаку, AUC значимости — 0,84. Где Мани ошибся, показано на сайте."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Какие акции может разобрать Мани?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "По расписанию агент раз в 15 минут оценивает 18 бумаг своего списка. Любую другую акцию Мосбиржи из режима TQBR (около 250 бумаг) можно разобрать по запросу: Мани берёт заголовки о компании за последние 7–14 дней."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Это инвестиционная рекомендация?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. Оценки формируются автоматически, носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Решения и риски — ваши."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Откуда берутся новости?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Из публичных раскрытий эмитентов, новостных лент, сайтов и Telegram-каналов. Мани учитывает только заголовки, где компания названа явно, и при оценке видит лишь более ранние публикации."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Что означают оценка, уверенность и значимость?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Оценка от −1 до +1 — знак и сила влияния на бумагу; сигналом считается значение по модулю от 0,15. Уверенность снижается, если проверки нашли расхождения. Значимость показывает, насколько новость заслуживает внимания независимо от знака."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Можно ли подключить Мани в банке или у брокера?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Да, Мани — модуль системы Honey Money, и его можно встроить в продукты банков и брокеров. Пример — демо ИИ-помощника менеджера банка в разделе «Для банков»."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!--/seo:jsonld-->
 </head>
 <body>
 
@@ -36,13 +222,16 @@
 <header class="nav">
   <a class="logo" href="#top" aria-label="Honey Money — наверх"><img src="assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
   <nav class="nav__links" aria-label="Разделы">
-    <a href="#demo">Сигналы</a>
+    <a href="#market">Рынок</a>
+    <a href="#signals">Сигналы</a>
     <a href="#trust">Точность</a>
     <a href="#how">Как устроен</a>
+    <a href="product/">О продукте</a>
+    <a href="about/">О нас</a>
   </nav>
   <a class="nav__bank" href="/bank-demo/" title="ИИ-помощник менеджера банка — демо для банков"><span class="nav__bt">Для банков</span><span class="nav__bs">Банкам</span> ↗</a>
   <a class="nav__lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>
-  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="Мой кабинет"><span class="nav__t">Кабинет</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
+  <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="Мой терминал"><span class="nav__t">Терминал</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
 </header>
 
 <main id="top">
@@ -75,7 +264,17 @@
 
   <!-- ============ 2. ДЕМО ============ -->
   <section class="demo" id="demo">
-    <div class="sec-head">
+    <!-- Голубые фишки: тренды по теханализу (live/tech.py, методика модели). Только в живом режиме:
+         без сервера (GitHub Pages, file://) блок остаётся скрытым — assets/js/market.js -->
+    <div class="market" id="market" hidden>
+      <div class="sec-head">
+        <h2 class="big" data-split>Голубые фишки. <em>Тренды сейчас.</em></h2>
+        <p class="sec-head__aside">Технический анализ 15 крупнейших акций Мосбиржи: тренд на дне и на часе, сила, RSI. Нажмите на бумагу — откроется терминал с графиком и новостями.</p>
+      </div>
+      <div class="scr" id="scr" aria-live="polite"></div>
+    </div>
+
+    <div class="sec-head" id="signals">
       <h2 class="big" data-split>Выберите новость. <em>Мани объяснит.</em></h2>
       <p class="sec-head__aside" id="demoAside">Настоящие раскрытия из отчёта скоринга</p>
     </div>
@@ -156,6 +355,32 @@
       </div>
     </div>
   </section>
+
+  <!-- Текст «Что такое Мани» и FAQ — статичный HTML, его читают поисковые и нейросетевые роботы
+       без JavaScript. Собирается tools/seo_build.py из docs/seo/copy.json -->
+  <!--seo:about-->
+  <section class="about" id="about" aria-labelledby="aboutTitle">
+    <div class="about__in">
+      <p class="caps">ИИ-аналитик новостей и раскрытий эмитентов Мосбиржи</p>
+      <h2 class="about__h" id="aboutTitle">Что такое Мани — ИИ-аналитик новостей для инвесторов</h2>
+      <p class="about__lead"><strong>Мани</strong> — AI-агент Honey Money: читает новости и существенные факты эмитентов Мосбиржи, перепроверяет цифры и оценивает, как событие может повлиять на акции или облигации. Каждый вывод объяснён, решение остаётся за вами.</p>
+      <p>Мани — AI-агент новостного модуля Honey Money. Он читает новости и существенные факты эмитентов Московской биржи и за секунды отвечает на главный вопрос инвестора: влияет ли новость на акции или облигации, в какую сторону и насколько это важно. Вместо тональности «на глаз» — оценка влияния от −1 до +1, уверенность и значимость.</p>
+      <p>Анализ новостей с помощью ИИ здесь прозрачен: каждое число в объяснении взято из текста сообщения или помечено как вычисленное, расчёты перепроверяются, а итог считает формула, а не языковая модель. Если в раскрытии что-то не сходится — например, дата подписи — Мани снижает уверенность и прямо говорит почему.</p>
+      <p>Мы проверили Мани вслепую на новых новостях и показываем не только попадания, но и ошибки. Мани не торгует за вас и не даёт инвестиционных рекомендаций — он экономит время на чтение раскрытий, а решение остаётся за вами.</p>
+      <h3 class="about__faqh" id="faq">Частые вопросы</h3>
+      <div class="faq">
+        <details><summary>Что такое Мани?</summary><p>Мани — AI-агент Honey Money, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу. Он не торгует за вас и не даёт инвестиционных рекомендаций.</p></details>
+        <details><summary>Как ИИ оценивает влияние новости на акции?</summary><p>Мани выделяет факты из текста, применяет правила для вида события, проверяет расчёты и сравнивает с историей эмитента. В расширенном режиме AI-аналитики спорят о выводе, критик и арбитр сверяют доводы с текстом. Итоговую оценку от −1 до +1 считает детерминированная формула, а не языковая модель.</p></details>
+        <details><summary>Насколько точны оценки?</summary><p>В слепом тесте на 44 новых новостях, размеченных аналитиком, верный знак — 20 из 44 в базовом режиме и 24 из 44 с AI-аналитиками; ответ «всё нейтрально» дал бы 9 из 44. 13 из 15 сигналов базового режима верны по знаку, AUC значимости — 0,84. Где Мани ошибся, показано на сайте.</p></details>
+        <details><summary>Какие акции может разобрать Мани?</summary><p>По расписанию агент раз в 15 минут оценивает 18 бумаг своего списка. Любую другую акцию Мосбиржи из режима TQBR (около 250 бумаг) можно разобрать по запросу: Мани берёт заголовки о компании за последние 7–14 дней.</p></details>
+        <details><summary>Это инвестиционная рекомендация?</summary><p>Нет. Оценки формируются автоматически, носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Решения и риски — ваши.</p></details>
+        <details><summary>Откуда берутся новости?</summary><p>Из публичных раскрытий эмитентов, новостных лент, сайтов и Telegram-каналов. Мани учитывает только заголовки, где компания названа явно, и при оценке видит лишь более ранние публикации.</p></details>
+        <details><summary>Что означают оценка, уверенность и значимость?</summary><p>Оценка от −1 до +1 — знак и сила влияния на бумагу; сигналом считается значение по модулю от 0,15. Уверенность снижается, если проверки нашли расхождения. Значимость показывает, насколько новость заслуживает внимания независимо от знака.</p></details>
+        <details><summary>Можно ли подключить Мани в банке или у брокера?</summary><p>Да, Мани — модуль системы Honey Money, и его можно встроить в продукты банков и брокеров. Пример — демо ИИ-помощника менеджера банка в разделе «Для банков».</p></details>
+      </div>
+    </div>
+  </section>
+  <!--/seo:about-->
 </main>
 
 <!-- ============ ПОДВАЛ ============ -->
@@ -171,19 +396,17 @@
     <p>Startoken × R&amp;D Lab<br><a href="https://t.me/imnomberone" target="_blank" rel="noopener">@imnomberone</a> · <a href="https://t.me/vcshss" target="_blank" rel="noopener">@vcshss</a></p>
   </div>
   <nav class="foot__legal" aria-label="Документы">
+    <a href="product/">О продукте</a>
+    <a href="about/">О нас</a>
+    <a href="https://startoken.ru/" target="_blank" rel="noopener">startoken.ru ↗</a>
     <a href="privacy/">Политика обработки персональных данных</a>
     <a href="privacy/#cookies">Cookie и хранение данных в браузере</a>
+    <a href="privacy/#cookies" data-consent-reset>Настройки cookie</a>
   </nav>
 </footer>
 
 
 <div class="toast" id="toast" role="status"></div>
-
-<!-- уведомление о cookie и локальном хранилище: показывается один раз -->
-<div class="consent" id="consent" role="region" aria-label="Уведомление о cookie" hidden>
-  <p>Рекламные и аналитические cookie не используем. В браузере хранятся только ваш кабинет и настройки. <a href="privacy/#cookies">Подробнее</a></p>
-  <button type="button" id="consentOk">Понятно</button>
-</div>
 
 <!-- Мани-компаньон: реагирует на действия и разделы -->
 <div class="buddy" id="buddy">
@@ -194,8 +417,12 @@
 
 <script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/report.js" defer></script>
+<script src="assets/js/tech.js" defer></script>
+<script src="assets/js/chart.js" defer></script>
 <script src="assets/js/cabinet.js" defer></script>
+<script src="assets/js/market.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/nav.js" defer></script>
 <script src="assets/js/fx.js" defer></script>
 </body>
 </html>

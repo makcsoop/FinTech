@@ -1,0 +1,17 @@
+{
+  "_comment": "Настройки SEO и аналитики. Пустые значения = выключено. После правки: python3 tools/build_en.py && python3 tools/seo_build.py",
+  "site": "https://ciolkovsky.ru",
+  "hostPattern": "(^|\\.)ciolkovsky\\.ru$",
+  "brand": "Honey Money",
+  "gtmId": "",
+  "ymId": "114938557",
+  "googleVerification": "dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk",
+  "yandexVerification": "",
+  "bingVerification": "",
+  "indexnowKey": "ad9aaa557499261f31912cd52de0cc37",
+  "telegram": ["https://t.me/imnomberone", "https://t.me/vcshss"],
+  "publisher": {
+    "name": "Startoken Team",
+    "url": "https://startoken.ru/"
+  }
+}

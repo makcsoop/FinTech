@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ciolkovsky.ru/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/en/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/privacy/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/privacy/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/en/privacy/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/privacy/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/product/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/product/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/product/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/product/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/en/product/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/product/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/product/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/product/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/about/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/about/"/>
+  </url>
+  <url>
+    <loc>https://ciolkovsky.ru/en/about/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciolkovsky.ru/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ciolkovsky.ru/about/"/>
+  </url>
+</urlset>

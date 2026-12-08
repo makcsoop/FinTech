@@ -1,4 +1,4 @@
-"""Живой режим: сайт + /api/live, /api/prices, /api/watch (кабинет) и /api/analyze (любая акция) поверх новостной части Honey Money (на сервере).
+"""Живой режим: сайт + /api/live, /api/prices, /api/watch (терминал) и /api/analyze (любая акция) поверх новостной части Honey Money (на сервере).
 
     HM_MOEX_DIR=/путь/к/новостной/части tools/live.sh       # http://localhost:8000
 
@@ -64,17 +64,38 @@ DATA = Path(os.environ.get("DATA_DIR", "./data")).resolve()
 os.environ["DATA_DIR"] = str(DATA)
 CYCLE_S = int(os.environ.get("CYCLE_S") or os.environ.get("DECISION_INTERVAL_SECONDS", "900").split()[0])
 CACHE.mkdir(parents=True, exist_ok=True)
+
+# Сертификаты ISS Мосбиржи (и T-Invest) выпущены НУЦ Минцифры — его корня нет в certifi и в системных хранилищах.
+# Собираем общий набор: certifi + корень из live/certs, и отдаём его requests и urllib через переменные окружения.
+def _ca_bundle() -> None:
+    ru = Path(__file__).resolve().parent / "certs" / "russian_trusted_ca.pem"
+    try:
+        import certifi
+        out = CACHE / "ca-bundle.pem"
+        out.write_text(Path(certifi.where()).read_text(encoding="utf-8") + "\n" + ru.read_text(encoding="utf-8"), encoding="utf-8")
+        for k in ("REQUESTS_CA_BUNDLE", "SSL_CERT_FILE"):
+            os.environ.setdefault(k, str(out))
+    except Exception as e:  # noqa: BLE001 — без набора работают T-Invest (свой verify) и всё, что не на НУЦ
+        logging.getLogger("live").warning("набор сертификатов: %s", e)
+
+
+_ca_bundle()
 sys.path.insert(0, str(MOEX))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cards  # noqa: E402
+try:
+    import tech as TA  # noqa: E402  — теханализ по методике модели (src/hm2/facts.py)
+except Exception as _e:  # noqa: BLE001 — без numpy и т. п. сайт работает, просто без теханализа
+    TA = None
+    logging.getLogger("live").warning("теханализ выключен: %s", _e)
 import tickers  # noqa: E402
 from src import portfolios  # noqa: E402
 from src.data.news.collector import collector_running, live_dir  # noqa: E402
 from src.hm2 import llm, news  # noqa: E402
 
 UNIVERSE = portfolios.load().universe
-LEX = tickers.Lexicon()          # упоминания бумаг по словам; имена всех акций — из каталога кабинета
+LEX = tickers.Lexicon()          # упоминания бумаг по словам; имена всех акций — из каталога терминала
 
 
 HISTORY = CACHE / "history.json"                   # разборы агента за окно — переживают перезапуск
@@ -231,6 +252,7 @@ class Prices:
         self.lock = threading.Lock()
         self.payload = None
         self.blue, self.blue_day = list(self.BLUE), None
+        self.blue_w = {}                    # тикер → вес в индексе MOEXBC, %
         self.uids = {}                      # тикер → uid T-Invest, раз в сутки
         self.uids_day = None
         self.tinvest_next = 0.0             # после ошибки T-Invest пробуем снова через 10 минут
@@ -253,6 +275,7 @@ class Prices:
                 rows = [dict(zip(a["columns"], x)) for x in a["data"]]
                 if rows:
                     self.blue = [x["ticker"] for x in sorted(rows, key=lambda x: -(x.get("weight") or 0))]
+                    self.blue_w = {x["ticker"]: x.get("weight") for x in rows}
                 self.blue_day = today
             except Exception as e:
                 log.warning("состав MOEXBC: %s", public_error(e))
@@ -364,7 +387,7 @@ atexit.register(COLLECTOR.stop)
 
 
 class Watch:
-    """Кабинет: любая акция Мосбиржи (TQBR) — GET /api/watch?t=SBER,AFLT[&days=7][&catalog=1].
+    """Терминал: любая акция Мосбиржи (TQBR) — GET /api/watch?t=SBER,AFLT[&days=7][&catalog=1].
 
     Каталог, часовые свечи, последние цены и дивиденды — T-Invest API (токен «только чтение», на клиент
     не уходит); нет токена или T-Invest не ответил — ISS Мосбиржи (задержка 15 минут, без дивидендов).
@@ -427,10 +450,18 @@ class Watch:
             self.catalog, self.catalog_at, self.catalog_src = cat, time.time(), src
             LEX.set_names({t: x.get("name") or t for t, x in cat.items()})
 
-    def _candles(self, t: str, days: int) -> tuple:
-        key = (t, days)
+    # таймфрейм → (интервал T-Invest, дней в одном запросе T-Invest, интервал ISS, предел глубины в днях)
+    TF = {"1h": ("CANDLE_INTERVAL_HOUR", 7, 60, 120), "1d": ("CANDLE_INTERVAL_DAY", 365, 24, 1500)}
+
+    def _candles(self, t: str, days: int, tf: str = "1h") -> tuple:
+        """Свечи [ts, open, close, high, low, volume]: T-Invest без задержки, иначе ISS Мосбиржи.
+        Глубина: час — до 120 дней, день — до ~4 лет; длинные периоды T-Invest отдаёт кусками, склеиваем."""
+        ti_iv, chunk, iss_iv, max_days = self.TF[tf]
+        days = max(1, min(max_days, days))
+        key = (t, days, tf)
         hit = self.candles.get(key)
-        if hit and time.time() - hit[0] < self.CANDLES_TTL:
+        ttl = self.CANDLES_TTL if tf == "1h" else 600
+        if hit and time.time() - hit[0] < ttl:
             return hit[1], hit[2]
         out, src = [], None
         uid = self.catalog.get(t, {}).get("uid")
@@ -438,21 +469,31 @@ class Watch:
             try:
                 now = datetime.now(timezone.utc)
                 z = lambda d: d.isoformat().replace("+00:00", "Z")
-                rows = self._ti("MarketDataService/GetCandles", {"instrumentId": uid, "from": z(now - timedelta(days=days)),
-                                                                 "to": z(now), "interval": "CANDLE_INTERVAL_HOUR"}).get("candles", [])
                 q = self._q
-                out = [[int(datetime.fromisoformat(k["time"].replace("Z", "+00:00")).timestamp()),
-                        q(k.get("open")), q(k.get("close")), q(k.get("high")), q(k.get("low")), int(k.get("volume") or 0)]
-                       for k in rows]
+                seen, left, end = set(), days, now
+                while left > 0:
+                    span = min(chunk, left)
+                    start = end - timedelta(days=span)
+                    rows = self._ti("MarketDataService/GetCandles", {"instrumentId": uid, "from": z(start), "to": z(end),
+                                                                     "interval": ti_iv}).get("candles", [])
+                    for k in rows:
+                        ts = int(datetime.fromisoformat(k["time"].replace("Z", "+00:00")).timestamp())
+                        if ts not in seen:
+                            seen.add(ts)
+                            out.append([ts, q(k.get("open")), q(k.get("close")), q(k.get("high")), q(k.get("low")),
+                                        int(k.get("volume") or 0)])
+                    end, left = start, left - span
+                out.sort(key=lambda k: k[0])
                 src = "T-Invest"
             except Exception as e:
-                log.warning("свечи T-Invest %s: %s", t, public_error(e))
+                log.warning("свечи T-Invest %s %s: %s", t, tf, public_error(e))
+                out = []
         if not src:
             start = (datetime.now(MSK) - timedelta(days=days)).strftime("%Y-%m-%d")
             pos = 0
-            while pos < 3000:                   # ISS отдаёт по 500 свечей
+            while pos < 5000:                   # ISS отдаёт по 500 свечей
                 r = self.http.get(f"{Prices.ISS}/engines/stock/markets/shares/boards/TQBR/securities/{t}/candles.json",
-                                  params={"interval": 60, "from": start, "start": pos, "iss.meta": "off",
+                                  params={"interval": iss_iv, "from": start, "start": pos, "iss.meta": "off",
                                           "candles.columns": "begin,open,close,high,low,volume"}, timeout=15)
                 rows = r.json()["candles"]["data"]
                 for b_, o, c, h, lo, v in rows:
@@ -466,6 +507,16 @@ class Watch:
         if len(self.candles) > 400:
             self.candles.pop(next(iter(self.candles)))
         return out, src
+
+    def chart(self, t: str, tf: str, days: int) -> dict:
+        """GET /api/candles — свечи для графика терминала (час или день)."""
+        self._load_catalog()
+        if t not in self.catalog:
+            return {"ok": False, "status": "unknown"}
+        if tf not in self.TF:
+            tf = "1h"
+        candles, src = self._candles(t, days, tf)
+        return {"ok": True, "ticker": t, "tf": tf, "candles": candles, "source": src, "delayed": src != "T-Invest"}
 
     def _quotes(self, tickers: list) -> dict:
         """Последняя цена и изменение к прошлому закрытию: T-Invest, иначе ISS."""
@@ -518,7 +569,7 @@ class Watch:
 
     # ---------- новости и оценки ----------
     def verdict(self, t: str, at: float, a: dict) -> None:
-        """Оценка агента по бумаге — в историю кабинета (повтор того же разбора не пишем)."""
+        """Оценка агента по бумаге — в историю терминала (повтор того же разбора не пишем)."""
         try:
             item = {"at": at, "s": float(a["s"]), "c": float(a.get("c") or 0), "why": str(a.get("why") or "")[:400]}
         except (KeyError, TypeError, ValueError):
@@ -625,7 +676,7 @@ class Live:
             self.history = json.loads(HISTORY.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
-        for t, h in self.history.items():          # кабинет: последние разборы — первые точки истории оценок
+        for t, h in self.history.items():          # терминал: последние разборы — первые точки истории оценок
             WATCH.verdict(t, h.get("at", 0), h.get("agent") or {})
         self.version = 0
         self.payload = None
@@ -1041,18 +1092,116 @@ class OnDemand:
 
 
 
+class Tech:
+    """Теханализ для терминала: сводка по бумаге (/api/tech) и скринер голубых фишек (/api/blue).
+
+    Индикаторы и правила тренда — те же, что у модели (src/hm2/facts.py, через live/tech.py): 4 условия
+    тренда на часе и на дне, ADX, RSI, ATR, SMA50/200, уровни. Всё описательное и только для показа:
+    в модель не идёт, сделок не совершает, рекомендаций не даёт.
+    """
+    TTL = int(os.environ.get("TECH_TTL_S", "600"))
+    BLUE_EVERY_S = int(os.environ.get("BLUE_S", "900"))
+    H_DAYS, D_DAYS = 30, 420            # час — 30 дней (EMA50 и Supertrend), день — SMA200 и 52 недели
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.cache = {}                     # тикер → (время, сводка)
+        self.blue = None
+
+    def summary(self, t: str) -> dict:
+        with self.lock:
+            hit = self.cache.get(t)
+        if hit and time.time() - hit[0] < self.TTL:
+            return hit[1]
+        hourly, _ = WATCH._candles(t, self.H_DAYS, "1h")
+        daily, src = WATCH._candles(t, self.D_DAYS, "1d")
+        s = dict(TA.summary(hourly, daily), source=src,
+                 closes=[k[2] for k in daily[-90:]])          # для мини-графика в скринере
+        with self.lock:
+            self.cache[t] = (time.time(), s)
+            if len(self.cache) > 300:
+                self.cache.pop(next(iter(self.cache)))
+        return s
+
+    def request(self, t: str, lang: str) -> dict:
+        if TA is None:
+            return {"ok": False, "status": "off"}
+        WATCH._load_catalog()
+        if t not in WATCH.catalog:
+            return {"ok": False, "status": "unknown"}
+        try:
+            s = self.summary(t)
+        except Exception as e:
+            log.warning("теханализ %s: %s", t, public_error(e))
+            return {"ok": False, "status": "error", "error": public_error(e)}
+        name = WATCH.catalog[t]["name"]
+        if lang == "en":
+            name = cards.NAMES_EN.get(t) or TRANSLATOR.get(name)
+        return {"ok": True, "ticker": t, "name": name, "blue": t in PRICES.blue_chips(),
+                "summary": {k: v for k, v in s.items() if k != "closes"}}
+
+    def refresh_blue(self) -> None:
+        if TA is None:
+            return
+        WATCH._load_catalog()
+        tickers = PRICES.blue_chips()
+        quotes = {x["ticker"]: x for x in ((PRICES.snapshot() or {}).get("items") or [])}
+        items = []
+        for t in tickers:
+            try:
+                s = self.summary(t)
+            except Exception as e:
+                log.warning("скринер %s: %s", t, public_error(e))
+                continue
+            d, h, q = s.get("daily") or {}, s.get("hourly") or {}, quotes.get(t) or {}
+            ch = d.get("change_pct") or {}
+            items.append({
+                "ticker": t, "name": cards.NAMES.get(t) or WATCH.catalog.get(t, {}).get("name") or t,
+                "weight": PRICES.blue_w.get(t), "last": q.get("last") or d.get("last"), "change": q.get("change"),
+                "state": s.get("state"), "strength": s.get("strength"), "score": s.get("score"),
+                "rsi_zone": s.get("rsi_zone"), "rsi": d.get("rsi"), "adx": d.get("adx"),
+                "trend_d": [d.get("trend_up"), d.get("trend_down")], "trend_h": [h.get("trend_up"), h.get("trend_down")],
+                "vs_sma200_pct": d.get("vs_sma200_pct"), "change_1m": ch.get("1m"), "change_1y": ch.get("1y"),
+                "closes": s.get("closes") or [],
+            })
+        if items:
+            with self.lock:
+                self.blue = {"ok": True, "index": "MOEXBC", "updated_at": datetime.now(timezone.utc).isoformat(),
+                             "source": "T-Invest" if WATCH._token() else "MOEX ISS", "items": items}
+
+    def blue_snapshot(self, lang: str = "ru") -> dict:
+        with self.lock:
+            b = self.blue
+        if not b:
+            return {"ok": False, "status": "off" if TA is None else "warming"}
+        if lang == "en":
+            b = dict(b, items=[dict(x, name=cards.NAMES_EN.get(x["ticker"], x["name"])) for x in b["items"]])
+        return b
+
+    def loop(self) -> None:
+        time.sleep(5)                       # сначала каталог и котировки
+        while True:
+            try:
+                self.refresh_blue()
+            except Exception as e:
+                log.warning("скринер: %s", public_error(e))
+            time.sleep(self.BLUE_EVERY_S)
+
+
 TRANSLATOR = Translator()
 WATCH = Watch()
 LIVE = Live()
 PRICES = Prices()
 ONDEMAND = OnDemand()
+TECH = Tech()
 
 
 def blocked(path: str) -> bool:
     """Служебное и скрытые файлы не отдаём: исходники сервера, выкладка, инструменты, заметки."""
     from urllib.parse import unquote
     p = unquote(path)
-    return (p.startswith(("/live/", "/deploy/", "/tools/")) or p.endswith((".md", ".py", ".sh"))
+    return (p.startswith(("/live/", "/deploy/", "/tools/", "/docs/")) or p.endswith((".md", ".py", ".sh"))
+            or p == "/seo.config.json"
             or "/." in p or ".." in p)
 
 
@@ -1120,6 +1269,24 @@ class Handler(SimpleHTTPRequestHandler):
             if not re.fullmatch(r"[A-Z0-9]{1,12}", t):
                 return self._json({"ok": False, "status": "unknown", "error": "нужен тикер, например ?t=AFLT"}, 400)
             return self._json(ONDEMAND.request(t, lang, self.client()))
+        if path in ("/api/tech", "/api/candles"):
+            from urllib.parse import parse_qs
+            q = parse_qs(query)
+            t = ((q.get("t") or [""])[0]).strip().upper()
+            if not re.fullmatch(r"[A-Z0-9]{1,12}", t):
+                return self._json({"ok": False, "status": "unknown", "error": "нужен тикер, например ?t=SBER"}, 400)
+            if path == "/api/tech":
+                return self._json(TECH.request(t, lang))
+            try:
+                days = int((q.get("days") or ["30"])[0])
+            except ValueError:
+                days = 30
+            try:
+                return self._json(WATCH.chart(t, (q.get("tf") or ["1h"])[0], days))
+            except Exception as e:
+                return self._json({"ok": False, "status": "error", "error": public_error(e)}, 502)
+        if path == "/api/blue":
+            return self._json(TECH.blue_snapshot(lang))
         if path == "/api/health":
             s = LIVE.snapshot()
             return self._json({"ok": True, "status": s.get("status"), "cards": len(s.get("cards", [])),
@@ -1151,6 +1318,7 @@ def main() -> None:
     threading.Thread(target=LIVE.loop, daemon=True).start()
     threading.Thread(target=PRICES.loop, daemon=True).start()
     threading.Thread(target=TRANSLATOR.loop, daemon=True).start()
+    threading.Thread(target=TECH.loop, daemon=True).start()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     log.info("сайт: http://localhost:%d", PORT)
     try:

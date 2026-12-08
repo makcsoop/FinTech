@@ -18,6 +18,10 @@ SSH=(ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o ConnectionAttempt
 retry() { for _ in 1 2 3 4 5 6; do "$@" && return 0; sleep 5; done; return 1; }
 SYNC=(retry rsync -az -e "${SSH[*]}" --delete --exclude .venv --exclude __pycache__ --exclude .DS_Store)
 
+# английская страница и SEO (мета, JSON-LD, FAQ, счётчики, sitemap, robots, llms.txt) — собираем перед выкладкой
+python3 "$ROOT/site/tools/build_en.py"
+python3 "$ROOT/site/tools/seo_build.py"
+
 retry "${SSH[@]}" "$TARGET" "command -v rsync >/dev/null || (apt-get update -qq && apt-get install -y -qq rsync); mkdir -p $APP"
 "${SYNC[@]}" --exclude live/.data "$ROOT/site/" "$TARGET:$APP/site/"
 # data/ модели исключён: --delete его не трогает, журнал и сессия на сервере живут между выкладками
@@ -36,4 +40,5 @@ echo "Настройка сервера идёт (журнал $LOG на сер�
 until retry "${SSH[@]}" "$TARGET" "grep -q '__DONE__\\|__FAIL__' $LOG"; do sleep 15; done
 retry "${SSH[@]}" "$TARGET" "grep -v '^\$' $LOG | tail -6"
 retry "${SSH[@]}" "$TARGET" "grep -q __DONE__ $LOG"
+echo "Поисковикам о новой версии: python3 $ROOT/site/tools/indexnow.py"
 echo "Готово: https://$DOMAIN (HTTPS выпустится сам, когда A-запись домена укажет на сервер)"

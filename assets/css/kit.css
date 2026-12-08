@@ -1,0 +1,78 @@
+/* ============================================================
+   Honey Money · элементы из макета дизайнера (Figma)
+   — заголовки на плашках: лайм и крем, слегка вразнобой (.hl)
+   — рукописные лаймовые подписи (.scrawl, шрифт Caveat)
+   — рваный край бумаги между тёмным и лаймовым (.torn-b / .torn-t)
+   — «чек» с перфорацией, скотчем и штрихкодом (.receipt, .barcode)
+   — таблетки-ярлыки (.tag)
+   — пиксельная копия медоеда (canvas.px-copy, assets/js/pixel.js)
+   Шрифт: <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+   ============================================================ */
+
+/* заголовок на плашках: каждая строка — отдельный <span> */
+.hl { background: none; padding: 0; border-radius: 0; margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; line-height: 1.02; }
+.hl > span {
+  display: inline-block; padding: .06em .22em .02em; background: var(--lime); color: var(--ink);
+  box-shadow: .06em .06em 0 rgba(0, 0, 0, .35);
+}
+.hl > span + span { margin-top: .08em; }
+.hl > span:nth-child(2n) { background: var(--paper); transform: translateX(.18em); }
+.hl > span.lime { background: var(--lime); }
+.hl > span.paper { background: var(--paper); }
+
+/* рукописная подпись */
+.scrawl {
+  font-family: "Caveat", "Segoe Print", cursive; font-weight: 700; color: var(--lime);
+  font-size: clamp(20px, 1.9vw, 28px); line-height: 1.05; letter-spacing: 0;
+  display: inline-block; transform: rotate(-4deg); transform-origin: left center;
+}
+.scrawl--ink { color: var(--ink); }
+.scrawl::after { content: " →"; font-family: var(--font); font-weight: 600; font-size: .7em; }
+.scrawl.no-arrow::after { content: none; }
+
+/* рваный край: нижняя кромка блока и верхняя кромка следующего */
+.torn-b {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V7L114 10 107 6 99 11 92 7 85 10 77 5 70 9 62 6 55 11 47 7 40 10 33 5 25 9 18 6 10 11 4 7 0 9Z'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V7L114 10 107 6 99 11 92 7 85 10 77 5 70 9 62 6 55 11 47 7 40 10 33 5 25 9 18 6 10 11 4 7 0 9Z'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+}
+.torn-edge { display: block; width: 100%; height: clamp(14px, 1.6vw, 24px); background: var(--lime); margin: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V5L6 2 13 6 21 1 28 5 35 2 43 7 50 3 58 6 65 1 73 5 80 2 87 7 95 3 102 6 110 1 116 5 120 3V12Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V5L6 2 13 6 21 1 28 5 35 2 43 7 50 3 58 6 65 1 73 5 80 2 87 7 95 3 102 6 110 1 116 5 120 3V12Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.torn-edge--paper { background: var(--paper); }
+.torn-edge--ink { background: var(--ink); }
+.torn-edge--down { transform: scaleY(-1); }
+
+/* «чек»: бумага, перфорация сверху и снизу, полоска скотча */
+.receipt {
+  position: relative; background: var(--paper); color: var(--ink); padding: 26px 22px 22px;
+  font-size: 13px; line-height: 1.45; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .6);
+  --notch: radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px);
+  -webkit-mask: var(--notch) top / 14px 51% repeat-x, var(--notch) bottom / 14px 51% repeat-x;
+}
+.receipt::before {
+  content: ""; position: absolute; top: -4px; left: 50%; width: 92px; height: 22px; transform: translateX(-50%) rotate(-3deg);
+  background: rgba(223, 248, 103, .78); mix-blend-mode: multiply;
+}
+.receipt__t { margin: 0 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.receipt__row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(21, 21, 18, .3); }
+.receipt__row b { font-weight: 800; }
+.barcode {
+  height: 38px; margin-top: 14px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px);
+}
+.barcode + small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: .3em; text-align: center; }
+
+/* ярлык-таблетка */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; line-height: 1.3; border: 1.5px solid currentColor; white-space: nowrap;
+}
+.tag--lime { background: var(--lime); color: var(--ink); border-color: var(--ink); }
+
+/* пиксельная копия медоеда */
+canvas.px-copy { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scrawl { transform: rotate(-4deg); }
+}

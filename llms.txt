@@ -1,0 +1,48 @@
+# Honey Money — Mani, AI news analyst for Moscow Exchange stocks
+
+> Mani, the Honey Money AI agent, reads MOEX issuer news and disclosures, checks the numbers and scores impact on a stock from −1 to +1. Not investment advice.
+
+Mani is the Honey Money AI agent: it reads news and material-event disclosures of Moscow Exchange issuers, re-checks the numbers and estimates how the event may affect a stock or bond. Every verdict is explained; the decision stays with you.
+
+Mani is the AI agent behind the Honey Money news module. It reads news and material-event disclosures of Moscow Exchange issuers and answers the investor's key question in seconds: does this news affect the stock or bond, in which direction and how much does it matter. Instead of eyeballing sentiment you get an impact score from −1 to +1, confidence and significance.
+
+AI news analysis here is transparent: every number in the explanation comes from the disclosure text or is marked as computed, calculations are re-checked, and the final score is produced by a formula rather than a language model. When something in a disclosure does not add up — a signature date, for example — Mani lowers its confidence and says why.
+
+We tested Mani blind on fresh news and show both the hits and the misses. Mani does not trade for you and gives no investment advice: it saves the time spent reading disclosures, while the decision stays with you.
+
+## Pages
+
+- [Mani — live demo (English)](https://ciolkovsky.ru/en/): pick a news item or any MOEX ticker and get an explained verdict
+- [Мани — демо (русский)](https://ciolkovsky.ru/): основная версия сайта
+- [Product](https://ciolkovsky.ru/en/product/): what Mani does, how it works, MOEX AI Hack results, blind test, business model, deck
+- [About us](https://ciolkovsky.ru/en/about/): the Startoken team, awards (1st place MOEX AI Hack 2026, Generations Innovation Award 2026 finalist), markets and scaling
+- [Privacy policy](https://ciolkovsky.ru/en/privacy/)
+
+## FAQ
+
+- **What is Mani?** Mani is the Honey Money AI agent that reads news and disclosures of Moscow Exchange issuers and explains how an event may affect a security. It does not trade for you and does not give investment advice.
+- **How does the AI score the impact of news on a stock?** Mani extracts facts from the text, applies rules for the event type, verifies calculations and compares with the issuer's history. In the extended mode AI analysts debate the verdict while a critic and an arbiter check their arguments against the text. The final score from −1 to +1 is computed by a deterministic formula, not by a language model.
+- **How accurate is it?** In a blind test on 44 new news items labelled by an analyst, Mani got the direction right in 20 of 44 in base mode and 24 of 44 with AI analysts; answering “all neutral” would score 9 of 44. 13 of 15 base-mode signals had the correct sign, and significance AUC is 0.84. The site shows where Mani was wrong, too.
+- **Which stocks can Mani analyse?** On schedule the agent scores 18 stocks every 15 minutes. Any other Moscow Exchange share in the TQBR board (about 250) can be analysed on request using headlines about the company from the last 7–14 days.
+- **Is this investment advice?** No. Scores are generated automatically, are for information only and are not individual investment advice. Decisions and risks are yours.
+- **Where does the news come from?** From public issuer disclosures, news feeds, websites and Telegram channels. Mani only uses headlines that name the company explicitly, and when scoring it only sees earlier publications.
+- **What do score, confidence and significance mean?** The score from −1 to +1 is the direction and strength of the impact; an absolute value of 0.15 or more counts as a signal. Confidence drops when checks find inconsistencies. Significance shows how much attention the news deserves regardless of direction.
+- **Can banks or brokers use Mani?** Yes. Mani is a module of the Honey Money system and can be embedded in bank and broker products — see the bank relationship-manager assistant demo under “For banks”.
+
+## Кратко по-русски
+
+Мани — AI-агент Honey Money: читает новости и существенные факты эмитентов Мосбиржи, перепроверяет цифры и оценивает, как событие может повлиять на акции или облигации. Каждый вывод объяснён, решение остаётся за вами.
+
+- **Что такое Мани?** Мани — AI-агент Honey Money, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу. Он не торгует за вас и не даёт инвестиционных рекомендаций.
+- **Как ИИ оценивает влияние новости на акции?** Мани выделяет факты из текста, применяет правила для вида события, проверяет расчёты и сравнивает с историей эмитента. В расширенном режиме AI-аналитики спорят о выводе, критик и арбитр сверяют доводы с текстом. Итоговую оценку от −1 до +1 считает детерминированная формула, а не языковая модель.
+- **Насколько точны оценки?** В слепом тесте на 44 новых новостях, размеченных аналитиком, верный знак — 20 из 44 в базовом режиме и 24 из 44 с AI-аналитиками; ответ «всё нейтрально» дал бы 9 из 44. 13 из 15 сигналов базового режима верны по знаку, AUC значимости — 0,84. Где Мани ошибся, показано на сайте.
+- **Какие акции может разобрать Мани?** По расписанию агент раз в 15 минут оценивает 18 бумаг своего списка. Любую другую акцию Мосбиржи из режима TQBR (около 250 бумаг) можно разобрать по запросу: Мани берёт заголовки о компании за последние 7–14 дней.
+- **Это инвестиционная рекомендация?** Нет. Оценки формируются автоматически, носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Решения и риски — ваши.
+- **Откуда берутся новости?** Из публичных раскрытий эмитентов, новостных лент, сайтов и Telegram-каналов. Мани учитывает только заголовки, где компания названа явно, и при оценке видит лишь более ранние публикации.
+- **Что означают оценка, уверенность и значимость?** Оценка от −1 до +1 — знак и сила влияния на бумагу; сигналом считается значение по модулю от 0,15. Уверенность снижается, если проверки нашли расхождения. Значимость показывает, насколько новость заслуживает внимания независимо от знака.
+- **Можно ли подключить Мани в банке или у брокера?** Да, Мани — модуль системы Honey Money, и его можно встроить в продукты банков и брокеров. Пример — демо ИИ-помощника менеджера банка в разделе «Для банков».
+
+## Notes
+
+- Not individual investment advice. Mani does not trade and does not recommend buying or selling.
+- Built by Startoken Team × R&D Lab.

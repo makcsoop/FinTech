@@ -18,14 +18,16 @@ SITE = Path(__file__).resolve().parents[1]
 # (русский текст в index.html, английский) — подстановки по порядку
 HTML = [
     ('<html lang="ru">', '<html lang="en" data-base="../">'),
-    ('<title>Мани — AI-агент Honey Money</title>', '<title>Mani — the Honey Money AI agent</title>'),
-    ('content="Honey Money: AI-агент Мани читает новости эмитентов, перепроверяет цифры и объясняет вывод. Решение остаётся за вами."',
-     'content="Honey Money: the AI agent Mani reads issuer news, re-checks the numbers and explains its verdict. The decision stays with you."'),
+    # title, description, canonical, hreflang и Open Graph — tools/seo_build.py (тексты в docs/seo/copy.json)
     ('<p class="loader__t">Мани читает отчёт</p>', '<p class="loader__t">Mani is reading the report</p>'),
     ('honey money · новостной модуль', 'honey money · news module'),
     ('aria-label="Honey Money — наверх"', 'aria-label="Honey Money — back to top"'),
     ('aria-label="Разделы"', 'aria-label="Sections"'),
-    ('<a href="#demo">Сигналы</a>', '<a href="#demo">Signals</a>'),
+    ('<a href="#market">Рынок</a>', '<a href="#market">Market</a>'),
+    ('<a href="#signals">Сигналы</a>', '<a href="#signals">Signals</a>'),
+    ('<h2 class="big" data-split>Голубые фишки. <em>Тренды сейчас.</em></h2>', '<h2 class="big" data-split>Blue chips. <em>Trends right now.</em></h2>'),
+    ('<p class="sec-head__aside">Технический анализ 15 крупнейших акций Мосбиржи: тренд на дне и на часе, сила, RSI. Нажмите на бумагу — откроется терминал с графиком и новостями.</p>',
+     '<p class="sec-head__aside">Technical analysis of the 15 largest Moscow Exchange stocks: daily and hourly trend, strength, RSI. Click a stock to open the terminal with the chart and news.</p>'),
     ('<a href="#trust">Точность</a>', '<a href="#trust">Accuracy</a>'),
     ('<a href="#how">Как устроен</a>', '<a href="#how">How it works</a>'),
     ('title="ИИ-помощник менеджера банка — демо для банков"><span class="nav__bt">Для банков</span><span class="nav__bs">Банкам</span>',
@@ -73,14 +75,14 @@ HTML = [
     ('aria-label="Мани — нажмите, чтобы узнать факт из отчёта"', 'aria-label="Mani — click for a fact from the report"'),
     ('<b>Не является индивидуальной инвестиционной рекомендацией.</b><span class="iir__more"> Оценки Мани формируются автоматически и носят информационный характер. Решения и риски — ваши.</span>',
      '<b>Not individual investment advice.</b><span class="iir__more"> Mani’s scores are generated automatically and are for information only. Decisions and risks are yours.</span>'),
-    ('aria-label="Мой кабинет"><span class="nav__t">Кабинет</span>', 'aria-label="My dashboard"><span class="nav__t">Dashboard</span>'),
+    ('aria-label="Мой терминал"><span class="nav__t">Терминал</span>', 'aria-label="My terminal"><span class="nav__t">Terminal</span>'),
     ('<nav class="foot__legal" aria-label="Документы">', '<nav class="foot__legal" aria-label="Documents">'),
+    ('<a href="product/">О продукте</a>', '<a href="product/">Product</a>'),
+    ('<a href="about/">О нас</a>', '<a href="about/">About us</a>'),
+    ('<a href="https://startoken.ru/" target="_blank"', '<a href="https://startoken.ru/en/" target="_blank"'),
     ('<a href="privacy/">Политика обработки персональных данных</a>', '<a href="privacy/">Privacy policy</a>'),
     ('<a href="privacy/#cookies">Cookie и хранение данных в браузере</a>', '<a href="privacy/#cookies">Cookies and browser storage</a>'),
-    ('aria-label="Уведомление о cookie"', 'aria-label="Cookie notice"'),
-    ('<p>Рекламные и аналитические cookie не используем. В браузере хранятся только ваш кабинет и настройки. <a href="privacy/#cookies">Подробнее</a></p>',
-     '<p>We use no advertising or analytics cookies. Your browser keeps only your dashboard and settings. <a href="privacy/#cookies">Details</a></p>'),
-    ('<button type="button" id="consentOk">Понятно</button>', '<button type="button" id="consentOk">Got it</button>'),
+    ('<a href="privacy/#cookies" data-consent-reset>Настройки cookie</a>', '<a href="privacy/#cookies" data-consent-reset>Cookie settings</a>'),
     ('<script src="assets/js/i18n.js" defer></script>', '<script src="assets/js/i18n.en.js" defer></script>\n<script src="assets/js/i18n.js" defer></script>'),
 ]
 ALLOWED_RU = {'Русская версия'}                         # подпись ссылки на русскую версию
@@ -88,7 +90,7 @@ ALLOWED_RU = {'Русская версия'}                         # подп�
 
 def js_keys() -> list[str]:
     keys = []
-    for f in ('app.js', 'fx.js', 'report.js', 'cabinet.js'):
+    for f in ('app.js', 'fx.js', 'report.js', 'cabinet.js', 'market.js', 'chart.js', 'tech.js'):
         src = (SITE / 'assets' / 'js' / f).read_text(encoding='utf-8')
         for m in re.finditer(r"\b(?:t|tx|tr|I18N\.t)\('((?:[^'\\]|\\.)*)'", src):
             if m.group(1) not in keys:
@@ -98,12 +100,15 @@ def js_keys() -> list[str]:
 
 def main() -> int:
     html = (SITE / 'index.html').read_text(encoding='utf-8')
+    # SEO-области (заголовки, мета, JSON-LD, текст для роботов) на английской странице
+    # заполняет tools/seo_build.py — здесь оставляем пустые метки
+    html = re.sub(r'(<!--seo:(\w+)-->).*?(<!--/seo:\2-->)', r'\1\3', html, flags=re.S)
     for ru, en in HTML:
         if ru not in html:
             print(f'нет в index.html: {ru[:80]}', file=sys.stderr)
             return 1
         html = html.replace(ru, en)
-    html = re.sub(r'<!--.*?-->\n?', '', html, flags=re.S)          # русские комментарии разметки
+    html = re.sub(r'<!--(?!/?seo:).*?-->\n?', '', html, flags=re.S)  # русские комментарии разметки (метки SEO оставляем)
     html = re.sub(r'(\s(?:href|src)=")(assets/)', r'\1../\2', html)  # страница лежит в en/
 
     left = [w for w in re.findall(r'[А-Яа-яЁё][А-Яа-яЁё\s«»—,.-]*', html) if w.strip() not in ALLOWED_RU]

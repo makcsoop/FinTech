@@ -70,6 +70,10 @@ SystemCallArchitectures=native
 WantedBy=multi-user.target
 UNIT
 
+# CSP: свои скрипты + Яндекс Метрика и Google Tag Manager / GA4 (assets/js/analytics.js ставит их только с согласия).
+# frame-ancestors — только Вебвизор Метрики (он показывает запись визита, открывая сайт во фрейме), поэтому без X-Frame-Options.
+CSP="default-src 'self'; script-src 'self' https://mc.yandex.ru https://yastatic.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://mc.yandex.ru https://mc.yandex.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://mc.yandex.ru https://mc.yandex.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.com https://*.webvisor.com https://webvisor.com; upgrade-insecure-requests"
+
 mkdir -p /etc/caddy/sites
 # Caddyfile пишем только на чистом сервере: в рабочем могут быть чужие блоки (например, демо по секретной ссылке)
 if [ ! -s /etc/caddy/Caddyfile ] || grep -q "Caddy has a default configuration" /etc/caddy/Caddyfile 2>/dev/null; then
@@ -86,11 +90,10 @@ $DOMAIN {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy "same-origin"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		Content-Security-Policy "$CSP"
 		-Server
 	}
 	# только чтение: всё, кроме GET и HEAD, отбиваем на входе
@@ -104,6 +107,17 @@ $DOMAIN {
 }
 CADDY
 fi
+# рабочий Caddyfile не перезаписываем, но CSP в нём обновляем: без этого счётчики аналитики заблокирует браузер
+CSP="$CSP" python3 - <<'PYCSP'
+import os, re
+p = '/etc/caddy/Caddyfile'
+s = open(p, encoding='utf-8').read()
+n = re.sub(r'Content-Security-Policy "[^"]*"', lambda _: 'Content-Security-Policy "%s"' % os.environ['CSP'], s)
+n = re.sub(r'\n\s*X-Frame-Options "DENY"', '', n)
+if n != s:
+    open(p, 'w', encoding='utf-8').write(n)
+    print('Caddyfile: CSP обновлён')
+PYCSP
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 
 # --- сервер ---
