@@ -1,0 +1,31 @@
+/* /admin/ — закрытая статистика оценок Мани */
+.adm { max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; }
+.adm__top { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.adm__tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--lime); }
+.adm h1 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.03em; margin: 0 0 10px; }
+.adm__lead { max-width: 760px; color: var(--muted); margin: 0 0 20px; }
+.adm__bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.adm__bar select, .adm__bar button { font: inherit; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
+.adm__bar button { background: var(--ink); color: var(--lime); border-color: var(--ink); font-weight: 700; }
+.adm__st { font-size: 13px; color: var(--muted); }
+.adm__total { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.adm__total div { padding: 14px 16px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 2px; }
+.adm__total small { font-size: 12px; color: var(--muted); }
+.adm__total b { font-size: 24px; letter-spacing: -.02em; }
+.adm__wrap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--paper); }
+.adm__t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.adm__t th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; user-select: none; }
+.adm__t th[aria-sort] { color: var(--ink); }
+.adm__t td { padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.adm__t .r { text-align: right; }
+.adm__t tr.row { cursor: pointer; }
+.adm__t tr.row:hover td { background: var(--cream-3); }
+.adm__t td small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.adm__t .pos { color: var(--lime-deep); font-weight: 700; } .adm__t .neg { color: var(--neg-ink); font-weight: 700; } .adm__t .neu { color: var(--muted); }
+.adm__pub { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--lime); }
+.adm__t tr.det td { background: var(--cream-3); white-space: normal; padding: 8px 14px 14px; }
+.adm__sig { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.adm__sig li { display: grid; grid-template-columns: 150px 120px 110px 30px; gap: 10px; }
+.adm__sig time { color: var(--muted); }
+.adm__note { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+@media (max-width: 640px) { .adm__sig li { grid-template-columns: 1fr auto auto 24px; } }

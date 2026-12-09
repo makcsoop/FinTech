@@ -1471,6 +1471,38 @@ BRIEF = Brief()
 TECH = Tech()
 
 
+# Закрытая статистика /admin/: HTTP Basic, логин любой, пароль сверяется по SHA-256.
+# Сменить пароль: ADMIN_PASSWORD_SHA256=<sha256 нового пароля> в окружении сервера.
+ADMIN_SHA256 = os.environ.get("ADMIN_PASSWORD_SHA256",
+                              "2b25983503f669c79f2b4186e2c21f82030f313792d737c85946a4808c82d936").strip().lower()
+_admin_fails: dict = {}                                # ip → [время неудачных попыток]
+_admin_lock = threading.Lock()
+
+
+def admin_ok(header: str | None, ip: str) -> bool | None:
+    """True — пароль верный, False — нет, None — слишком много попыток с этого адреса (10 за 10 минут)."""
+    import base64
+    import hashlib
+    import hmac
+    now = time.time()
+    with _admin_lock:
+        fails = [t for t in _admin_fails.get(ip, []) if now - t < 600]
+        _admin_fails[ip] = fails
+        if len(fails) >= 10:
+            return None
+    pw = ""
+    if header and header.startswith("Basic "):
+        try:
+            pw = base64.b64decode(header[6:].strip()).decode("utf-8").partition(":")[2]
+        except Exception:
+            pw = ""
+    ok = bool(pw) and hmac.compare_digest(hashlib.sha256(pw.encode("utf-8")).hexdigest(), ADMIN_SHA256)
+    if not ok and header:
+        with _admin_lock:
+            _admin_fails.setdefault(ip, []).append(now)
+    return ok
+
+
 def blocked(path: str) -> bool:
     """Служебное и скрытые файлы не отдаём: исходники сервера, выкладка, инструменты, заметки."""
     from urllib.parse import unquote
@@ -1577,15 +1609,40 @@ class Handler(SimpleHTTPRequestHandler):
                                "collector": s.get("collector")})
         if blocked(path):
             return self.send_error(404)
+        if not self.admin_gate(path):
+            return None
         return super().do_GET()
 
     def do_HEAD(self):
-        if blocked(self.path.split("?")[0]):
+        path = self.path.split("?")[0]
+        if blocked(path):
             return self.send_error(404)
+        if not self.admin_gate(path):
+            return None
         return super().do_HEAD()
 
+    def admin_gate(self, path: str) -> bool:
+        """/admin/ — только с паролем; False — ответ уже отправлен."""
+        if not (path == "/admin" or path.startswith("/admin/")):
+            return True
+        ok = admin_ok(self.headers.get("Authorization"), self.client())
+        if ok:
+            return True
+        body = ("Слишком много попыток, подождите 10 минут." if ok is None else "Нужен пароль.").encode("utf-8")
+        self.send_response(429 if ok is None else 401)
+        if ok is not None:
+            self.send_header("WWW-Authenticate", 'Basic realm="Honey Money stats", charset="UTF-8"')
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
     def end_headers(self):
-        if not self.path.startswith("/api"):
+        if self.path.startswith("/admin"):
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
+            self.send_header("Cache-Control", "no-store")
+        elif not self.path.startswith("/api"):
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 

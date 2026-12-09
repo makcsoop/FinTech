@@ -323,6 +323,17 @@
       <div class="stage" id="stage" aria-live="polite"></div>
     </div>
 
+    <!-- Разборы акций: как сработали оценки Мани по LKOH, ROSN, GAZP (assets/js/cabinet.js → homeHits).
+         Только в живом режиме; остальные бумаги — в закрытой статистике /admin/ -->
+    <div class="hits-home" id="homeHits" data-t="GAZP,LKOH,ROSN" hidden>
+      <div class="sec-head">
+        <h2 class="big" data-split>Разборы акций. <em>Как сработали оценки.</em></h2>
+        <p class="sec-head__aside">Сигналы Мани по трём бумагам за последний месяц: сколько раз угадано направление и что дала бы торговля по ним против «купить и держать».</p>
+      </div>
+      <div class="hits-home__tabs" id="homeHitsTabs" role="tablist"></div>
+      <div id="homeHitsBody"></div>
+    </div>
+
   </section>
 
   <!-- ============ ДОРОЖКА: Мани бежит при прокрутке ============ -->
@@ -457,6 +468,7 @@
 <script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/report.js" defer></script>
 <script src="assets/js/tech.js" defer></script>
+<script src="assets/js/hits.js" defer></script>
 <script src="assets/js/chart.js" defer></script>
 <script src="assets/js/cabinet.js" defer></script>
 <script src="assets/js/market.js" defer></script>

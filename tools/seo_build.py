@@ -249,10 +249,10 @@ def robots() -> str:
         '# Сайт открыт поисковикам и нейросетевым ассистентам. /api/ — данные для страницы (JSON), индексировать нечего.',
         '# Файл собирает tools/seo_build.py — правки вносите там.',
         '',
-        'User-agent: *', 'Allow: /', 'Disallow: /api/', '',
+        'User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /admin/', '',
     ]
     for ua in ROBOTS_OPEN:
-        lines += [f'User-agent: {ua}', 'Allow: /', 'Disallow: /api/']
+        lines += [f'User-agent: {ua}', 'Allow: /', 'Disallow: /api/', 'Disallow: /admin/']
         if ua == 'Yandex':
             lines.append(f'Clean-param: {CLEAN}')
         lines.append('')

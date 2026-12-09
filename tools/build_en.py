@@ -25,6 +25,8 @@ HTML = [
     ('aria-label="Разделы"', 'aria-label="Sections"'),
     ('<a href="#market">Рынок</a>', '<a href="#market">Market</a>'),
     ('<a href="#signals">Сигналы</a>', '<a href="#signals">Signals</a>'),
+    ('<h2 class="big" data-split>Разборы акций. <em>Как сработали оценки.</em></h2>', '<h2 class="big" data-split>Stock breakdowns. <em>How the scores played out.</em></h2>'),
+    ('<p class="sec-head__aside">Сигналы Мани по трём бумагам за последний месяц: сколько раз угадано направление и что дала бы торговля по ним против «купить и держать».</p>', '<p class="sec-head__aside">Mani’s signals on three stocks over the past month: how often the direction was right and what trading on them would have returned versus buy-and-hold.</p>'),
     ('<h2 class="big" data-split>Голубые фишки. <em>Тренды сейчас.</em></h2>', '<h2 class="big" data-split>Blue chips. <em>Trends right now.</em></h2>'),
     ('<p class="sec-head__aside">Технический анализ 15 крупнейших акций Мосбиржи: тренд на дне и на часе, сила, RSI. Нажмите на бумагу — откроется терминал с графиком и новостями.</p>',
      '<p class="sec-head__aside">Technical analysis of the 15 largest Moscow Exchange stocks: daily and hourly trend, strength, RSI. Click a stock to open the terminal with the chart and news.</p>'),

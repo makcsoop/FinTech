@@ -200,6 +200,7 @@
     </div>
     <button type="button" class="bpan__act" data-b="cab" hidden><i aria-hidden="true">★</i><span>${tx('Мой терминал')}</span><b class="num" id="buddyCnt">0</b></button>
     <button type="button" class="bpan__act bpan__sig" data-b="sig" hidden></button>
+    <button type="button" class="bpan__act" data-b="hits" hidden><i aria-hidden="true">✓</i><span>${tx('Как сработали оценки Мани')}</span><b class="num" id="buddyHits"></b></button>
     <details class="bpan__help"><summary>${tx('Как читать оценку Мани')}</summary>
       <ul>
         <li>${tx('Оценка — от −1 до +1: знак — куда новость, скорее всего, толкнёт цену, модуль — насколько сильно. Около нуля — шум.')}</li>
@@ -308,6 +309,13 @@
         + `<em>${esc(tickOf(it) || shortName(it.issuer))} · ${esc(String(it.title || it.kind || '').slice(0, 70))}</em></span><b class="num ${tone}">${num(it.score)}</b>`;
       sig.setAttribute('aria-label', tx('Открыть разбор: {x}, оценка {s}', { x: tickOf(it) || shortName(it.issuer), s: num(it.score) }));
     }
+    // разборы акций (#homeHits) — когда блок на главной загрузился; справа — лучший процент угаданных
+    const hb = pan.querySelector('[data-b="hits"]'); const hh = $('#homeHits');
+    hb.hidden = !hh || hh.hidden;
+    if (!hb.hidden) {
+      const best = [...hh.querySelectorAll('.hits-home__tab')].map((t) => ({ t: t.dataset.t, p: parseInt(t.querySelector('span').textContent, 10) || 0 })).sort((a, b) => b.p - a.p)[0];
+      $('#buddyHits').textContent = best ? `${best.t} ${best.p}%` : '';
+    }
     // без сервера и без отчёта искать негде
     pan.querySelector('.bpan__find').hidden = !(catalog || (R && R.items.length) || (window.HMWatch && location.protocol !== 'file:'));
   }
@@ -332,6 +340,7 @@
     const b = e.target.closest('[data-b]'); if (!b) return;
     if (b.dataset.b === 'close') closePan();
     else if (b.dataset.b === 'cab') { closePan(true); window.HMWatch.open(); }
+    else if (b.dataset.b === 'hits') { closePan(true); const h = $('#homeHits'); if (h) { h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); const t0 = h.querySelector('[aria-selected="true"]'); if (t0) t0.focus({ preventScroll: true }); } }
     else if (b.dataset.b === 'sig') { const id = b.dataset.id; closePan(true); window.dispatchEvent(new CustomEvent('hm:open', { detail: { id } })); }
   });
   scrim.addEventListener('click', () => closePan());

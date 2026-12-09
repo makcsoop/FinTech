@@ -470,6 +470,8 @@ window.HM_EN = {
   'Компания здесь лишь упомянута — на цену такие новости обычно не влияют.': 'The company is only mentioned here — stories like this rarely move the price.',
   'Как отреагировала цена — ниже.': 'See the price reaction below.',
   'Как сработали оценки Мани': 'How Mani’s scores played out',
+  'Как сработали оценки Мани: {name}': 'How Mani’s scores played out: {name}',
+  'Открыть {t} в терминале': 'Open {t} in the terminal',
   'на истории, как если бы открыли позицию': 'on history, as if you had opened a position',
   'История — до 31 дня по часовым свечам, без комиссий и проскальзывания. Не является индивидуальной инвестиционной рекомендацией.': 'History of up to 31 days on hourly candles, excluding fees and slippage. Not individual investment advice.',
   'Мани не оценивает эту бумагу постоянно — проверять оценки на истории пока не на чем.': 'Mani doesn’t score this stock regularly, so there is nothing to test on history yet.',

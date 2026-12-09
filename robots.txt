@@ -5,102 +5,127 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Yandex
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&utm_id&yclid&gclid&fbclid&_openstat&from&lang&api
 
 User-agent: YandexBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: YandexAdditional
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: YandexAdditionalBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: DuckDuckBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Applebot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: meta-externalagent
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: Amazonbot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: MistralAI-User
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: DeepSeekBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 User-agent: CCBot
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 
 Sitemap: https://ciolkovsky.ru/sitemap.xml

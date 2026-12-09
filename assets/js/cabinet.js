@@ -286,7 +286,7 @@
       ${apiDown ? `<p class="cab__none">${tx('Графики временно недоступны — попробуйте чуть позже.')}</p>` : `<div id="cabChartSlot" class="cd__slot"></div>`}
       ${apiDown ? '' : segHTML(t)}
       ${d ? newsListHTML(t) : ''}
-      ${d ? hitsHTML(d, agent) : ''}
+      ${d && window.HMHits.isPublic(t) ? hitsHTML(d, agent) : ''}
       ${apiDown ? '' : techHTML(t)}
       ${d ? alignHTML(t, vs, agent) : ''}
       ${d ? divsHTML(d.dividends) : ''}`;
@@ -430,23 +430,9 @@
   }
 
   /* ---------- как сработали оценки Мани на истории (часовые свечи /api/watch) ---------- */
-  function backtest(vds, c) {
-    if (!c || c.length < 2) return [];
-    const out = [];
-    for (const v of (vds || []).slice().sort((x, y) => x.at - y.at)) {
-      if (!v || !isFinite(v.at) || !isFinite(v.s) || Math.abs(v.s) < 0.05 || v.at < c[0][0]) continue;
-      let k0 = null; for (const k of c) { if (k[0] <= v.at) k0 = k; else break; }
-      if (!k0) continue;
-      let k1 = c.find((k) => k[0] >= v.at + DAY); let early = false;
-      if (!k1) { k1 = c.find((k) => k[0] >= v.at + HOUR); early = true; }
-      const p0 = k0[2]; const p1 = k1 ? k1[2] : null;
-      const ch = p1 != null && p0 ? (p1 / p0 - 1) * 100 : null;
-      out.push({ at: v.at, s: v.s, p0, p1, ch, early, exit: k1 ? k1[0] : null, hit: ch == null ? null : ch !== 0 && Math.sign(ch) === Math.sign(v.s) });
-    }
-    return out;
-  }
-  function hitsHTML(d, agent) {
-    const head = `<h4 class="cd__h">${tx('Как сработали оценки Мани')} <small>${tx('на истории, как если бы открыли позицию')}</small></h4>`;
+  const backtest = (vds, c) => window.HMHits.backtest(vds, c);   // assets/js/hits.js
+  function hitsHTML(d, agent, title) {
+    const head = `<h4 class="cd__h">${title || tx('Как сработали оценки Мани')} <small>${tx('на истории, как если бы открыли позицию')}</small></h4>`;
     const note = `<small class="hits__n">${tx('История — до 31 дня по часовым свечам, без комиссий и проскальзывания. Не является индивидуальной инвестиционной рекомендацией.')}</small>`;
     const rows = backtest(d.verdicts, d.candles);
     const done = rows.filter((r) => !r.early && r.ch != null);
@@ -832,6 +818,36 @@
 
   /* уведомление о cookie и согласие на аналитику — assets/js/analytics.js */
   try { localStorage.removeItem('hm.notice'); } catch (e) { /* старое уведомление без выбора */ }
+
+  /* ---------- главная: разборы акций — как сработали оценки Мани (#homeHits, LKOH · ROSN · GAZP) ---------- */
+  (function homeHits() {
+    const el = $('#homeHits'); if (!el) return;
+    const want = (el.dataset.t || 'GAZP').split(',').filter((t) => window.HMHits.isPublic(t));
+    let got = []; let cur = null;
+    const paint = () => {
+      const d = got.find((x) => x.ticker === cur) || got[0];
+      $('#homeHitsTabs').innerHTML = got.map((x) => {
+        const s = window.HMHits.summary(x.verdicts, x.candles);
+        return `<button type="button" role="tab" class="hits-home__tab" aria-selected="${x === d}" data-t="${esc(x.ticker)}">
+          <b>${esc(x.ticker)}</b><small>${esc(x.name)}</small><span class="num ${s.pct >= 50 ? 'pos' : 'neg'}">${s.pct}%</span></button>`;
+      }).join('');
+      $('#homeHitsBody').innerHTML = hitsHTML(d, true, esc(d.name || d.ticker)).replace('id="cabHits"', '')
+        + `<button type="button" class="cbtn" data-home-open="${esc(d.ticker)}">${tx('Открыть {t} в терминале', { t: esc(d.ticker) })} →</button>`;
+    };
+    el.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role=tab]'); if (tab) { cur = tab.dataset.t; paint(); return; }
+      const o = e.target.closest('[data-home-open]'); if (o) view(o.dataset.homeOpen);
+    });
+    fetch(API(`/api/watch?t=${encodeURIComponent(want.join(','))}&days=31`), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((w) => {
+        // в том порядке, что в data-t; бумаги, где меньше двух завершённых сигналов, не показываем
+        got = want.map((t) => (w.items || []).find((x) => x.ticker === t)).filter((d) => d && window.HMHits.summary(d.verdicts, d.candles).y >= 2);
+        if (!got.length) return;
+        cur = got[0].ticker; paint(); el.hidden = false;
+      })
+      .catch(() => { /* режим отчёта без сервера — блок остаётся скрытым */ });
+  })();
 
   window.HMWatch = { has, toggle, open, view, list: () => list.map((x) => x.t), since: (t) => { const s0 = since(t); return s0 ? s0 * 1000 : null; } };
 })();

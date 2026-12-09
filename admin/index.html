@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Статистика оценок Мани — Honey Money</title>
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body>
+<main class="adm">
+  <header class="adm__top">
+    <a class="logo" href="/"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+    <span class="adm__tag">Закрытая статистика</span>
+  </header>
+  <h1>Как сработали оценки Мани</h1>
+  <p class="adm__lead">Все бумаги, которые Мани оценивает постоянно. Сигнал — оценка с явным знаком; результат — изменение цены через сутки по часовым свечам, без комиссий и проскальзывания. История до 31 дня. Публично на сайте показываются только <b>LKOH, ROSN и GAZP</b>.</p>
+  <div class="adm__bar">
+    <label>Период <select id="admDays"><option value="7">7 дней</option><option value="14">14 дней</option><option value="31" selected>31 день</option></select></label>
+    <button type="button" id="admReload">Обновить</button>
+    <span id="admStatus" class="adm__st">Загружаю…</span>
+  </div>
+  <div id="admTotal" class="adm__total"></div>
+  <div class="adm__wrap">
+    <table class="adm__t">
+      <thead><tr>
+        <th data-k="ticker">Бумага</th><th data-k="y" class="r">Сигналов</th><th data-k="pct" class="r">Угадано</th>
+        <th data-k="strat" class="r">По сигналам</th><th data-k="hold" class="r">Купить и держать</th><th data-k="edge" class="r">Разница</th><th>На сайте</th>
+      </tr></thead>
+      <tbody id="admRows"></tbody>
+    </table>
+  </div>
+  <p class="adm__note">Нажмите на строку — откроются последние сигналы. Клик по заголовку столбца сортирует таблицу.</p>
+</main>
+<script src="/assets/js/hits.js" defer></script>
+<script src="/assets/js/admin.js" defer></script>
+</body>
+</html>
