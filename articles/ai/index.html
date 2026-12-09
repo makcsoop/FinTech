@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ИИ, ML и LLM — статьи Honey Money</title>
+<meta name="description" content="Как машинное обучение и языковые модели работают с финансовыми данными: сентимент, RAG, проверка цифр, оценка моделей.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/ai/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/ai/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="ИИ, ML и LLM — статьи Honey Money">
+<meta property="og:description" content="Как машинное обучение и языковые модели работают с финансовыми данными: сентимент, RAG, проверка цифр, оценка моделей.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/ai/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ИИ, ML и LLM — статьи Honey Money">
+<meta name="twitter:description" content="Как машинное обучение и языковые модели работают с финансовыми данными: сентимент, RAG, проверка цифр, оценка моделей.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "CollectionPage",
+   "@id": "https://ciolkovsky.ru/articles/ai/",
+   "url": "https://ciolkovsky.ru/articles/ai/",
+   "name": "ИИ, ML и LLM — статьи Honey Money",
+   "description": "Как машинное обучение и языковые модели работают с финансовыми данными: сентимент, RAG, проверка цифр, оценка моделей.",
+   "inLanguage": "ru",
+   "isPartOf": {
+    "@id": "https://ciolkovsky.ru/#website"
+   },
+   "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "url": "https://ciolkovsky.ru/articles/sentiment-analiz-novostej/",
+      "name": "Сентимент-анализ финансовых новостей: от словарей до LLM"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "url": "https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/",
+      "name": "LLM для анализа отчётности: что умеют и где ошибаются"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "url": "https://ciolkovsky.ru/articles/gallyucinacii-llm-v-finansah/",
+      "name": "Галлюцинации LLM в финансах: как проверять цифры и факты"
+     },
+     {
+      "@type": "ListItem",
+      "position": 4,
+      "url": "https://ciolkovsky.ru/articles/oshibki-bektesta/",
+      "name": "Ошибки бэктеста: look-ahead, survivorship bias и переобучение"
+     },
+     {
+      "@type": "ListItem",
+      "position": 5,
+      "url": "https://ciolkovsky.ru/articles/ocenka-ii-modeli/",
+      "name": "Как оценивать ИИ-модель для инвестиций: точность, AUC, калибровка"
+     },
+     {
+      "@type": "ListItem",
+      "position": 6,
+      "url": "https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/",
+      "name": "Мультиагентные LLM-системы: спор агентов и итоговая формула"
+     },
+     {
+      "@type": "ListItem",
+      "position": 7,
+      "url": "https://ciolkovsky.ru/articles/rag-dlya-finansov/",
+      "name": "RAG для финансов: как дать языковой модели свежие данные"
+     },
+     {
+      "@type": "ListItem",
+      "position": 8,
+      "url": "https://ciolkovsky.ru/articles/prompt-injection-v-finansah/",
+      "name": "Prompt injection в финансах: как защитить ИИ-агента от атак через текст"
+     },
+     {
+      "@type": "ListItem",
+      "position": 9,
+      "url": "https://ciolkovsky.ru/articles/event-study/",
+      "name": "Event study: как измерить реакцию цены на новость (abnormal return)"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "url": "https://ciolkovsky.ru/articles/raspoznavanie-kompanij-v-novostyah/",
+      "name": "Как распознать компанию в новости: NER, словари и ложные совпадения"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ИИ, ML и LLM"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art art--list">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li aria-current="page">ИИ, ML и LLM</li></ol></nav>
+  <header class="hub__head">
+    <p class="art__cat">Журнал Honey Money</p>
+    <h1>ИИ, ML и LLM</h1>
+    <p class="art__lead">Как машинное обучение и языковые модели работают с финансовыми данными: сентимент, RAG, проверка цифр, оценка моделей.</p>
+  </header>
+  <nav class="atabs" aria-label="Разделы статей"><a href="/articles/">Все <small>56</small></a><a href="/articles/finance/">Финансы и рынок <small>38</small></a><a href="/articles/fintech/">Финтех <small>8</small></a><a href="/articles/ai/" aria-current=page>ИИ, ML и LLM <small>10</small></a></nav>
+  <ul class="alist"><li class="acard"><a href="/articles/sentiment-analiz-novostej/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Сентимент-анализ финансовых новостей: от словарей до LLM</b><span class="acard__d">Сентимент-анализ финансовых новостей на практике: словарь Loughran–McDonald, FinBERT, LLM со схемой ответа, привязка к компании и проверка на реакции цены.</span><span class="acard__m">1 декабря 2026 · 9 мин</span></a></li><li class="acard"><a href="/articles/llm-dlya-analiza-otchetnosti/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">LLM для анализа отчётности: что умеют и где ошибаются</b><span class="acard__d">Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.</span><span class="acard__m">3 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/gallyucinacii-llm-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Галлюцинации LLM в финансах: как проверять цифры и факты</b><span class="acard__d">Почему LLM выдумывают цифры, даты и решения в финансовых задачах, какие бывают типы галлюцинаций и как строить проверку: цитаты, JSON-схема, сверка, формула.</span><span class="acard__m">5 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/oshibki-bektesta/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Ошибки бэктеста: look-ahead, survivorship bias и переобучение</b><span class="acard__d">Почему красивый бэктест не работает в реальной торговле: заглядывание в будущее, ошибка выжившего, переобучение, издержки. Как найти и исправить на Мосбирже.</span><span class="acard__m">5 декабря 2026 · 9 мин</span></a></li><li class="acard"><a href="/articles/ocenka-ii-modeli/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Как оценивать ИИ-модель для инвестиций: точность, AUC, калибровка</b><span class="acard__d">Какие метрики нужны модели, которая оценивает новости и сигналы: точность знака, AUC, калибровка, доверительные интервалы и слепой тест. С примерами расчёта.</span><span class="acard__m">6 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/multiagentnye-llm-sistemy/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Мультиагентные LLM-системы: спор агентов и итоговая формула</b><span class="acard__d">Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.</span><span class="acard__m">7 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/rag-dlya-finansov/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">RAG для финансов: как дать языковой модели свежие данные</b><span class="acard__d">Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.</span><span class="acard__m">7 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/prompt-injection-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Prompt injection в финансах: как защитить ИИ-агента от атак через текст</b><span class="acard__d">Как работает prompt injection против финансовых ИИ-агентов, которые читают новости и документы, и какие меры защиты реально работают: схема, привилегии, формула.</span><span class="acard__m">8 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/event-study/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Event study: как измерить реакцию цены на новость (abnormal return)</b><span class="acard__d">Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.</span><span class="acard__m">9 декабря 2026 · 9 мин</span></a></li><li class="acard"><a href="/articles/raspoznavanie-kompanij-v-novostyah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Как распознать компанию в новости: NER, словари и ложные совпадения</b><span class="acard__d">Как найти упоминания эмитентов Мосбиржи в новостях: NER, словари алиасов, морфология, границы слов, привязка к тикеру и отличие новости о компании от упоминания.</span><span class="acard__m">9 декабря 2026 · 8 мин</span></a></li></ul>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

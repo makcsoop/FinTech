@@ -33,7 +33,7 @@
 /* индикаторы */
 .hmc__dd { position: relative; }
 .hmc__pop {
-  position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; min-width: 210px; padding: 6px; border-radius: 12px;
+  position: absolute; z-index: 7; top: calc(100% + 6px); left: 0; min-width: 210px; padding: 6px; border-radius: 12px;
   background: var(--hmc-bg2); border: 1px solid var(--hmc-line); box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .8);
 }
 .hmc__opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--hmc-hi); cursor: pointer; }
@@ -85,3 +85,29 @@
 .hmc__tip p { margin: 6px 0 0; }
 .hmc__tip p:first-child { margin-top: 0; }
 .hmc__tiphint { color: var(--hmc-text); font-size: 11px; }
+.hmc__tip li.hmc__tipm { color: var(--hmc-text); }            /* упоминание, не новость о компании */
+.hmc__tip li b { font-weight: 700; }
+.hmc__tipwhy { color: var(--hmc-text); }
+@media (max-width: 520px) {
+  .hmc__tip { max-width: min(260px, calc(100% - 8px)); padding: 8px 10px; font-size: 12px; }
+  .hmc__legend { font-size: 11px; right: 70px; }
+}
+
+/* слой поверх сцены для карточек терминала (assets/js/cabinet.js): сам не ловит указатель — сдвиг и зум работают */
+.hmc__ov { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.hmc__ov > * { pointer-events: auto; }
+
+/* телефон: тач-цели не меньше 44 px; кнопки зума на таче не нужны — есть щипок двумя пальцами */
+@media (max-width: 760px) {
+  .hmc { border-radius: 16px; }
+  .hmc__bar { gap: 2px; padding: 4px; }
+  .hmc__seg { padding: 0; gap: 0; }
+  .hmc__seg button, .hmc__btn { height: 44px; min-width: 44px; }
+  .hmc__opt { min-height: 44px; }
+  .hmc__opt input { width: 18px; height: 18px; }
+  .hmc__selchip { top: 40px; }
+  .hmc__selchip button { width: 32px; height: 32px; font-size: 16px; }
+}
+@media (max-width: 760px) and (pointer: coarse) {
+  .hmc__btn[data-act="in"], .hmc__btn[data-act="out"] { display: none; }
+}

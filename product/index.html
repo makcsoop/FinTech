@@ -103,7 +103,7 @@
    "isPartOf": {
     "@id": "https://ciolkovsky.ru/#website"
    },
-   "dateModified": "2026-12-08",
+   "dateModified": "2026-12-09",
    "about": {
     "@id": "https://ciolkovsky.ru/#app"
    },
@@ -128,8 +128,37 @@
     <a class="pnav__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
   </nav>
   <a class="pnav__lang" href="../en/product/" hreflang="en" lang="en" title="English version">EN</a>
-  <button class="pnav__menu" type="button" aria-expanded="false" aria-controls="pnavLinks"><span class="sr-only">Меню</span><i aria-hidden="true"></i></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
 </header>
+
+<!-- меню: выезжает справа (assets/js/nav.js) -->
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы главной">
+      <a href="../#market">Рынок</a>
+      <a href="../#signals">Сигналы</a>
+      <a href="../#trust">Точность</a>
+      <a href="../#how">Как устроен</a>
+      <a href="../#faq">Вопросы и ответы</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="./" aria-current="page">О продукте</a>
+      <a href="../about/">О нас</a>
+      <a href="/articles/">Статьи</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="../#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <div class="menu__lang" role="group" aria-label="Язык"><a aria-current="true" lang="ru">RU</a><a href="../en/product/" hreflang="en" lang="en">EN</a></div>
+      <a class="menu__legal" href="../privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
 
 <main id="main">
 
@@ -468,13 +497,12 @@
           </ul>
           <a class="btn btn--ghost btn--sm" href="/bank-demo/">Демо для банков <span class="arr" aria-hidden="true">↗</span></a>
         </article>
-      </div>
-
-      <div class="biz" data-reveal>
-        <div class="biz__col"><p class="kicker">B2B</p><p>Лицензия для банков и&nbsp;брокеров: API и&nbsp;white-label виджет</p></div>
-        <div class="biz__col"><p class="kicker">B2C</p><p class="tiers"><span class="tag">Free</span><i aria-hidden="true">→</i><span class="tag">Plus</span><i aria-hidden="true">→</i><span class="tag tag--lime">Pro</span></p></div>
-        <div class="biz__col"><p class="kicker">Юнит-экономика</p><p><b class="num">LTV/CAC <span data-count="2.1" data-dec="1">2,1</span>×</b> · окупаемость CAC <b class="num"><span data-count="4.7" data-dec="1">4,7</span> мес.</b></p></div>
-        <p class="fine biz__fine">Финмодель 2027–2029, базовый сценарий.</p>
+        <div class="biz" data-reveal>
+          <div class="biz__col"><p class="kicker">B2B</p><p>Лицензия для банков и&nbsp;брокеров: API и&nbsp;white-label виджет</p></div>
+          <div class="biz__col"><p class="kicker">B2C</p><p class="tiers"><span class="tag">Free</span><i aria-hidden="true">→</i><span class="tag">Plus</span><i aria-hidden="true">→</i><span class="tag tag--lime">Pro</span></p></div>
+          <div class="biz__col"><p class="kicker">Юнит-экономика</p><p><b class="num">LTV/CAC <span data-count="2.1" data-dec="1">2,1</span>×</b> · окупаемость CAC <b class="num"><span data-count="4.7" data-dec="1">4,7</span> мес.</b></p></div>
+          <p class="fine biz__fine">Финмодель 2027–2029, базовый сценарий.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -587,5 +615,6 @@
   <button class="lb__nav lb__prev" type="button" data-lb-prev aria-label="Предыдущий слайд">←</button>
   <button class="lb__nav lb__next" type="button" data-lb-next aria-label="Следующий слайд">→</button>
 </dialog>
+<script src="../assets/js/nav.js" defer></script>
 </body>
 </html>

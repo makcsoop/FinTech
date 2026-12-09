@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAG для финансов: как дать языковой модели свежие данные — Honey Money</title>
+<meta name="description" content="Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/rag-dlya-finansov/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/rag-dlya-finansov/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="RAG для финансов: как дать языковой модели свежие данные — Honey Money">
+<meta property="og:description" content="Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/rag-dlya-finansov/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAG для финансов: как дать языковой модели свежие данные — Honey Money">
+<meta name="twitter:description" content="Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:modified_time" content="2026-12-07">
+<meta property="article:section" content="ИИ, ML и LLM">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="поиск">
+<meta property="article:tag" content="эмбеддинги">
+<meta property="article:tag" content="финансы">
+<meta property="article:tag" content="раскрытия">
+<meta property="article:tag" content="векторная база">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/rag-dlya-finansov/#article",
+   "headline": "RAG для финансов: как дать языковой модели свежие данные",
+   "description": "Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-07",
+   "dateModified": "2026-12-07",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/rag-dlya-finansov/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "ИИ, ML и LLM",
+   "keywords": "RAG, LLM, поиск, эмбеддинги, финансы, раскрытия, векторная база",
+   "wordCount": 1396,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "RAG — схема, в которой модель перед ответом получает найденные документы, а не опирается только на память обучения. В финансовом RAG решают метаданные: эмитент, дата публикации, тип документа и отчётный период, и фильтровать по ним нужно жёстко. Гибридный поиск, лексический плюс векторный, надёжнее чистых эмбеддингов для тикеров, сумм и названий. При бэктесте поиск должен видеть только документы, опубликованные до момента решения, иначе возникает утечка будущего. RAG не отменяет проверку: ответ ссылается на конкретные фрагменты, а код сверяет цитаты и числа."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ИИ, ML и LLM",
+     "item": "https://ciolkovsky.ru/articles/ai/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "RAG для финансов: как дать языковой модели свежие данные"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чем RAG лучше дообучения модели на финансовых данных?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Это разные инструменты. Дообучение меняет навыки и стиль, но не делает знания свежими, а события появляются каждый день. RAG подаёт актуальные документы в момент запроса и позволяет сослаться на источник. Для фактов почти всегда нужен RAG или похожая подача контекста."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Хватит ли одной векторной базы?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Обычно нет. Векторный поиск плохо находит тикеры, суммы и номера и путает похожие документы разных компаний и периодов. Нужны жёсткие фильтры по метаданным и гибридный поиск."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как избежать утечки будущего в бэктесте?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Фильтровать по дате публикации строго до момента решения, хранить версии документов, не путать дату периода с датой публикации. И помнить, что LLM может знать исход событий из обучения, если тестовый период раньше конца её обучения."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как резать отчётность на фрагменты?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Не разрывать таблицы, добавлять в каждый фрагмент заголовок раздела, единицы и период, короткие документы держать целиком, повторы склеивать до индексации."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Убирает ли RAG галлюцинации?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. Модель всё ещё может взять цифру не из того фрагмента или смешать документы. Нужны ссылки на конкретные фрагменты и автоматическая проверка цитат и чисел."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/ai/">ИИ, ML и LLM</a></li><li aria-current="page">RAG для финансов: как дать языковой модели свежие данные</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/ai/">ИИ, ML и LLM</a>
+      <h1>RAG для финансов: как дать языковой модели свежие данные</h1>
+      <p class="art__lead">Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.</p>
+      <p class="art__meta"><time datetime="2026-12-07">7 декабря 2026</time> · 8 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>RAG — схема, в которой модель перед ответом получает найденные документы, а не опирается только на память обучения.</li><li>В финансовом RAG решают метаданные: эмитент, дата публикации, тип документа и отчётный период, и фильтровать по ним нужно жёстко.</li><li>Гибридный поиск, лексический плюс векторный, надёжнее чистых эмбеддингов для тикеров, сумм и названий.</li><li>При бэктесте поиск должен видеть только документы, опубликованные до момента решения, иначе возникает утечка будущего.</li><li>RAG не отменяет проверку: ответ ссылается на конкретные фрагменты, а код сверяет цитаты и числа.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#istochniki-i-ih-ves">Источники и их вес</a></li><li><a href="#metadannye-vazhnee-embeddingov">Метаданные важнее эмбеддингов</a></li><li><a href="#kak-rezat-dokumenty">Как резать документы</a></li><li><a href="#razbor-zaprosa">Разбор запроса</a></li><li><a href="#gibridnyj-poisk">Гибридный поиск</a></li><li><a href="#vremya-glavnaya-lovushka">Время: главная ловушка</a></li><li><a href="#kontekst-i-proverka-otveta">Контекст и проверка ответа</a></li><li><a href="#kogda-rag-ne-nuzhen">Когда RAG не нужен</a></li><li><a href="#kak-ocenivat">Как оценивать</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>Спросите языковую модель о дивидендах Сбербанка, и она уверенно ответит. Только ответ будет про тот год, на котором модель закончила обучаться. Для рынка это бесполезно: важно вчерашнее решение совета, сегодняшний существенный факт и отчёт, вышедший час назад. Retrieval-Augmented Generation решает это в лоб. Сначала ищем релевантные документы, потом отдаём их модели вместе с вопросом.</p>
+<p>Звучит как задача на вечер. Собрать прототип действительно можно за вечер, а вот довести его до состояния, когда ему можно доверять, оказалось делом на месяцы. Почти все проблемы, которые мы встретили, были не в модели, а в том, что и как нашёл поиск.</p>
+<pre><code>запрос
+  -&gt; разбор: эмитент, тема, период, момент решения
+  -&gt; поиск: лексический + векторный, с жёсткими фильтрами
+  -&gt; переранжирование
+  -&gt; контекст: несколько фрагментов с id, датой, источником
+  -&gt; LLM: ответ со ссылками на id и цитатами
+  -&gt; проверка: ссылки валидны, цитаты есть во фрагментах</code></pre>
+<h2 id="istochniki-i-ih-ves">Источники и их вес</h2>
+<p>Для российского рынка набор примерно понятен. Раскрытия эмитентов: существенные факты, сообщения о решениях органов управления, отчётность (что из этого реально двигает цену, мы разбирали в статье <a href="/articles/sushchestvennye-fakty-emitenta/">существенные факты эмитента</a>). Пресс-релизы и сайты компаний. Новостные ленты. Telegram-каналы, быстрые, но полные перепечаток и слухов. Котировки и параметры бумаг мы в RAG не кладём вообще: их проще и надёжнее взять через API и передать модели таблицей, об источниках таких данных есть статья <a href="/articles/api-brokerov-i-dannye/">API брокеров и биржевые данные</a>.</p>
+<p>У источников разная надёжность, и модели стоит об этом знать. Официальное раскрытие на сайте раскрытия информации и пересказ того же события в канале с припиской «по нашим данным» — разные вещи, даже если текст почти совпадает.</p>
+<h2 id="metadannye-vazhnee-embeddingov">Метаданные важнее эмбеддингов</h2>
+<p>Векторный поиск находит тексты, похожие по смыслу. В финансах похожие по смыслу тексты очень часто неправильные: отчёт соседа по отрасли, тот же отчёт за прошлый год, новость про дочернюю компанию. Отчёт Магнита и отчёт X5 для эмбеддинг-модели почти близнецы. Поэтому у нас каждый фрагмент несёт метаданные, и фильтрация по ним идёт жёстко, до векторного поиска, а не после.</p>
+<pre><code>chunk = {
+  &quot;chunk_id&quot;: &quot;...&quot;,
+  &quot;doc_id&quot;: &quot;...&quot;,
+  &quot;issuer&quot;: &quot;MGNT&quot;,              // из словаря эмитентов
+  &quot;doc_type&quot;: &quot;material_fact&quot;,   // report_ifrs | report_ras | news | ...
+  &quot;published_at&quot;: &quot;2026-11-28T09:15:00+03:00&quot;,
+  &quot;period&quot;: &quot;9M2026&quot;,
+  &quot;source&quot;: &quot;e-disclosure&quot;,
+  &quot;reliability&quot;: &quot;official&quot;,
+  &quot;page&quot;: 14,
+  &quot;text&quot;: &quot;...&quot;
+}</code></pre>
+<p>Самое важное поле здесь <code>published_at</code>, и это время, когда документ стал публичным. Не время скачивания, не время индексации и уж точно не конец отчётного периода.</p>
+<h2 id="kak-rezat-dokumenty">Как резать документы</h2>
+<p>Нарезка кусками по 500 токенов, которая работает для документации, для отчётности не годится. Таблица без шапки теряет единицы и периоды, поэтому таблицу мы храним целиком как отдельный фрагмент со структурой, а для поиска индексируем её заголовок и названия строк. Заголовок раздела («Примечание 12. Кредиты и займы») приклеиваем к каждому фрагменту, иначе фраза «в том числе со сроком погашения до одного года» висит в воздухе. Существенный факт обычно короткий, и его разумно держать целиком.</p>
+<p>И самое болезненное — повторы. Одна новость в десяти источниках даёт десять почти одинаковых фрагментов, которые занимают весь top-k и вытесняют остальное. Склеивать их нужно до индексации и хранить одно событие под одним идентификатором.</p>
+<h2 id="razbor-zaprosa">Разбор запроса</h2>
+<p>«Что там с дивидендами после отчёта?» содержит эмитента (из контекста диалога), тему и неявное время. Перед поиском такой запрос надо разложить на структуру. Мы поручаем это модели, но с теми же предосторожностями, что и основной ответ: ответ по схеме, эмитент из закрытого списка, неизвестное значение равно <code>null</code>.</p>
+<pre><code>{
+  &quot;issuer&quot;: &quot;SBER&quot;,           // или null
+  &quot;topics&quot;: [&quot;dividends&quot;],
+  &quot;doc_types&quot;: [&quot;material_fact&quot;, &quot;report_ifrs&quot;],
+  &quot;period&quot;: &quot;latest&quot;,
+  &quot;as_of&quot;: &quot;2026-12-01T10:00:00+03:00&quot;
+}</code></pre>
+<p>Если эмитент не определился, лучше переспросить или вернуть пустой ответ. Поиск «по всему рынку» почти гарантированно принесёт чужие документы, и модель с удовольствием на них опрётся.</p>
+<h2 id="gibridnyj-poisk">Гибридный поиск</h2>
+<p>Эмбеддинги плохо работают с точными токенами: тикерами, суммами, номерами решений. BM25 их находит, но не понимает перефразирования. Мы объединяем оба списка через Reciprocal Rank Fusion, он прост и почти не требует настройки:</p>
+<pre><code>def rrf(rank_lists, k=60):
+    scores = defaultdict(float)
+    for ranks in rank_lists:
+        for pos, doc in enumerate(ranks):
+            scores[doc] += 1.0 / (k + pos + 1)
+    return sorted(scores, key=scores.get, reverse=True)
+
+candidates = rrf([bm25(query, filters), dense(query, filters)])</code></pre>
+<p>Для русского языка лексическому поиску нужна морфология, иначе «дивиденды» не найдут «дивидендов». Отдельные грабли — названия компаний, совпадающие с обычными словами. Поиск по подстроке «Магнит» приносит магнитные бури, поэтому компании мы ищем строгим словарём целым словом, с учётом падежей и регистра. Подробно в статье <a href="/articles/raspoznavanie-kompanij-v-novostyah/">как распознать компанию в новости</a>.</p>
+<p>После слияния кандидатов десятки, а в контекст должны попасть единицы. Между этими шагами стоит переранжировщик, обычно кросс-энкодер, который смотрит на пару «запрос и фрагмент» целиком. Поверх его оценки мы добавляем простые правила: свежий документ в пределах окна получает бонус, официальный источник при прочих равных выше пересказа, дубликаты уже выбранного штрафуются. Фрагменты другого эмитента исключаются без вариантов, даже если переранжировщик считает их очень релевантными.</p>
+<h2 id="vremya-glavnaya-lovushka">Время: главная ловушка</h2>
+<p>У финансового RAG есть ошибка, которой нет в чат-боте поддержки: утечка будущего. Когда вы проверяете систему на истории, поиск обязан видеть только документы, опубликованные строго до момента решения.</p>
+<pre><code>def retrieve_asof(query, issuer, t_decision):
+    return search(query, filters={
+        &quot;issuer&quot;: issuer,
+        &quot;published_at&quot;: {&quot;lt&quot;: t_decision},
+    })</code></pre>
+<p>Фильтр по дате — это очевидно. Неочевидно остальное. Индекс построен по последней версии документа, а эмитент позже опубликовал исправление. В метаданных лежит дата отчётного периода вместо даты публикации. Переранжировщик дообучали на данных, где есть будущие события. Наконец, сама LLM может просто помнить, чем закончилась история, если тестовый период лежит до конца её обучения. Против последнего идеальный ретривер бессилен, и мы честно не знаем полностью надёжного решения. Мы проверяем модели на событиях после даты их обучения и с подозрением смотрим на слишком хорошие результаты на старых данных. Про остальные ловушки подробно написано в статье <a href="/articles/oshibki-bektesta/">ошибки бэктеста</a>.</p>
+<h2 id="kontekst-i-proverka-otveta">Контекст и проверка ответа</h2>
+<p>Фрагменты мы подаём с идентификатором, датой, типом и надёжностью, отсортированными по времени:</p>
+<pre><code>[doc:A17 | material_fact | 2026-11-28 09:15 | official]
+Совет директоров рекомендовал ...
+
+[doc:B03 | news | 2026-11-28 09:40 | media]
+Компания объявила ...
+
+Отвечай только по фрагментам выше. Для каждого утверждения укажи doc
+и дословную цитату. Если данных недостаточно, верни null.</code></pre>
+<p>Хронология помогает модели не путать рекомендацию совета с решением собрания, вышедшим через месяц. Больше контекста, кстати, не значит лучше: два десятка похожих фрагментов заметно повышают шанс, что модель возьмёт цифру не из того документа.</p>
+<p>Дальше код проверяет, что каждая ссылка указывает на переданный фрагмент, каждая цитата в нём есть, каждое число есть в цитате, а эмитент в ответе совпадает с фильтром. RAG снижает опору на старую память, но выдумывать модель от этого не перестаёт. Подробнее в статье <a href="/articles/gallyucinacii-llm-v-finansah/">галлюцинации LLM в финансах</a>.</p>
+<h2 id="kogda-rag-ne-nuzhen">Когда RAG не нужен</h2>
+<p>Если система реагирует на каждое новое событие, «поиск» вырождается в выборку свежих событий по бумаге из журнала, и векторы там не нужны. Так устроен наш <a href="/product/">Мани</a>, агент Honey Money для новостей и раскрытий эмитентов Мосбиржи. Он ведёт журнал утверждений, где одна запись соответствует одному claim_id, а повторы из разных источников склеены. Агенту передаются отобранные свежие и важные заголовки по бумаге, его ответ проверяется по JSON-схеме и сверяется с прошлой оценкой, а итог считает формула. Мультипликаторы, доходности и долговая нагрузка тоже не извлекаются из текста, они считаются кодом.</p>
+<h2 id="kak-ocenivat">Как оценивать</h2>
+<p>Поиск и ответ мы меряем отдельно, иначе непонятно, что чинить.</p>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">Уровень</th><th scope="col">Метрика</th><th scope="col">Что показывает</th></tr></thead><tbody><tr><td>Поиск</td><td>Recall@k на размеченных вопросах</td><td>находится ли нужный документ</td></tr><tr><td>Поиск</td><td>доля чужих эмитентов и периодов в top-k</td><td>работают ли фильтры</td></tr><tr><td>Ответ</td><td>доля утверждений с подтверждённой цитатой</td><td>опирается ли модель на найденное</td></tr><tr><td>Ответ</td><td>доля корректных <code>null</code></td><td>признаёт ли нехватку данных</td></tr><tr><td>Система</td><td>связь оценки с реакцией цены</td><td>есть ли польза для решений</td></tr></tbody></table></div>
+<p>Последнюю строку проверяют методом <a href="/articles/event-study/">event study</a> на отложенной выборке. Если на этом уровне связи нет, красивые метрики поиска ничего не стоят.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="chem-rag-luchshe-doobucheniya-modeli-na-finansov">Чем RAG лучше дообучения модели на финансовых данных?</h3>
+<p>Это разные инструменты. Дообучение меняет навыки и стиль, но не делает знания свежими, а события появляются каждый день. RAG подаёт актуальные документы в момент запроса и позволяет сослаться на источник. Для фактов почти всегда нужен RAG или похожая подача контекста.</p>
+<h3 id="hvatit-li-odnoj-vektornoj-bazy">Хватит ли одной векторной базы?</h3>
+<p>Обычно нет. Векторный поиск плохо находит тикеры, суммы и номера и путает похожие документы разных компаний и периодов. Нужны жёсткие фильтры по метаданным и гибридный поиск.</p>
+<h3 id="kak-izbezhat-utechki-buduschego-v-bekteste">Как избежать утечки будущего в бэктесте?</h3>
+<p>Фильтровать по дате публикации строго до момента решения, хранить версии документов, не путать дату периода с датой публикации. И помнить, что LLM может знать исход событий из обучения, если тестовый период раньше конца её обучения.</p>
+<h3 id="kak-rezat-otchetnost-na-fragmenty">Как резать отчётность на фрагменты?</h3>
+<p>Не разрывать таблицы, добавлять в каждый фрагмент заголовок раздела, единицы и период, короткие документы держать целиком, повторы склеивать до индексации.</p>
+<h3 id="ubiraet-li-rag-gallyucinacii">Убирает ли RAG галлюцинации?</h3>
+<p>Нет. Модель всё ещё может взять цифру не из того фрагмента или смешать документы. Нужны ссылки на конкретные фрагменты и автоматическая проверка цитат и чисел.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/gallyucinacii-llm-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Галлюцинации LLM в финансах: как проверять цифры и факты</b><span class="acard__d">Почему LLM выдумывают цифры, даты и решения в финансовых задачах, какие бывают типы галлюцинаций и как строить проверку: цитаты, JSON-схема, сверка, формула.</span><span class="acard__m">5 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/llm-dlya-analiza-otchetnosti/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">LLM для анализа отчётности: что умеют и где ошибаются</b><span class="acard__d">Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.</span><span class="acard__m">3 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/multiagentnye-llm-sistemy/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Мультиагентные LLM-системы: спор агентов и итоговая формула</b><span class="acard__d">Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.</span><span class="acard__m">7 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/sentiment-analiz-novostej/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Сентимент-анализ финансовых новостей: от словарей до LLM</b><span class="acard__d">Сентимент-анализ финансовых новостей на практике: словарь Loughran–McDonald, FinBERT, LLM со схемой ответа, привязка к компании и проверка на реакции цены.</span><span class="acard__m">1 декабря 2026 · 9 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

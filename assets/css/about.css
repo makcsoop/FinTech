@@ -101,7 +101,7 @@ body.ab {
 @media (max-width: 760px) {
   .ab-pin { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 9px 13px 9px 11px; font-size: 12px; }
   .ab-pin__team, .ab-pin__sep { display: none; }
-  .ab-foot { padding-bottom: 84px !important; }
+  .ab-foot { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
 /* ---------- общие элементы ---------- */
@@ -644,6 +644,175 @@ html:not(.js) .t-big mark, html:not(.js) .t-mid mark { background-size: 100% 70%
 @media (max-width: 760px) { .ab-foot__row { grid-template-columns: 1fr; } }
 
 /* ============================================================
+   ТЕЛЕФОН (≤760): компактная упаковка
+   Карточки команды, наград и прессы — свайп-ленты со scroll-snap:
+   следующая карточка «подглядывает» справа, под лентой — точки (about.js).
+   Отступы глав и кегли — плотнее; факты те же.
+   ============================================================ */
+.rail-dots { display: none; }
+@media (max-width: 760px) {
+  .ab { --sl: max(var(--gutter), env(safe-area-inset-left, 0px)); --sr: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+  .ab .wrap { padding-left: var(--sl); padding-right: var(--sr); }
+
+  /* лента */
+  .ab [data-rail] {
+    display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; perspective: none;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; margin-right: calc(-1 * var(--sr)); padding-right: var(--sr);
+  }
+  .ab [data-rail]::-webkit-scrollbar { display: none; }
+  .ab [data-rail] > * { flex: 0 0 calc(100% - 40px); min-width: 0; scroll-snap-align: start; }
+  .rail-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+  .rail-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(250, 248, 243, .22); transition: width .35s var(--ease), background .35s; }
+  .rail-dots i.on { width: 22px; background: var(--lime); }
+
+  /* маршрут: линия ближе к краю — тексту больше места */
+  .journey { --pl: 28px; --tx: calc(var(--sl) + 8px); }
+  .journey .ch__in { padding-left: calc(var(--sl) + var(--pl)); }
+  .stop { margin-bottom: 14px; font-size: 12px; gap: 4px 10px; }
+  .stop::before { left: calc(-1 * var(--pl)); width: 16px; height: 16px; margin-top: -8px; }
+  .ch.is-here .stop::before { box-shadow: 0 0 0 5px rgba(223, 248, 103, .18), 0 0 22px rgba(223, 248, 103, .7); }
+
+  /* главы и заголовки */
+  .ch--wide { padding: 56px 0 20px; }
+  .ch--stop { padding: 34px 0; }
+  .t-big { font-size: clamp(31px, 10vw, 40px); line-height: 1.03; }
+  .t-mid { font-size: clamp(27px, 8.4vw, 34px); line-height: 1.06; }
+  .ch__lead { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+
+  /* первый экран: без «пустого» добора до 100svh */
+  .ch--hero { min-height: 0; padding-top: calc(86px + env(safe-area-inset-top, 0px)); }
+  .ch--hero .ch__in { padding-bottom: 18px; }
+  .ab-eyebrow { margin-bottom: 14px; font-size: 11px; letter-spacing: .1em; }
+  .hero__lead { margin-top: 16px; font-size: 15.5px; line-height: 1.5; }
+  .hero__awards { margin-top: 18px; gap: 8px; }
+  .hero__awards a { min-height: 44px; padding: 6px 14px 6px 6px; font-size: 13px; }
+  .hero__cta { margin-top: 20px; gap: 10px; }
+  .hero__cta .ab-btn { min-height: 50px; padding: 0 20px; }
+  .ab .ticket__in { padding-top: 4px; padding-bottom: 6px; padding-right: 0; }
+  .ticket__stops {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    padding-right: 24px;
+  }
+  .ticket__stops a { min-height: 44px; align-items: center; padding: 0 8px; }
+
+  /* 00 · команда */
+  .team__head { gap: 4px; margin-bottom: 20px; }
+  .team__scrawl { font-size: 22px; }
+  .crew__card { gap: 9px; padding: 20px 18px 16px; border-radius: 22px; }
+  .crew__name { margin-top: 2px; font-size: 25px; }
+  .crew__txt { font-size: 14px; line-height: 1.45; }
+  .crew__card--lime .crew__txt { max-width: none; }
+  .crew__who { padding-top: 10px; font-size: 12.5px; }
+  .crew__who b { font-size: 16px; }
+  .crew__motto { font-size: 21px; }
+  .crew__link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -8px; border-bottom: 0; padding: 0; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  /* Мани с ноутбуком — внутри карточки, в правом нижнем углу (лента обрезала бы его сверху) */
+  .crew__mani { top: auto; bottom: 12px; right: 10px; width: 100px; transform: none; }
+  .team__row { grid-template-columns: minmax(0, 1fr); margin-top: 16px; gap: 12px; }
+  .nums dd { font-size: 30px; }
+  .nums dt { font-size: 12.5px; }
+  .exp {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--sr)); padding: 2px var(--sr) 2px 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .exp::-webkit-scrollbar { display: none; }
+  .exp b { width: auto; flex: none; margin: 0 4px 0 0; }
+  .exp .tag { flex: none; }
+  .snaps { margin: 18px calc(-1 * var(--sr)) 0 0; padding: 14px var(--sr) 12px 4px; gap: 14px; scroll-snap-type: x mandatory; }
+  .snap img { height: 108px; }
+  .snap figcaption { padding: 7px 2px 9px; font-size: 17px; }
+  .snap::before { width: 60px; height: 16px; top: -7px; }
+
+  /* 01 · награды */
+  .awards__head { margin-bottom: 14px; gap: 12px; align-items: flex-end; }
+  .awards__scrawl { margin-top: 10px; font-size: 22px; }
+  .mascot--arms { width: 76px; margin: 0; }
+  .awards__grid { gap: 12px; padding-top: 8px; padding-bottom: 10px; align-items: stretch; }
+  .tilt { border-radius: 24px; }
+  .tilt__body { padding: 22px 20px 20px; transform: none; }
+  .tilt__kicker { font-size: 11.5px; letter-spacing: .14em; }
+  .tilt__big { margin-top: 12px; gap: 10px; }
+  .tilt__num { font-size: 84px; }
+  .tilt__word { font-size: 32px; }
+  .tilt__big--word { margin-top: 14px; font-size: 34px; }
+  .tilt__sub { margin-top: 12px; font-size: 14.5px; }
+  .tilt__stats { padding-top: 14px; gap: 10px 14px; }
+  .tilt__stats div { padding-top: 8px; }
+  .tilt__stats dt { font-size: 11px; }
+  .tilt__stats dd { font-size: 22px; }
+  .tilt__note { margin-top: 12px; font-size: 11px; line-height: 1.4; }
+  .tilt--dark .tilt__body { min-height: 100%; }
+  .tilt--dark .tilt__sub { padding-right: 10px; }
+  .tilt__orb { width: 150px; height: 150px; right: -40px; bottom: -40px; }
+  .tilt--dark .ab-link { min-height: 44px; border-bottom: 0; text-decoration: underline; text-decoration-thickness: 1.5px; }
+  .awards__receipt { width: auto; margin: 4px 6px 6px 2px; padding: 24px 18px 16px; align-self: start; }
+  .awards__receipt .receipt__row { padding: 5px 0; font-size: 12.5px; line-height: 1.35; }
+  .awards__receipt .barcode { height: 28px; margin-top: 10px; }
+  .receipt__more { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 4px; }
+  .home { margin-top: 16px; gap: 12px; font-size: 14px; line-height: 1.5; }
+
+  /* 02–04 · Китай, пилоты, переговоры */
+  .evs { margin-top: 16px; gap: 8px; }
+  .ev { padding: 12px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.42; }
+  .ch__scrawl { margin-top: 12px; font-size: 22px; }
+  .lands { margin-top: 16px; gap: 8px; }
+  .lands li { padding: 7px 14px; font-size: 16px; box-shadow: 0 0 0 3px rgba(223, 248, 103, .08); }
+  .lands--soft li { box-shadow: none; }
+  .core { margin-top: 16px; padding: 16px; border-radius: 18px; }
+  .core__t { margin-bottom: 12px; font-size: 15.5px; }
+  .core__t span { font-size: 12.5px; }
+  .core__tags { gap: 6px; }
+  .core__tags .tag { padding: 3px 10px; font-size: 11.5px; }
+
+  /* пресса: две ленты карточек-ссылок вместо длинных списков */
+  .ch--press .t-mid { margin-bottom: 16px; font-size: clamp(27px, 8.4vw, 34px); }
+  .press__grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .press__col { min-width: 0; }
+  .press__col .card-title { margin-bottom: 6px; font-size: 12px; }
+  .press__note { margin-bottom: 12px; font-size: 13px; line-height: 1.45; }
+  .ab .press__list { gap: 10px; border-top: 0; padding-top: 2px; padding-bottom: 2px; }
+  .ab .press__list > li { flex-basis: min(74%, 260px); display: flex; }
+  .pl, .pl:hover {
+    flex: 1; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; min-height: 132px; padding: 14px 14px 12px;
+    border: 1px solid var(--line-dark); border-radius: 18px; background: rgba(27, 27, 23, .88);
+  }
+  .pl:active { border-color: rgba(223, 248, 103, .5); }
+  .pl__src { width: auto; order: 0; }
+  .pl__t { flex: 1 1 auto; order: 0; font-size: 14px; line-height: 1.38; }
+  .pl i { order: 0; align-self: flex-end; color: var(--lime); }
+
+  /* 05 · следующая точка */
+  .ch--final { padding: 48px 0 36px; }
+  .seek { margin-top: 16px; gap: 6px; }
+  .seek .tag { padding: 6px 12px; font-size: 12.5px; }
+  .final__cta { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 20px; }
+  .final__cta .ab-btn { flex: 1 1 auto; min-height: 48px; padding: 0 14px; font-size: 14.5px; }
+  .final__cta .ab-btn--xl { flex-basis: 100%; min-height: 56px; font-size: 16px; }
+  .final__case { min-height: 86px; margin-top: 16px; padding-right: 100px; font-size: 13.5px; line-height: 1.5; }
+  .mascot--point { position: absolute; left: auto; right: var(--sr); bottom: 0; width: 92px; margin: 0; }
+
+  /* подвал */
+  .ab-foot { padding-top: 40px; border-radius: 28px 28px 0 0; }
+  .ab-foot__top { gap: 14px 20px; align-items: flex-end; padding-bottom: 22px; }
+  .ab-foot__logo { width: 112px; }
+  .ab-foot__site { font-size: 12.5px; }
+  .ab-foot__site b { font-size: 24px; }
+  .ab-foot__row { gap: 12px; padding-top: 18px; font-size: 13px; line-height: 1.55; }
+  .ab-foot__legal { margin-top: 10px; gap: 0 18px; font-size: 12.5px; }
+  .ab-foot__legal a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+@media (max-width: 420px) {
+  .ab [data-rail] > * { flex-basis: calc(100% - 34px); }
+  .hero__cta { gap: 8px; }
+  .hero__cta .ab-btn { padding: 0 13px; font-size: 14.5px; }
+  .nums div { padding: 8px 2px; gap: 12px; }
+  .lands li { font-size: 15px; padding: 6px 12px; }
+}
+
+/* ============================================================
    Меньше движения
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -654,4 +823,10 @@ html:not(.js) .t-big mark, html:not(.js) .t-mid mark { background-size: 100% 70%
   .tilt__sweep { display: none; }
   .globe__canvas, .atlas__globe, .atlas__glow { transition: none; }
   .stop--next::before { animation: none; }
+  .rail-dots i { transition: none; }
+  .ab [data-rail] { scroll-behavior: auto; }
 }
+
+/* ленты со свайпом: абсолютные потомки (.sr-only и т. п.) должны остаться внутри ленты,
+   иначе они «вылезают» за экран и телефон уменьшает всю страницу */
+[data-rail], [data-rail] > * { position: relative; }

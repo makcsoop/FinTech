@@ -4,14 +4,23 @@
 
    const ch = HMChart.create(container, { t, locale, height });
    ch.setData({ candles, tf: '1h'|'1d', events, verdicts, since, keepView });
+     height — число или функция (пересчитывается при изменении ширины), напр. () => innerHeight * 0.5.
      candles — [tsSec, open, close, high, low, volume] (порядок o, c, h, l — как в /api/watch).
      Ось X — по индексу бара: ночи и выходные не оставляют пустот, подписи времени — по ts (время МСК).
    ch.setType('candles'|'line'|'area'); ch.setIndicators({ ema20, ema50, sma50, sma200, bb, volume, rsi });
-   ch.on('select'|'view'|'pick', fn); ch.select(i0, i1); ch.clearSelection(); ch.highlight(id);
-   ch.fit(); ch.resize(); ch.destroy(); ch.getState();
+   ch.on('select'|'view'|'pick'|'verdict'|'miss'|'draw', fn); ch.select(i0, i1); ch.clearSelection(); ch.highlight(id);
+   ch.fit(); ch.resize(); ch.destroy(); ch.getState(); ch.overlay(); ch.anchor(id);
+     events[]: { id, ts, title, rel: 'core'|'mention', tone: 1|0|-1, ... } — дорожка «Новости» под ценой;
+     verdicts[]: { at, s, why } — дорожка «Мани». Поле цены маркерами не загромождаем.
+     'pick' → (id, { x, y, ids }) — клик/тап по отметке новостей: id новости, координаты отметки в слое сцены
+       и id всех новостей кластера по времени (второй аргумент можно не читать — старые обработчики работают как раньше);
+     'verdict' → { at, s, why, ... } (клик по отметке оценки); 'miss' → { x, y } — тап по пустому месту графика (без сдвига);
+     'draw' → { W, H, plotW, railTop } — после каждой отрисовки (чтобы двигать свои подсказки вслед за графиком).
+   ch.overlay() — слой поверх сцены для своих карточек (сам слой прозрачен для указателя, дочерние элементы — нет);
+   ch.anchor(id) → { x, y, r, ids, inView } — где на дорожке «Новости» сейчас отметка новости (null, если новости нет).
 
    Управление: колесо / щипок трекпада — зум вокруг курсора, shift+колесо и горизонтальная прокрутка — сдвиг,
-   перетаскивание — сдвиг, правая шкала — растяжение по Y (двойной клик — авто), двойной клик — вписать,
+   перетаскивание (одним пальцем) — сдвиг, щипок двумя пальцами — зум, правая шкала — растяжение по Y (двойной клик — авто), двойной клик — вписать,
    «Отрезок» или shift+перетаскивание — выделить отрезок (на таче — долгое нажатие), клавиши + − ← → Home Esc.
    ============================================================ */
 (function () {
@@ -59,6 +68,9 @@
     ema20: '#8EC5FF', ema50: '#E9B949', sma50: '#C792EA', sma200: 'rgba(250,248,243,.75)', bb: '#A5A296', rsi: '#E9B949',
     neu: '#CFC7B8', sel: 'rgba(223,248,103,.10)', selEdge: 'rgba(223,248,103,.55)',
   };
+  // приглушённые тона для дорожек под ценой: без кислотного лайма, мягко на тёмном
+  const TONE = { pos: [190, 208, 120], neg: [214, 146, 124], neu: [186, 180, 166], mute: [165, 162, 150] };
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const IND_DEFAULT = { ema20: true, ema50: false, sma50: false, sma200: false, bb: false, volume: true, rsi: false };
   const FONT = '"Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
   const ICON = {
@@ -84,7 +96,7 @@
       const a = Math.abs(k) % 100; const b = a % 10;
       return ru[a >= 11 && a <= 14 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2];
     });
-    const fixedH = opts.height || null;
+    const fixedH = () => (typeof opts.height === 'function' ? opts.height() : opts.height) || null;
 
     /* ---------- DOM ---------- */
     container.classList.add('hmc');
@@ -114,10 +126,11 @@
         <div class="hmc__legend" aria-hidden="true"></div>
         <div class="hmc__selchip" hidden><span></span><button type="button" aria-label="${t('Сбросить отрезок')}">×</button></div>
         <div class="hmc__tip" hidden></div>
+        <div class="hmc__ov"></div>
       </div>`;
     const $ = (s) => container.querySelector(s);
     const bar = $('.hmc__bar'); const stage = $('.hmc__stage'); const cv = $('.hmc__cv');
-    const legendEl = $('.hmc__legend'); const chip = $('.hmc__selchip'); const tip = $('.hmc__tip'); const pop = $('.hmc__pop');
+    const legendEl = $('.hmc__legend'); const chip = $('.hmc__selchip'); const tip = $('.hmc__tip'); const pop = $('.hmc__pop'); const ov = $('.hmc__ov');
     const ctx = cv.getContext('2d');
 
     /* ---------- состояние ---------- */
@@ -132,9 +145,11 @@
     let hiId = null;
     let W = 0; let H = 0; let dpr = 1; let L = null;
     let raf = 0; let destroyed = false;
-    let clusters = []; let diamonds = [];
-    const listeners = { select: [], view: [], pick: [] };
-    const emit = (ev, x) => listeners[ev].forEach((fn) => { try { fn(x); } catch (e) { console.error(e); } });
+    let clusters = [];                      // отметки на дорожках: { lane: 'news'|'vd', x, y, r, items }
+    let hotKey = '';                        // отметка под курсором
+    let pendingHome = false;                // стартовый вид отложен до появления реальной ширины
+    const listeners = { select: [], view: [], pick: [], verdict: [], miss: [], draw: [] };
+    const emit = (ev, ...a) => listeners[ev].forEach((fn) => { try { fn(...a); } catch (e) { console.error(e); } });
 
     const priceDec = (x) => { const a = Math.abs(x); return a < 1 ? 4 : a < 10000 ? 2 : 0; };
     const num = (x, d) => x.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -180,15 +195,26 @@
     }
     function fit() {
       const N = n(); const pad = Math.max(1, N * 0.04);
-      v0 = 0; v1 = Math.max(N + pad, minSpan()); yFactor = 1; clampView(); viewChanged(); draw();
+      pendingHome = false; v0 = 0; v1 = Math.max(N + pad, minSpan()); yFactor = 1; clampView(); viewChanged(); draw();
+    }
+    // стартовый вид: последние бары так, чтобы свеча была не уже ~8 px (на телефоне ~7), остальное — прокруткой/зумом
+    function homeView() {
+      const N = n(); const plotW = Math.max(40, W - 66);
+      pendingHome = W < 120;
+      const minB = W < 520 ? 7 : 8.5;
+      const maxBars = Math.max(minSpan(), Math.floor(plotW / minB));
+      const pad = Math.max(1, Math.min(4, N * 0.04));
+      if (N + pad <= maxBars) { v0 = 0; v1 = Math.max(N + pad, minSpan()); } else { v1 = N + Math.min(3, maxBars * 0.04 + 1); v0 = v1 - maxBars; }
+      yFactor = 1; clampView();
     }
     function zoomAt(factor, px) {
       if (!n() || !L) return;
+      pendingHome = false;
       const anchor = v0 + (px / L.plotW) * span();
       let s = span() * factor; s = Math.max(minSpan(), Math.min(maxSpan(), s));
       v0 = anchor - (px / L.plotW) * s; v1 = v0 + s; clampView(); viewChanged(); draw();
     }
-    function panBy(bars) { v0 += bars; v1 += bars; clampView(); viewChanged(); draw(); }
+    function panBy(bars) { pendingHome = false; v0 += bars; v1 += bars; clampView(); viewChanged(); draw(); }
     let viewT = 0;
     function viewChanged() {
       if (viewT) return;
@@ -203,12 +229,16 @@
     function layout() {
       const AX = 66; const TB = 24;
       const plotW = Math.max(40, W - AX);
-      const railH = events.length ? 22 : 0;
+      // две тонкие дорожки под ценой: «Новости» и «Мани» (каждая — только если есть данные)
+      const laneH = W < 520 ? 20 : 22;
+      const newsH = events.length ? laneH : 0; const vdH = verdicts.length ? laneH : 0;
+      const railH = newsH + vdH;
       const avail = Math.max(60, H - TB - railH);
       const rsiH = ind.rsi ? Math.round(avail * 0.21) : 0;
       const priceH = avail - rsiH;
       const padT = 24; const padB = ind.volume ? Math.max(28, priceH * 0.2) : 10;
       return { AX, TB, plotW, railH, rsiH, priceH, padT, padB, railTop: priceH, rsiTop: priceH + railH, timeTop: H - TB,
+        newsTop: priceH, newsH, vdTop: priceH + newsH, vdH,
         volTop: priceH - Math.max(24, priceH * 0.18), volBot: priceH - 2 };
     }
     const bw = () => L.plotW / span();
@@ -290,7 +320,7 @@
       if (!n()) {
         ctx.fillStyle = C.text; ctx.font = `600 13px ${FONT}`; ctx.textAlign = 'center';
         ctx.fillText(t('Нет торгов за период'), W / 2, H / 2);
-        legendEl.innerHTML = ''; chip.hidden = true; return;
+        legendEl.innerHTML = ''; chip.hidden = true; clusters = []; emitDraw(); return;
       }
       const [a, b] = visRange();
       scaleY(a, b);
@@ -331,9 +361,9 @@
       if (ind.volume) {
         let vmax = 0; for (let i = a; i <= b; i++) vmax = Math.max(vmax, K[i][5] || 0);
         if (vmax > 0) {
-          const hh = L.volBot - L.volTop; const w = Math.max(1, B * 0.72);
+          const hh = L.volBot - L.volTop; const w = Math.max(1, B >= 4 ? B - Math.max(1.5, Math.min(7, B * 0.28)) : B * 0.72);
           ['up', 'down'].forEach((side) => {
-            ctx.fillStyle = side === 'up' ? 'rgba(223,248,103,.26)' : 'rgba(240,138,108,.28)'; ctx.beginPath();
+            ctx.fillStyle = side === 'up' ? 'rgba(223,248,103,.2)' : 'rgba(240,138,108,.22)'; ctx.beginPath();
             for (let i = a; i <= b; i++) {
               const k = K[i]; if ((k[2] >= k[1]) !== (side === 'up')) continue;
               const h = ((k[5] || 0) / vmax) * hh; ctx.rect(X(i) - w / 2, L.volBot - h, w, h);
@@ -347,15 +377,15 @@
       let sinceX = null;
       if (since && since >= K[0][0]) {
         const si = barOf(since); sinceX = X(si);
-        ctx.strokeStyle = 'rgba(250,248,243,.45)'; ctx.setLineDash([4, 4]); ctx.beginPath();
+        ctx.strokeStyle = 'rgba(250,248,243,.2)'; ctx.setLineDash([3, 5]); ctx.beginPath();
         ctx.moveTo(Math.round(sinceX) + 0.5, pTop); ctx.lineTo(Math.round(sinceX) + 0.5, pBot); ctx.stroke(); ctx.setLineDash([]);
       }
 
-      // подсветка новости
+      // подсветка выбранной новости — тихая вертикаль до дорожки новостей
       let hiX = null;
       if (hiId != null) {
         const e = events.find((x) => x.id === hiId);
-        if (e) { hiX = X(e._i); ctx.strokeStyle = 'rgba(223,248,103,.7)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(Math.round(hiX) + 0.5, pTop); ctx.lineTo(Math.round(hiX) + 0.5, pBot); ctx.stroke(); ctx.setLineDash([]); }
+        if (e) { hiX = Math.round(X(e._i)) + 0.5; ctx.strokeStyle = 'rgba(250,248,243,.32)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(hiX, pTop); ctx.lineTo(hiX, pBot); ctx.stroke(); ctx.setLineDash([]); }
       }
 
       // цена
@@ -376,40 +406,13 @@
 
       // последняя цена — пунктир
       const last = K[n() - 1]; const lastUp = last[2] >= last[1]; const ly = Y(last[2]);
-      ctx.strokeStyle = lastUp ? 'rgba(223,248,103,.55)' : 'rgba(240,138,108,.6)'; ctx.setLineDash([2, 3]); ctx.beginPath();
+      ctx.strokeStyle = lastUp ? 'rgba(223,248,103,.3)' : 'rgba(240,138,108,.34)'; ctx.setLineDash([1, 3]); ctx.beginPath();
       ctx.moveTo(0, Math.round(ly) + 0.5); ctx.lineTo(L.plotW, Math.round(ly) + 0.5); ctx.stroke(); ctx.setLineDash([]);
 
-      // оценки Мани — ромбики над свечой
-      diamonds = [];
-      verdicts.forEach((v) => {
-        if (v._i == null || v._i < a || v._i > b) return;
-        const k = K[v._i]; const x = X(v._i); const y = Math.max(10, Y(type === 'candles' ? k[3] : k[2]) - 12);
-        const col = v.s >= 0.05 ? C.up : v.s <= -0.05 ? C.down : C.neu;
-        ctx.fillStyle = col; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath();
-        ctx.moveTo(x, y - 5.5); ctx.lineTo(x + 5.5, y); ctx.lineTo(x, y + 5.5); ctx.lineTo(x - 5.5, y); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.lineWidth = 1; diamonds.push({ x, y, v });
-      });
       ctx.restore();
 
-      // рельс новостей
-      clusters = [];
-      if (L.railH) {
-        const ry = L.railTop + L.railH / 2;
-        ctx.strokeStyle = C.axisLine; ctx.beginPath(); ctx.moveTo(0, L.railTop + 0.5); ctx.lineTo(L.plotW, L.railTop + 0.5); ctx.stroke();
-        const vis = events.filter((e) => e._i >= a && e._i <= b).map((e) => ({ e, x: X(e._i) })).filter((p) => p.x >= -6 && p.x <= L.plotW + 6).sort((p, q) => p.x - q.x);
-        vis.forEach((p) => {
-          const c = clusters[clusters.length - 1];
-          if (c && p.x - c.x0 < 14) { c.events.push(p.e); c.x = (c.x0 + p.x) / 2; } else clusters.push({ x0: p.x, x: p.x, events: [p.e] });
-        });
-        clusters.forEach((c) => {
-          const on = hiId != null && c.events.some((e) => e.id === hiId); const r = c.events.length > 1 ? 7.5 : 4.5;
-          ctx.beginPath(); ctx.arc(c.x, ry, r, 0, Math.PI * 2);
-          ctx.fillStyle = on ? C.up : 'rgba(223,248,103,.85)'; ctx.fill();
-          if (on) { ctx.strokeStyle = C.textHi; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; }
-          if (c.events.length > 1) { ctx.fillStyle = C.ink; ctx.font = `800 9.5px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(c.events.length > 99 ? '99+' : String(c.events.length), c.x, ry + 0.5); }
-          c.y = ry; c.r = r;
-        });
-      }
+      // дорожки «Новости» и «Мани» под ценой
+      drawLanes(a, b, B, hiX);
 
       // RSI
       if (ind.rsi && calc.rsi) {
@@ -441,9 +444,10 @@
 
       // «вы следите» — плашка
       if (sinceX != null && sinceX > 0 && sinceX < L.plotW) {
-        const s = t('вы следите'); ctx.font = `700 10px ${FONT}`; const w = ctx.measureText(s).width + 14;
+        const s = t('вы следите'); ctx.font = `600 9.5px ${FONT}`; const w = ctx.measureText(s).width + 12;
         const x0 = sinceX + w + 4 > L.plotW ? sinceX - w - 4 : sinceX + 4;
-        roundRect(x0, 4, w, 16, 8, 'rgba(250,248,243,.12)'); ctx.fillStyle = C.textHi; ctx.textAlign = 'center'; ctx.fillText(s, x0 + w / 2, 12.5);
+        const y0 = 5;
+        roundRect(x0, y0, w, 14, 7, 'rgba(250,248,243,.07)'); ctx.fillStyle = C.text; ctx.textAlign = 'center'; ctx.fillText(s, x0 + w / 2, y0 + 7.5);
       }
 
       // перекрестие
@@ -460,7 +464,9 @@
       }
       legend(li);
       placeChip();
+      emitDraw();
     }
+    function emitDraw() { if (listeners.draw.length) emit('draw', { W, H, plotW: L ? L.plotW : W, railTop: L ? L.railTop : H }); }
     function roundRect(x, y, w, h, r, fill) {
       ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
       ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
@@ -484,7 +490,11 @@
         });
         return;
       }
-      const w = Math.max(1, Math.min(22, B * 0.68));
+      // тело ≥ 60% бара, между свечами — видимый зазор; ширина нечётная, чтобы фитиль шёл ровно по центру
+      const gap = Math.max(1.5, Math.min(7, B * 0.28));
+      let w = Math.max(1, Math.min(25, Math.max(B * 0.6, B - gap)));
+      w = B >= 4 ? Math.max(1, Math.round(w) - (Math.round(w) % 2 === 0 ? 1 : 0)) : Math.max(1, Math.round(w));
+      const half = Math.floor(w / 2);
       ['up', 'down'].forEach((side) => {
         const col = side === 'up' ? C.up : C.down;
         ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1; ctx.beginPath();
@@ -496,7 +506,7 @@
         for (let i = a; i <= b; i++) {
           const k = K[i]; if ((k[2] >= k[1]) !== (side === 'up')) continue;
           const y0 = Y(Math.max(k[1], k[2])); const y1 = Y(Math.min(k[1], k[2]));
-          ctx.rect(Math.round(X(i) - w / 2), Math.round(y0), Math.round(w), Math.max(1, Math.round(y1 - y0)));
+          ctx.rect(B >= 4 ? Math.round(X(i)) - half : Math.round(X(i) - w / 2), Math.round(y0), w, Math.max(1, Math.round(y1 - y0)));
         }
         ctx.fill();
       });
@@ -515,6 +525,101 @@
         if (b % stepI) ctx.lineTo(X(b), Y(K[b][2]));
       }
       ctx.strokeStyle = C.up; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(); ctx.lineWidth = 1;
+    }
+
+    /* ---------- дорожки «Новости» / «Мани»: тихие отметки с кластеризацией по пикселям ---------- */
+    const vdSide = (x) => (x >= 0.05 ? 'pos' : x <= -0.05 ? 'neg' : 'neu');
+    const toneSide = (x) => (x > 0 ? 'pos' : x < 0 ? 'neg' : 'neu');
+    function clusterize(pts, thr) {
+      // жадно слева направо, затем сливаем соседей, чьи центры всё равно ближе порога
+      const out = [];
+      pts.forEach((p) => {
+        const c = out[out.length - 1];
+        if (c && p.x - c.x0 < thr) { c.items.push(p.it); c.sx += p.x; c.x = c.sx / c.items.length; } else out.push({ x0: p.x, x: p.x, sx: p.x, items: [p.it] });
+      });
+      for (let k = 1; k < out.length;) {
+        const A = out[k - 1]; const Bc = out[k];
+        if (Bc.x - A.x < thr) { A.items = A.items.concat(Bc.items); A.sx += Bc.sx; A.x = A.sx / A.items.length; out.splice(k, 1); if (k > 1) k--; } else k++;
+      }
+      return out;
+    }
+    function laneLabel(s, top, h) {
+      ctx.font = `600 10px ${FONT}`; const w = ctx.measureText(s).width;
+      const g = ctx.createLinearGradient(0, 0, w + 22, 0);
+      g.addColorStop(0, 'rgba(21,21,18,.92)'); g.addColorStop(0.7, 'rgba(21,21,18,.75)'); g.addColorStop(1, 'rgba(21,21,18,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, top + 1, w + 22, h - 1);
+      ctx.fillStyle = 'rgba(165,162,150,.9)'; ctx.textAlign = 'left'; ctx.fillText(s, 7, top + h / 2 + 0.5);
+    }
+    function diamond(x, y, r) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); }
+    function countText(nn, x, y, col) {
+      const s = nn > 99 ? '99+' : String(nn);
+      ctx.font = `700 ${s.length > 2 ? 8 : 9}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(s, x, y + 0.5);
+    }
+    function drawLanes(a, b, B, hiX) {
+      clusters = [];
+      if (!L.railH) return;
+      const thr = Math.max(W < 520 ? 18 : 16, Math.min(B * 0.95, 28));
+      ctx.save(); ctx.beginPath(); ctx.rect(0, L.railTop, L.plotW, L.railH); ctx.clip();
+      // фон дорожек и тонкие направляющие
+      ctx.fillStyle = 'rgba(250,248,243,.015)'; ctx.fillRect(0, L.railTop, L.plotW, L.railH);
+      ctx.strokeStyle = C.axisLine; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, L.railTop + 0.5); ctx.lineTo(L.plotW, L.railTop + 0.5);
+      if (L.newsH && L.vdH) { ctx.moveTo(0, L.vdTop + 0.5); ctx.lineTo(L.plotW, L.vdTop + 0.5); }
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(250,248,243,.04)'; ctx.beginPath();
+      if (L.newsH) { const y = Math.round(L.newsTop + L.newsH / 2) + 0.5; ctx.moveTo(0, y); ctx.lineTo(L.plotW, y); }
+      if (L.vdH) { const y = Math.round(L.vdTop + L.vdH / 2) + 0.5; ctx.moveTo(0, y); ctx.lineTo(L.plotW, y); }
+      ctx.stroke();
+      if (hiX != null && L.newsH) { ctx.strokeStyle = 'rgba(250,248,243,.32)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(hiX, L.newsTop); ctx.lineTo(hiX, L.newsTop + L.newsH); ctx.stroke(); ctx.setLineDash([]); }
+      const inView = (x) => x >= -8 && x <= L.plotW + 8;
+
+      // новости: core — заполненные, mention — полые серые; тон — лёгкий оттенок
+      if (L.newsH) {
+        const y = L.newsTop + L.newsH / 2;
+        const pts = events.filter((e) => e._i >= a && e._i <= b).map((e) => ({ it: e, x: X(e._i) })).filter((p) => inView(p.x)).sort((p, q) => p.x - q.x);
+        clusterize(pts, thr).forEach((c) => {
+          const core = c.items.filter((e) => e.rel !== 'mention');
+          const tone = toneSide(core.reduce((acc, e) => acc + (+e.tone || 0), 0));
+          const col = core.length ? TONE[tone] : TONE.mute;
+          const key = 'news|' + c.items[0].id; const hot = key === hotKey;
+          const on = hiId != null && c.items.some((e) => e.id === hiId);
+          const many = c.items.length > 1; const r = many ? 7 : core.length ? 3.8 : 3.4;
+          ctx.beginPath(); ctx.arc(c.x, y, r + (on ? 0.5 : 0), 0, Math.PI * 2);
+          if (many) {
+            ctx.fillStyle = core.length ? rgba(col, hot || on ? 0.3 : 0.18) : 'rgba(21,21,18,.9)'; ctx.fill();
+            ctx.strokeStyle = rgba(col, core.length ? (hot ? 0.85 : 0.55) : (hot ? 0.7 : 0.42)); ctx.lineWidth = 1; ctx.stroke();
+            countText(c.items.length, c.x, y, core.length ? (hot || on ? C.textHi : 'rgba(250,248,243,.78)') : C.text);
+          } else if (core.length) {
+            ctx.fillStyle = rgba(col, hot || on ? 1 : 0.85); ctx.fill();
+          } else {
+            ctx.fillStyle = C.ink; ctx.fill(); ctx.strokeStyle = rgba(col, hot || on ? 0.85 : 0.5); ctx.lineWidth = 1.1; ctx.stroke();
+          }
+          if (on) { ctx.beginPath(); ctx.arc(c.x, y, r + 2.6, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(250,248,243,.75)'; ctx.lineWidth = 1.2; ctx.stroke(); }
+          ctx.lineWidth = 1;
+          clusters.push({ lane: 'news', key, x: c.x, y, r: Math.max(r, 4), items: c.items });
+        });
+      }
+
+      // оценки Мани: ромбики, цвет по знаку s (приглушённый)
+      if (L.vdH) {
+        const y = L.vdTop + L.vdH / 2;
+        const pts = verdicts.filter((v) => v._i >= a && v._i <= b).map((v) => ({ it: v, x: X(v._i) })).filter((p) => inView(p.x)).sort((p, q) => p.x - q.x);
+        clusterize(pts, thr).forEach((c) => {
+          const mean = c.items.reduce((acc, v) => acc + (+v.s || 0), 0) / c.items.length;
+          const col = TONE[vdSide(mean)];
+          const key = 'vd|' + c.items[0].at; const hot = key === hotKey;
+          const many = c.items.length > 1; const r = many ? 8 : 4.8;
+          diamond(c.x, y, r);
+          if (many) {
+            ctx.fillStyle = rgba(col, hot ? 0.3 : 0.18); ctx.fill(); ctx.strokeStyle = rgba(col, hot ? 0.85 : 0.55); ctx.lineWidth = 1; ctx.stroke();
+            countText(c.items.length, c.x, y, hot ? C.textHi : 'rgba(250,248,243,.78)');
+          } else { ctx.fillStyle = rgba(col, hot ? 1 : 0.85); ctx.fill(); }
+          clusters.push({ lane: 'vd', key, x: c.x, y, r: Math.max(r, 4), items: c.items });
+        });
+      }
+
+      if (L.newsH) laneLabel(t('Новости'), L.newsTop, L.newsH);
+      if (L.vdH) laneLabel(t('Мани'), L.vdTop, L.vdH);
+      ctx.restore();
     }
 
     /* ---------- легенда и плашка отрезка (DOM) ---------- */
@@ -576,10 +681,9 @@
         v1 = N - fromRight; v0 = v1 - keepSpan; clampView();
         if (sel && sel.i1 >= N) sel = null;
       } else {
-        sel = null; yFactor = 1;
-        const pad = Math.max(1, N * 0.04); v0 = 0; v1 = Math.max(N + pad, minSpan()); clampView();
+        sel = null; homeView();
       }
-      labelsMemo.key = ''; legendKey = '';
+      labelsMemo.key = ''; legendKey = ''; hotKey = '';
       cv.setAttribute('aria-label', N ? t('График цены: {n} {w}, {from} — {to}', { n: N, w: plural(N, ['свеча', 'свечи', 'свечей'], ['candle', 'candles']), from: fmt(F.dayY, K[0][0]), to: fmt(F.dayY, K[N - 1][0]) }) : t('Нет торгов за период'));
       viewChanged(); draw();
     }
@@ -588,14 +692,16 @@
     function resize() {
       const full = container.classList.contains('hmc--full') || document.fullscreenElement === container;
       if (!full) {
-        const h = fixedH || (container.clientWidth < 520 ? 320 : 440);
+        const h = fixedH() || (container.clientWidth < 520 ? 320 : 440);
         stage.style.height = h + 'px';
       } else stage.style.height = '';
       W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(3, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
       labelsMemo.key = ''; legendKey = '';
+      if (pendingHome && W >= 120 && n()) { homeView(); viewChanged(); }
       render();
     }
+    // высота-функция пересчитывается только при смене ширины: на телефоне панель адреса меняет innerHeight на каждой прокрутке
     const ro = new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) resize(); });
     ro.observe(stage);
 
@@ -640,7 +746,7 @@
       hover = e.pointerType === 'mouse' || drag ? p : hover;
       if (e.pointerType !== 'mouse' && !drag) hover = p;
       tipAt(drag ? null : p);
-      cv.style.cursor = p.x >= (L ? L.plotW : W) ? 'ns-resize' : selMode || e.shiftKey ? 'crosshair' : drag && drag.mode === 'pan' ? 'grabbing' : 'crosshair';
+      cv.style.cursor = p.x >= (L ? L.plotW : W) ? 'ns-resize' : !drag && cv.classList.contains('is-link') ? 'pointer' : selMode || e.shiftKey ? 'crosshair' : drag && drag.mode === 'pan' ? 'grabbing' : 'crosshair';
       draw();
     });
     function endPointer(e) {
@@ -655,7 +761,13 @@
     }
     cv.addEventListener('pointerup', endPointer);
     cv.addEventListener('pointercancel', endPointer);
-    cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag) { hover = null; tip.hidden = true; draw(); } });
+    cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag) { hover = null; hotKey = ''; tip.hidden = true; cv.classList.remove('is-link'); draw(); } });
+    // тач: щипок и долгое нажатие не должны листать страницу или звать системное меню
+    cv.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 || pinch || (drag && (drag.mode === 'sel' || drag.mode === 'y'))) e.preventDefault();
+    }, { passive: false });
+    cv.addEventListener('gesturestart', (e) => e.preventDefault());       // Safari: щипок — зум графика, а не страницы
+    cv.addEventListener('contextmenu', (e) => { if (pts.size || (drag && drag.mode === 'sel')) e.preventDefault(); });
     cv.addEventListener('wheel', (e) => {
       if (!n()) return;
       e.preventDefault();
@@ -684,29 +796,56 @@
     function emitSel() { emit('select', { i0: sel.i0, i1: sel.i1, from: K[sel.i0][0], to: K[sel.i1][0], candles: K.slice(sel.i0, sel.i1 + 1) }); }
 
     function hitCluster(p) {
-      if (!L || !L.railH || p.y < L.railTop || p.y > L.railTop + L.railH) return null;
-      let best = null; let bd = 12;
-      clusters.forEach((c) => { const d = Math.abs(c.x - p.x); if (d <= Math.max(bd, c.r + 3)) { best = c; bd = d; } });
+      if (!L || !L.railH || p.y < L.railTop || p.y > L.railTop + L.railH || p.x > L.plotW) return null;
+      const lane = L.newsH && p.y < L.newsTop + L.newsH ? 'news' : 'vd';
+      let best = null; let bd = Infinity;
+      clusters.forEach((c) => { if (c.lane !== lane) return; const d = Math.abs(c.x - p.x); if (d <= Math.max(9, c.r + 4) && d < bd) { best = c; bd = d; } });
       return best;
     }
-    function hitDiamond(p) { return diamonds.find((d) => Math.abs(d.x - p.x) < 8 && Math.abs(d.y - p.y) < 8) || null; }
-    function clickAt(p) { const c = hitCluster(p); if (c) emit('pick', c.events[0].id); }
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    function tipAt(p) {
-      if (!p) { tip.hidden = true; return; }
-      const c = hitCluster(p); const dm = !c && hitDiamond(p);
-      if (!c && !dm) { tip.hidden = true; cv.classList.remove('is-link'); return; }
-      cv.classList.toggle('is-link', !!c);
-      if (c) {
-        const items = c.events.slice(0, 3).map((e) => `<li><small>${esc(fullTime(e.ts))}</small>${esc(e.title)}</li>`).join('');
-        tip.innerHTML = `<ul>${items}</ul>${c.events.length > 3 ? `<p>${esc(t('и ещё {n}', { n: c.events.length - 3 }))}</p>` : ''}<p class="hmc__tiphint">${esc(t('Нажмите, чтобы открыть новость'))}</p>`;
+    const cleanV = (v) => { const o = Object.assign({}, v); delete o._i; return o; };
+    const idsOf = (items) => items.slice().sort((x, y) => x.ts - y.ts).map((e) => e.id);   // по времени, слева направо
+    function clickAt(p) {
+      const c = hitCluster(p);
+      if (!c) { if (L && p.x < L.plotW && p.y < L.timeTop) emit('miss', { x: p.x, y: p.y }); return; }
+      if (c.lane === 'news') {
+        // если в кластере выбранная новость — листаем к следующей, иначе открываем самую свежую
+        const list = c.items.slice().sort((x, y) => y.ts - x.ts);
+        const k = list.findIndex((e) => e.id === hiId);
+        tip.hidden = true;
+        emit('pick', list[k >= 0 ? (k + 1) % list.length : 0].id, { x: c.x, y: c.y, ids: idsOf(c.items) });
       } else {
-        const s = dm.v.s; tip.innerHTML = `<p><b class="${s >= 0.05 ? 'up' : s <= -0.05 ? 'down' : ''}">${esc(t('Мани: {s}', { s: (s > 0 ? '+' : s < 0 ? '−' : '') + num(Math.abs(s), 2) }))}</b> · ${esc(fullTime(dm.v.at))}</p>${dm.v.why ? `<p>${esc(dm.v.why)}</p>` : ''}`;
+        const v = c.items.reduce((m, x) => (x.at > m.at ? x : m), c.items[0]);
+        emit('verdict', cleanV(v));
+      }
+    }
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sVal = (s) => (s > 0 ? '+' : s < 0 ? '−' : '') + num(Math.abs(s), 2);
+    function tipAt(p) {
+      const c = p ? hitCluster(p) : null;
+      const key = c ? c.key : '';
+      if (key !== hotKey) { hotKey = key; draw(); }
+      if (!c) { tip.hidden = true; cv.classList.remove('is-link'); return; }
+      cv.classList.toggle('is-link', c.lane === 'news' || listeners.verdict.length > 0);
+      if (c.lane === 'news') {
+        const list = c.items.slice().sort((x, y) => y.ts - x.ts);
+        const items = list.slice(0, 3).map((e) => {
+          const tag = e.rel === 'mention' ? ` · ${esc(t('упоминание'))}` : '';
+          const cls = e.rel === 'mention' ? ' class="hmc__tipm"' : '';
+          return `<li${cls}><small>${esc(fullTime(e.ts))}${tag}</small>${esc(e.title)}</li>`;
+        }).join('');
+        tip.innerHTML = `<ul>${items}</ul>${list.length > 3 ? `<p>${esc(t('и ещё {n}', { n: list.length - 3 }))}</p>` : ''}<p class="hmc__tiphint">${esc(t('Нажмите, чтобы открыть новость'))}</p>`;
+      } else {
+        const list = c.items.slice().sort((x, y) => y.at - x.at);
+        const items = list.slice(0, 4).map((v) => {
+          const sd = vdSide(+v.s || 0);
+          return `<li><small>${esc(fullTime(v.at))}</small><b class="${sd === 'pos' ? 'up' : sd === 'neg' ? 'down' : ''}">${esc(t('Мани: {s}', { s: sVal(+v.s || 0) }))}</b>${v.why ? ` <span class="hmc__tipwhy">${esc(v.why)}</span>` : ''}</li>`;
+        }).join('');
+        tip.innerHTML = `<ul>${items}</ul>${list.length > 4 ? `<p>${esc(t('и ещё {n}', { n: list.length - 4 }))}</p>` : ''}`;
       }
       tip.hidden = false;
-      const tw2 = tip.offsetWidth; const th = tip.offsetHeight; const x = c ? c.x : dm.x; const y = c ? L.railTop : dm.y - 10;
-      tip.style.left = Math.max(4, Math.min(W - tw2 - 4, x - tw2 / 2)) + 'px';
-      tip.style.top = Math.max(4, y - th - 8) + 'px';
+      const tw2 = tip.offsetWidth; const th = tip.offsetHeight;
+      tip.style.left = Math.max(4, Math.min(W - tw2 - 4, c.x - tw2 / 2)) + 'px';
+      tip.style.top = Math.max(4, L.railTop - th - 8) + 'px';
     }
 
     /* ---------- тулбар ---------- */
@@ -774,6 +913,14 @@
       fit,
       resize,
       getState() { return { type, indicators: Object.assign({}, ind) }; },
+      overlay() { return ov; },
+      anchor(id) {
+        if (!L || id == null) return null;
+        const c = clusters.find((x) => x.lane === 'news' && x.items.some((e) => e.id === id));
+        if (c) return { x: c.x, y: c.y, r: c.r, ids: idsOf(c.items), inView: c.x >= 0 && c.x <= L.plotW };
+        const e = events.find((x) => x.id === id); if (!e || !L.newsH) return null;
+        const x = X(e._i); return { x, y: L.newsTop + L.newsH / 2, r: 4, ids: [id], inView: false };
+      },
       destroy() {
         destroyed = true; cancelAnimationFrame(raf); clearTimeout(viewT); ro.disconnect();
         document.removeEventListener('pointerdown', onDocDown); document.removeEventListener('keydown', onDocKey);

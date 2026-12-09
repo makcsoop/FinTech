@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мультиагентные LLM-системы: спор агентов и итоговая формула — Honey Money</title>
+<meta name="description" content="Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="Мультиагентные LLM-системы: спор агентов и итоговая формула — Honey Money">
+<meta property="og:description" content="Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Мультиагентные LLM-системы: спор агентов и итоговая формула — Honey Money">
+<meta name="twitter:description" content="Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:modified_time" content="2026-12-07">
+<meta property="article:section" content="ИИ, ML и LLM">
+<meta property="article:tag" content="мультиагентные системы">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="AI-агенты">
+<meta property="article:tag" content="bull bear">
+<meta property="article:tag" content="JSON schema">
+<meta property="article:tag" content="агрегация">
+<meta property="article:tag" content="неуверенность">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/#article",
+   "headline": "Мультиагентные LLM-системы: спор агентов и итоговая формула",
+   "description": "Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-07",
+   "dateModified": "2026-12-07",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/multiagentnye-llm-sistemy/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "ИИ, ML и LLM",
+   "keywords": "мультиагентные системы, LLM, AI-агенты, bull bear, JSON schema, агрегация, неуверенность",
+   "wordCount": 1456,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "Мультиагентная LLM-система разбивает анализ на роли, например доводы за рост и за падение, чтобы одна модель не подтверждала собственную первую гипотезу. Агенты на одной базовой модели ошибаются коррелированно, поэтому число агентов не равно числу независимых мнений. Ответ каждого агента стоит проверять по JSON-схеме и отбрасывать невалидный, а не чинить его догадками. Итоговую оценку надёжнее считать детерминированной формулой с учётом неуверенности, чем поручать языковой модели: формулу можно проверить, откалибровать и воспроизвести. Спор агентов полезен для доводов и объяснения, а голосование большинством в нём мало что даёт."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ИИ, ML и LLM",
+     "item": "https://ciolkovsky.ru/articles/ai/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Мультиагентные LLM-системы: спор агентов и итоговая формула"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чем мультиагентная LLM-система лучше одного запроса к модели?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Она разделяет извлечение фактов, поиск доводов за и против и итоговую оценку. Модель меньше якорится на первой гипотезе, а каждый шаг можно проверить отдельно. Выигрыш не гарантирован и должен подтверждаться сравнением на слепой выборке."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Зачем агенты bull и bear, если можно спросить модель о плюсах и минусах?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "В одном ответе модель обычно уже выбрала сторону и описывает другую для галочки. Отдельные вызовы с отдельными ролями заставляют всерьёз искать доводы для каждой стороны, а критик и формула потом оценивают их силу."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Почему итоговую оценку не доверяют языковой модели?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Итог от LLM нельзя точно воспроизвести, его трудно откалибровать и легко сместить формулировкой или текстом новости. Формула детерминирована, её параметры подбираются на исторических данных, а вклад каждого довода виден."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Что делать, если агент вернул невалидный JSON?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Допустим один повтор. Если и он не прошёл схему, ответ отбрасывается, а система снижает итоговую уверенность. Попытки угадать, что модель имела в виду, вносят ошибки, которые потом очень трудно найти."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Сколько агентов нужно?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Минимально полезная конфигурация состоит из экстрактора фактов, двух агентов с противоположными позициями и формулы агрегации. Остальные роли стоит добавлять, только если они улучшают метрики на отложенных данных."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/ai/">ИИ, ML и LLM</a></li><li aria-current="page">Мультиагентные LLM-системы: спор агентов и итоговая формула</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/ai/">ИИ, ML и LLM</a>
+      <h1>Мультиагентные LLM-системы: спор агентов и итоговая формула</h1>
+      <p class="art__lead">Как устроены мультиагентные LLM-системы для анализа новостей: роли bull и bear, JSON-схема ответа, агрегация формулой с учётом неуверенности, типичные сбои.</p>
+      <p class="art__meta"><time datetime="2026-12-07">7 декабря 2026</time> · 8 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>Мультиагентная LLM-система разбивает анализ на роли, например доводы за рост и за падение, чтобы одна модель не подтверждала собственную первую гипотезу.</li><li>Агенты на одной базовой модели ошибаются коррелированно, поэтому число агентов не равно числу независимых мнений.</li><li>Ответ каждого агента стоит проверять по JSON-схеме и отбрасывать невалидный, а не чинить его догадками.</li><li>Итоговую оценку надёжнее считать детерминированной формулой с учётом неуверенности, чем поручать языковой модели: формулу можно проверить, откалибровать и воспроизвести.</li><li>Спор агентов полезен для доводов и объяснения, а голосование большинством в нём мало что даёт.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#konvejer-celikom">Конвейер целиком</a></li><li><a href="#roli">Роли</a></li><li><a href="#shema-otveta">Схема ответа</a></li><li><a href="#pochemu-itog-schitaet-formula">Почему итог считает формула</a></li><li><a href="#gde-eto-lomaetsya">Где это ломается</a></li><li><a href="#kogda-multiagentnost-lishnyaya">Когда мультиагентность лишняя</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>Дайте одной языковой модели существенный факт о том, что совет директоров рекомендовал дивиденды ниже прошлогодних, и спросите, как это повлияет на акцию. Скорее всего, получите уверенный ответ «негативно» с тремя аккуратными абзацами обоснования. Модель не спросит, чего ждал рынок. А если консенсус был ещё ниже, реакция вполне может оказаться положительной.</p>
+<p>Это главная слабость одиночного вызова. Модель выбирает первую интерпретацию и дальше пишет текст, который её подкрепляет. К этому добавляется угодливость формулировке (вопрос «насколько это позитивно?» тянет ответ к позитиву) и смешение задач: извлечь факты, интерпретировать и оценить модель пытается одним махом, и ошибка на первом шаге без следа уходит в итог. Мультиагентный подход встраивает в систему оппонирование. Несколько вызовов с разными ролями ищут доводы с разных сторон, а отдельный шаг сводит их в оценку.</p>
+<h2 id="konvejer-celikom">Конвейер целиком</h2>
+<p>Если смотреть на систему для новостей об эмитентах сверху, она состоит из восьми шагов, и агенты занимают только один из них.</p>
+<ol><li>Сборщик забирает тексты из лент, с сайтов компаний, из раскрытий и Telegram-каналов.</li><li>Каждое проверяемое утверждение ложится в журнал отдельной записью с идентификатором, источником и временем получения.</li><li>Утверждение привязывается к эмитенту, и система решает, о нём ли вообще новость (подробно в статье про <a href="/articles/raspoznavanie-kompanij-v-novostyah/">распознавание компаний в новостях</a>).</li><li>Дешёвый отбор отсекает дубликаты и шум до дорогих вызовов.</li><li>Агенты с разными ролями формируют доводы.</li><li>Ответы проверяются по схеме.</li><li>Формула сводит доводы в оценку и уверенность.</li><li>Из прошедших проверку доводов собирается объяснение для человека.</li></ol>
+<p>На наш взгляд, больше всего качества дают шаги 2, 3 и 6, а вовсе не количество агентов. Но об агентах говорят чаще, поэтому начнём с них.</p>
+<h2 id="roli">Роли</h2>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">Роль</th><th scope="col">Задача</th><th scope="col">Что возвращает</th></tr></thead><tbody><tr><td>Экстрактор</td><td>Достать факты: цифры, даты, решения органов управления</td><td>Утверждения со ссылкой на фрагмент текста</td></tr><tr><td>Bull</td><td>Найти доводы за рост бумаги</td><td>Доводы, сила каждого, уверенность</td></tr><tr><td>Bear</td><td>Найти доводы за падение</td><td>То же</td></tr><tr><td>Контекст</td><td>Понять, ожидал ли рынок событие и новое ли оно</td><td>Оценка новизны, ссылки на прошлые записи</td></tr><tr><td>Критик</td><td>Сверить доводы с фактами</td><td>Отклонённые доводы с причиной</td></tr></tbody></table></div>
+<p>Все пять ролей нужны не всегда. Минимальная схема, которая уже работает лучше одиночного вызова, состоит из экстрактора, пары bull и bear и формулы. Роль «контекст» мы бы добавили следующей, особенно для отчётности: цену двигает отклонение от ожиданий, а не само число, и об этом подробно в статье про <a href="/articles/sezon-otchetnosti/">сезон отчётности</a>.</p>
+<h2 id="shema-otveta">Схема ответа</h2>
+<p>Свободный текст от агента не агрегируется. Каждый агент возвращает объект жёстко заданной структуры:</p>
+<pre><code>{
+  &quot;stance&quot;: &quot;bull&quot;,
+  &quot;arguments&quot;: [
+    {
+      &quot;claim_ids&quot;: [&quot;c_1842&quot;],
+      &quot;text&quot;: &quot;Совет директоров рекомендовал дивиденд выше прошлогоднего&quot;,
+      &quot;direction&quot;: 1,
+      &quot;strength&quot;: 0.6
+    }
+  ],
+  &quot;confidence&quot;: 0.7,
+  &quot;insufficient_data&quot;: false
+}</code></pre>
+<p>Ответ проверяется по JSON Schema: типы, диапазоны (<code>strength</code> от 0 до 1, <code>direction</code> из −1, 0, 1), обязательные поля. Каждый довод обязан ссылаться на <code>claim_id</code> из журнала. Довод без опоры на зафиксированный факт выбрасывается, и это самый дешёвый барьер против <a href="/articles/gallyucinacii-llm-v-finansah/">галлюцинаций</a>, который мы знаем.</p>
+<p>Невалидный ответ не чинится эвристиками. Один повтор запроса допустим, а дальше агент считается не ответившим, и это честно снижает итоговую уверенность. Соблазн «дописать» недостающую скобку или угадать поле велик, но такие правки потом очень трудно отлаживать: в логах выглядит, будто модель ответила, а она не ответила.</p>
+<p>Отдельно про поле <code>insufficient_data</code>. Это легальный способ сказать «не знаю». Без него модель будет придумывать доводы, лишь бы заполнить структуру, и bear-агент найдёт риски даже в новости о погашении долга досрочно.</p>
+<h2 id="pochemu-itog-schitaet-formula">Почему итог считает формула</h2>
+<p>Очевидная идея состоит в том, чтобы добавить агента-судью, который прочитает доводы сторон и вынесет вердикт. Мы бы так делать не стали. Итог снова зависит от одной генерации со всеми её смещениями, его нельзя точно воспроизвести и неудобно калибровать.</p>
+<p>У детерминированной формулы есть четыре свойства, которых у судьи нет. Одни и те же доводы всегда дают одну и ту же оценку. Можно показать, какой довод сколько добавил. Параметры подбираются на исторических исходах так, как описано в статье про <a href="/articles/ocenka-ii-modeli/">оценку ИИ-модели</a>. И текст новости не может напрямую «попросить» поставить +1: LLM влияет на итог только через проверенные поля схемы, что сильно упрощает защиту от <a href="/articles/prompt-injection-v-finansah/">prompt injection</a>.</p>
+<p>Ниже иллюстративная схема агрегации, а не формула какой-то конкретной системы. Суть в том, чтобы суммировать направленную силу доводов с весом уверенности, штрафовать за несогласие и за неответивших агентов и сжимать результат в диапазон от −1 до +1.</p>
+<pre><code>def aggregate(agent_outputs, k=1.5):
+    valid = [a for a in agent_outputs if a.is_valid]
+    if not valid:
+        return Score(value=0.0, confidence=0.0)
+
+    signed = []
+    for a in valid:
+        for arg in a.arguments:
+            if arg.verified:                       # прошёл проверку критиком
+                signed.append(arg.direction * arg.strength * a.confidence)
+
+    raw = sum(signed)
+    total = sum(abs(s) for s in signed) or 1.0
+    # доля силы, направленной против итогового знака
+    disagreement = sum(abs(s) for s in signed
+                       if sign(s) != sign(raw)) / total
+
+    coverage = len(valid) / len(agent_outputs)     # сколько агентов ответили
+    confidence = coverage * (1 - disagreement)
+
+    value = tanh(raw / k) * confidence             # сжатие к нулю при неуверенности
+    return Score(value=value, confidence=confidence)</code></pre>
+<aside class="callout"><p>Пример (условный): bull-агент дал два проверенных довода силой 0,6 и 0,3 при уверенности 0,8, bear-агент один довод силой 0,4 при уверенности 0,5. Направленная сумма 0,48 + 0,24 − 0,2 = 0,52. Доля несогласия 0,2 / 0,92 ≈ 0,22. Оба агента ответили, уверенность ≈ 0,78, итог ≈ tanh(0,35) × 0,78 ≈ 0,26. Умеренно позитивно, но далеко от +1.</p></aside>
+<p>Главное свойство здесь в сжатии к нулю. Если агенты расходятся или половина не ответила, система выдаёт оценку ближе к нейтральной. Уверенно ошибаться хуже, чем осторожно молчать, особенно когда оценка превращается в размер позиции.</p>
+<p><a href="/product/">Мани</a>, AI-агент Honey Money, устроен по этой логике. Сборщик забирает новости из лент, сайтов и Telegram, утверждения пишутся в журнал по одному <code>claim_id</code> на запись, по свежим важным заголовкам агенты на открытых LLM спорят и приводят доводы, в том числе с позиций bull и bear. Ответ проверяется по JSON-схеме, а итоговую оценку от −1 до +1 считает формула с учётом неуверенности, не языковая модель. На выходе карточка, где видно, какие доводы и на каких утверждениях повлияли на оценку.</p>
+<h2 id="gde-eto-lomaetsya">Где это ломается</h2>
+<p>Самая коварная проблема в коррелированных ошибках. Пять агентов на одной базовой модели нельзя считать пятью независимыми экспертами. У них общие обучающие данные, общие пробелы и общие смещения. Если модель не знает, что у компании недавно сменился мажоритарий, этого не знает ни один из пяти. Голосование большинством в таком ансамбле создаёт ощущение надёжности, которой нет. Немного помогают разные модели на разные роли и разные формулировки задачи, но по-настоящему помогает только проверка доводов по фактам вместо подсчёта голосов.</p>
+<p>Многораундовый спор, где агенты видят ответы друг друга, страдает стадным эффектом. Агенты сходятся к тому, кто высказался первым или увереннее, даже если тот неправ. Для оценки новостей нам кажется достаточным один раунд независимых ответов плюс критик. Больше раундов стоит включать, только если вы измерили на слепой выборке, что они что-то дают.</p>
+<p>Есть и искусственный баланс. Bear-агент, которому велели найти доводы против, найдёт их всегда. Если сила его доводов не проверяется, итог систематически сползает к нулю, и система начинает выглядеть осторожной там, где новость однозначная. Лечится тем, что агенту разрешено ответить «существенных доводов нет», а формула учитывает силу доводов, а не их количество.</p>
+<p>Ну и деньги со временем. Каждый агент означает отдельный вызов модели, а рынок отыгрывает существенные события быстро (механика описана в статье <a href="/articles/kak-novosti-vliyayut-na-akcii/">как новости влияют на акции</a>). Спасают дешёвый отбор до агентов, параллельные вызовы, короткий контекст и кэш по идентификатору утверждения. Без кэша одна новость, перепечатанная десятью каналами, оценивается десять раз.</p>
+<h2 id="kogda-multiagentnost-lishnyaya">Когда мультиагентность лишняя</h2>
+<p>Если задача сводится к извлечению (найти дату отсечки, размер дивиденда, номер решения), хватит одного вызова со схемой и сверки с текстом. Спорить там не о чем.</p>
+<p>Если нет журнала фактов, спор агентов превращается в соревнование правдоподобных текстов, и выигрывает самый гладкий, а не самый правый.</p>
+<p>Если нет слепой выборки, вы не сможете показать, что ансамбль лучше одиночной модели на тех же данных. В таком случае мы бы честно остались на одном вызове и потратили время на разметку.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="chem-multiagentnaya-llm-sistema-luchshe-odnogo-z">Чем мультиагентная LLM-система лучше одного запроса к модели?</h3>
+<p>Она разделяет извлечение фактов, поиск доводов за и против и итоговую оценку. Модель меньше якорится на первой гипотезе, а каждый шаг можно проверить отдельно. Выигрыш не гарантирован и должен подтверждаться сравнением на слепой выборке.</p>
+<h3 id="zachem-agenty-bull-i-bear-esli-mozhno-sprosit-mo">Зачем агенты bull и bear, если можно спросить модель о плюсах и минусах?</h3>
+<p>В одном ответе модель обычно уже выбрала сторону и описывает другую для галочки. Отдельные вызовы с отдельными ролями заставляют всерьёз искать доводы для каждой стороны, а критик и формула потом оценивают их силу.</p>
+<h3 id="pochemu-itogovuyu-ocenku-ne-doveryayut-yazykovoj">Почему итоговую оценку не доверяют языковой модели?</h3>
+<p>Итог от LLM нельзя точно воспроизвести, его трудно откалибровать и легко сместить формулировкой или текстом новости. Формула детерминирована, её параметры подбираются на исторических данных, а вклад каждого довода виден.</p>
+<h3 id="chto-delat-esli-agent-vernul-nevalidnyj-json">Что делать, если агент вернул невалидный JSON?</h3>
+<p>Допустим один повтор. Если и он не прошёл схему, ответ отбрасывается, а система снижает итоговую уверенность. Попытки угадать, что модель имела в виду, вносят ошибки, которые потом очень трудно найти.</p>
+<h3 id="skolko-agentov-nuzhno">Сколько агентов нужно?</h3>
+<p>Минимально полезная конфигурация состоит из экстрактора фактов, двух агентов с противоположными позициями и формулы агрегации. Остальные роли стоит добавлять, только если они улучшают метрики на отложенных данных.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/gallyucinacii-llm-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Галлюцинации LLM в финансах: как проверять цифры и факты</b><span class="acard__d">Почему LLM выдумывают цифры, даты и решения в финансовых задачах, какие бывают типы галлюцинаций и как строить проверку: цитаты, JSON-схема, сверка, формула.</span><span class="acard__m">5 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/prompt-injection-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Prompt injection в финансах: как защитить ИИ-агента от атак через текст</b><span class="acard__d">Как работает prompt injection против финансовых ИИ-агентов, которые читают новости и документы, и какие меры защиты реально работают: схема, привилегии, формула.</span><span class="acard__m">8 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/llm-dlya-analiza-otchetnosti/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">LLM для анализа отчётности: что умеют и где ошибаются</b><span class="acard__d">Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.</span><span class="acard__m">3 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/rag-dlya-finansov/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">RAG для финансов: как дать языковой модели свежие данные</b><span class="acard__d">Как устроен RAG для финансов: источники, чанкинг отчётности, гибридный поиск, фильтры по эмитенту и дате публикации, проверка цитат и защита от утечки будущего.</span><span class="acard__m">7 декабря 2026 · 8 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

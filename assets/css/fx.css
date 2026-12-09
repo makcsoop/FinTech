@@ -58,7 +58,9 @@
 }
 .runway__row { white-space: nowrap; font-size: clamp(54px, 9.5vw, 150px); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
 .runway__row span { display: inline-block; will-change: transform; }
-.runway__row--b { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+/* контур без «швов»: обводка рисуется под заливкой цвета фона — внутренние пересечения контуров глифов
+   (Ш, е, Р у жирного начертания) закрываются, снаружи остаётся ровная линия */
+.runway__row--b { color: var(--lime); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: -.03em; }
 .runway__lane { position: relative; height: clamp(120px, 15vw, 220px); margin: clamp(10px, 2vw, 24px) 0; }
 .runway__lane::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 26px, transparent 26px 52px); opacity: .3; }
 .runway__runner { position: absolute; left: 0; bottom: 0; height: 100%; will-change: transform; transform: translateX(-140%); transform-origin: 50% 100%; }
@@ -102,6 +104,81 @@
 }
 .buddy__say.on { opacity: 1; transform: none; }
 .buddy__say:empty { display: none; }
+/* на кнопке — точка «есть подсказка раздела» (телефон: реплики не всплывают сами) */
+.buddy.nudge .buddy__btn::after {
+  content: ""; position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--neg); box-shadow: 0 0 0 2px var(--ink); animation: tipPulse 1.8s ease-in-out infinite;
+}
+@keyframes tipPulse { 50% { transform: scale(1.25); } }
+.buddy.open .buddy__btn { box-shadow: 0 0 0 3px var(--lime), 0 0 0 6px var(--ink), 0 18px 40px -12px rgba(0, 0, 0, .6); }
+.buddy.open .buddy__say { display: none; }
+.buddy__btn:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+/* компаньон не мешает: прячется под терминалом, открытым меню, баннером cookie */
+.cab-open .buddy, .cab-open .bpan, .cab-open .bpan-scrim,
+html:has(.nav.open, .nav [aria-expanded="true"], .consent:not([hidden])) .buddy { visibility: hidden; transform: translateY(160%); }
+
+/* ---------- панель Мани: быстрые действия ---------- */
+.bpan {
+  position: fixed; z-index: 120; left: 18px; bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100vw - 36px)); max-height: calc(100dvh - 160px); overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: 10px; padding: 14px; border-radius: 24px;
+  background: var(--ink); color: var(--paper); border: 1px solid rgba(223, 248, 103, .35);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7); font-size: 14px; line-height: 1.4;
+  animation: bpanIn .3s var(--ease);
+}
+.bpan[hidden], .bpan-scrim[hidden] { display: none; }
+@keyframes bpanIn { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+/* затемнение — только под нижним листом на телефоне; на десктопе поповер закрывается касанием снаружи */
+.bpan-scrim { position: fixed; inset: 0; z-index: 119; display: none; }
+.bpan__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bpan__head b { font-size: 15px; }
+.bpan__x {
+  flex: none; width: 44px; height: 44px; margin: -6px -6px -6px 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; color: var(--paper); font: inherit; font-size: 24px; line-height: 1;
+}
+.bpan__x:hover, .bpan__x:focus-visible { background: rgba(250, 248, 243, .1); }
+.bpan__hint { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--ink-2); color: var(--muted-dark); font-size: 13px; }
+.bpan__hint:empty { display: none; }
+.bpan__find { position: relative; display: grid; gap: 6px; }
+.bpan__find[hidden] { display: none; }
+.bpan__lbl { font-size: 12px; font-weight: 700; color: var(--muted-dark); text-transform: uppercase; letter-spacing: .06em; }
+.bpan__find input {
+  width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-dark); border-radius: 14px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600;
+}
+.bpan__find input:focus-visible { outline: 3px solid var(--lime); outline-offset: 1px; }
+.bpan__list { list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow: auto; border-radius: 14px; background: var(--ink-2); }
+.bpan__list[hidden] { display: none; }
+.bpan__list li[role="option"] {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+}
+.bpan__list li b { flex: none; min-width: 54px; font-size: 14px; letter-spacing: .02em; }
+.bpan__list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-dark); }
+.bpan__list li[aria-selected="true"], .bpan__list li:hover { background: rgba(223, 248, 103, .14); }
+.bpan__list li[aria-selected="true"] span { color: var(--paper); }
+.bpan__none { padding: 10px; color: var(--muted-dark); font-size: 13px; }
+.bpan__act {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; border-radius: 14px;
+  background: var(--ink-2); color: var(--paper); font: inherit; font-weight: 700; text-align: left; cursor: pointer; transition: background .2s;
+}
+.bpan__act[hidden] { display: none; }
+.bpan__act:hover, .bpan__act:focus-visible { background: #2f2f28; }
+.bpan__act:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.bpan__act > i { flex: none; font-style: normal; color: var(--lime); }
+.bpan__act > span { flex: 1; min-width: 0; }
+.bpan__act > b { flex: none; min-width: 28px; padding: 2px 8px; border-radius: 999px; background: var(--lime); color: var(--ink); text-align: center; font-size: 13px; }
+.bpan__sig span { display: grid; gap: 1px; }
+.bpan__sig small { font-size: 11px; font-weight: 600; color: var(--muted-dark); text-transform: uppercase; letter-spacing: .05em; }
+.bpan__sig em { font-style: normal; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bpan__sig > b { background: transparent; color: var(--paper); font-size: 15px; padding: 0; }
+.bpan__sig > b.pos { color: var(--lime); } .bpan__sig > b.neg { color: var(--neg); }
+.bpan__help { border-radius: 14px; background: var(--ink-2); }
+.bpan__help summary { display: flex; align-items: center; min-height: 44px; padding: 0 14px; cursor: pointer; font-weight: 700; color: var(--muted-dark); list-style: none; }
+.bpan__help summary::-webkit-details-marker { display: none; }
+.bpan__help summary::after { content: "+"; margin-left: auto; font-size: 18px; }
+.bpan__help[open] summary::after { content: "−"; }
+.bpan__help summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 14px; }
+.bpan__help ul { margin: 0; padding: 0 14px 12px 30px; display: grid; gap: 6px; font-size: 13px; color: var(--paper); }
 
 /* ---------- частицы ---------- */
 .fx-layer { position: fixed; inset: 0; z-index: 250; pointer-events: none; overflow: hidden; }
@@ -162,14 +239,27 @@
 .ticket:hover { transform: translateX(4px); }
 
 @media (max-width: 760px) {
-  .buddy { left: 10px; bottom: 10px; }
-  .buddy__btn { width: 68px; height: 68px; }
-  .buddy__say { margin-bottom: 44px; max-width: min(240px, calc(100vw - 100px)); font-size: 13px; padding: 10px 13px; }
-  .runway__row--b { -webkit-text-stroke-width: 1.5px; }
+  /* на телефоне компаньон меньше, с отступом от «домашней полоски»; пузырь — только короткие реакции и не ловит касания */
+  .buddy { left: calc(8px + env(safe-area-inset-left, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .buddy__btn { width: 56px; height: 56px; box-shadow: 0 0 0 2px var(--ink), 0 12px 28px -10px rgba(0, 0, 0, .6); }
+  .buddy__say { pointer-events: none; margin-bottom: 40px; max-width: min(200px, calc(100vw - 90px)); font-size: 13px; padding: 8px 12px; }
+  /* пока печатают в поле ввода (клавиатура открыта) — компаньон не нужен */
+  html:has(input:focus:not(#buddyQ), textarea:focus) .buddy { transform: translateY(160%); }
+  /* панель — нижний лист во всю ширину */
+  .bpan {
+    left: 0; right: 0; bottom: 0; width: auto; max-height: min(82dvh, 640px); border-radius: 24px 24px 0 0; border-bottom: 0;
+    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    animation-name: bpanUp;
+  }
+  .bpan::before { content: ""; justify-self: center; width: 40px; height: 4px; border-radius: 4px; background: rgba(250, 248, 243, .25); }
+  .bpan-scrim:not([hidden]) { display: block; background: rgba(11, 11, 9, .5); }
+  @keyframes bpanUp { from { transform: translateY(100%); } }
+  .runway__row--b { -webkit-text-stroke-width: 3px; }
   .loader__hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loader, .runway__runner i { display: none; }
+  .bpan, .buddy.nudge .buddy__btn::after { animation: none; }
 }
 
 /* место для медоеда над «за вас» */

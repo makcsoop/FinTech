@@ -13,6 +13,7 @@
   const body = document.body;
   const { t: tx, plural, base: BASE } = window.HMI18N;
   const IMG = (n) => `${BASE}assets/img/mani/${n}.webp`;
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = (t) => 1 - Math.pow(1 - t, 3);
 
@@ -106,6 +107,10 @@
      ============================================================ */
   const buddy = $('#buddy'); const bImg = $('#buddyImg'); const say = $('#buddySay'); const bBtn = $('#buddyBtn');
   let base = 'zen'; let holdT = 0; let holding = false; let typeT = 0; let sayT = 0;
+  let hint = '';                       // подсказка текущего раздела — показывается и в панели Мани
+  // на телефоне пузырь закрыл бы текст раздела: реплики разделов только в панели, реакции — коротко
+  const narrowMQ = matchMedia('(max-width: 760px)');
+  const narrow = () => narrowMQ.matches;
 
   function pose(name, ms) {
     if (bImg.dataset.p !== name) {
@@ -118,6 +123,7 @@
   }
   function talk(text, ms) {
     clearTimeout(sayT); clearInterval(typeT);
+    if (!pan.hidden) return;             // открыта панель — пузырь не нужен
     say.textContent = ''; say.classList.add('on');
     let i = 0;
     if (reduced) say.textContent = text;
@@ -148,14 +154,16 @@
     if (key === scene) return; scene = key;
     // на первом экране и на дорожке Мани уже есть — компаньон прячется
     buddy.classList.toggle('on', started && key !== 'hero' && key !== 'runway');
-    const s = SCENES[key]; if (!s) return;
+    if (!buddy.classList.contains('on')) closePan(true);
+    const s = SCENES[key]; hint = s ? s.line : ''; if (!s) return;
     base = s.pose;
+    if (narrow()) { if (!holding) pose(base); buddy.classList.toggle('nudge', !said[key]); said[key] = said[key] || Date.now(); return; }
     if (!holding) pose(base);
     // реплика раздела не перебивает реакцию на действие пользователя
     if (!holding && (!said[key] || Date.now() - said[key] > 30000)) { said[key] = Date.now(); setTimeout(() => { if (scene === key && !holding) talk(s.line); }, 500); }
   }
 
-  // клик по Мани — факт из отчёта
+  // факт из отчёта — подсказка в панели, когда раздел без своей реплики
   let factI = 0;
   function facts() {
     const R = report(); if (!R) return [tx('Я ещё читаю отчёт…')];
@@ -171,17 +179,184 @@
       tx('Я не совершаю сделок. Рекомендация отделена от исполнения.'),
     ];
   }
-  bBtn.addEventListener('click', () => {
-    const f = facts(); hop(); pose(['ruble', 'coins', 'point', 'tablet'][factI % 4], 3500);
-    talk(f[factI++ % f.length], 3000);
+  bBtn.addEventListener('click', () => { if (panOpen()) closePan(); else openPan(); });
+
+  /* ---------- панель Мани: быстрые действия трейдера ----------
+     Поповер у Мани на десктопе, нижний лист (bottom sheet) на телефоне.
+     Найти бумагу → терминал (HMWatch.view) или, без сервера, разбор из отчёта (hm:open);
+     «Мой терминал»; «Свежий сигнал» → разбор; справка «Как читать оценку». */
+  const pan = document.createElement('div');
+  pan.className = 'bpan'; pan.id = 'buddyPan'; pan.hidden = true;
+  pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-labelledby', 'buddyPanT');
+  pan.innerHTML = `
+    <div class="bpan__head"><b id="buddyPanT">${tx('Мани · быстрые действия')}</b>
+      <button type="button" class="bpan__x" data-b="close" aria-label="${tx('Закрыть')}">×</button></div>
+    <p class="bpan__hint" id="buddyHint"></p>
+    <div class="bpan__find">
+      <label class="bpan__lbl" for="buddyQ">${tx('Найти бумагу')}</label>
+      <input id="buddyQ" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"
+        placeholder="${tx('Тикер или компания, например SBER')}" role="combobox" aria-autocomplete="list" aria-controls="buddyList" aria-expanded="false">
+      <ul class="bpan__list" id="buddyList" role="listbox" aria-label="${tx('Найденные бумаги')}" hidden></ul>
+    </div>
+    <button type="button" class="bpan__act" data-b="cab" hidden><i aria-hidden="true">★</i><span>${tx('Мой терминал')}</span><b class="num" id="buddyCnt">0</b></button>
+    <button type="button" class="bpan__act bpan__sig" data-b="sig" hidden></button>
+    <details class="bpan__help"><summary>${tx('Как читать оценку Мани')}</summary>
+      <ul>
+        <li>${tx('Оценка — от −1 до +1: знак — куда новость, скорее всего, толкнёт цену, модуль — насколько сильно. Около нуля — шум.')}</li>
+        <li>${tx('Уверенность — от 0 до 1: насколько Мани уверен в выводе. Ниже 0,45 — повод перепроверить.')}</li>
+        <li>${tx('Каждое число в разборе взято из текста сообщения или помечено как вычисленное.')}</li>
+        <li>${tx('Это не инвестиционная рекомендация: Мани не торгует, решение — за вами.')}</li>
+      </ul></details>`;
+  const scrim = document.createElement('div'); scrim.className = 'bpan-scrim'; scrim.hidden = true;
+  buddy.after(scrim, pan);
+  bBtn.setAttribute('aria-haspopup', 'dialog'); bBtn.setAttribute('aria-expanded', 'false'); bBtn.setAttribute('aria-controls', 'buddyPan');
+  const bq = $('#buddyQ'); const blist = $('#buddyList');
+  const panOpen = () => !pan.hidden;
+
+  // каталог для поиска: все акции Мосбиржи с сервера (как в терминале) или бумаги отчёта
+  const API = (p) => {
+    const m = /[?&]api=([^&]+)/.exec(location.search);
+    const root = m ? decodeURIComponent(m[1]).replace(/\/$/, '') : '';
+    return root + p + (window.HMI18N.lang === 'en' ? (p.includes('?') ? '&' : '?') + 'lang=en' : '');
+  };
+  let catalog = null; let catTried = false;
+  function loadCatalog() {
+    if (catTried || location.protocol === 'file:') return; catTried = true;
+    fetch(API('/api/watch?days=1&catalog=1'), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((w) => { if (w && w.catalog && w.catalog.length) { catalog = w.catalog; if (panOpen() && bq.value.trim()) suggest(); } })
+      .catch(() => { /* нет сервера — ищем по отчёту */ });
+  }
+  const tickOf = (it) => {
+    if (it.ticker) return it.ticker;
+    const m = /акции\s+([A-Z]{3,6})/.exec(it.target || '') || /([A-Z]{3,6})\s+shares|shares\s+([A-Z]{3,6})/.exec(it.target || '');
+    return m ? m[1] || m[2] : null;
+  };
+  const shortName = (s) => { const p = String(s || '').split(/["“”«»]/).map((x) => x.trim()).filter(Boolean); return p.length > 1 ? p[p.length - 1] : String(s || ''); };
+  const live = () => { const R = report(); return !!(R && R.live); };
+  // с сервером бумага открывается в терминале; без него — разбор новости из отчёта
+  function pool() {
+    if (catalog && window.HMWatch) return catalog.map((u) => ({ t: u.ticker, name: u.name }));
+    const R = report(); if (!R) return [];
+    const seen = new Set();
+    return R.items.filter((it) => { const k = tickOf(it) || it.issuer; if (seen.has(k)) return false; seen.add(k); return true; })
+      .map((it) => ({ t: tickOf(it), name: shortName(it.issuer), id: it.id }));
+  }
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
+  let hits = []; let act = -1;
+  function suggest() {
+    const q = norm(bq.value.trim());
+    if (!q) { hits = []; act = -1; blist.hidden = true; bq.setAttribute('aria-expanded', 'false'); bq.removeAttribute('aria-activedescendant'); return; }
+    const rank = (u) => { const t = norm(u.t); const n = norm(u.name);
+      return t === q ? 0 : t.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.split(/[\s«»"-]+/).some((w) => w.startsWith(q)) ? 3 : t.includes(q) || n.includes(q) ? 4 : 9; };
+    hits = pool().map((u) => [rank(u), u]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0] || String(a[1].t || a[1].name).localeCompare(String(b[1].t || b[1].name))).slice(0, 7).map(([, u]) => u);
+    act = hits.length ? 0 : -1;
+    blist.innerHTML = hits.length
+      ? hits.map((u, i) => `<li role="option" id="buddyOpt${i}" data-i="${i}" aria-selected="${i === act}"><b>${esc(u.t || '—')}</b><span>${esc(u.name)}</span></li>`).join('')
+      : `<li class="bpan__none" role="presentation">${tx('Ничего не нашёл. Попробуйте тикер, например GAZP.')}</li>`;
+    blist.hidden = false; bq.setAttribute('aria-expanded', 'true');
+    paintAct();
+  }
+  function paintAct() {
+    [...blist.querySelectorAll('[role="option"]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === act)));
+    if (act >= 0) { bq.setAttribute('aria-activedescendant', 'buddyOpt' + act); const li = $('#buddyOpt' + act); if (li) li.scrollIntoView({ block: 'nearest' }); }
+    else bq.removeAttribute('aria-activedescendant');
+  }
+  function choose(u) {
+    if (!u) return;
+    closePan(true);
+    if (u.id) window.dispatchEvent(new CustomEvent('hm:open', { detail: { id: u.id } }));
+    else if (u.t && window.HMWatch) window.HMWatch.view(u.t);
+  }
+  bq.addEventListener('input', suggest);
+  bq.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); act = (act + 1) % hits.length; paintAct(); }
+    else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); act = (act - 1 + hits.length) % hits.length; paintAct(); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = bq.value.trim().toUpperCase();
+      // точный тикер, которого нет в подсказках, — всё равно пробуем открыть в терминале
+      if (act >= 0) choose(hits[act]);
+      else if (catalog && window.HMWatch && /^[A-Z0-9]{1,8}$/.test(q)) choose({ t: q });
+    } else if (e.key === 'Escape' && bq.value) { e.preventDefault(); e.stopPropagation(); bq.value = ''; suggest(); }
   });
+  blist.addEventListener('click', (e) => { const li = e.target.closest('[data-i]'); if (li) choose(hits[+li.dataset.i]); });
+
+  // самый свежий сильный сигнал: в живой ленте — последний разбор с направлением, в отчёте — самый сильный
+  function freshSignal() {
+    const R = report(); if (!R) return null;
+    const xs = R.items.filter((it) => it.score != null && it.strength && it.strength !== 'none');
+    if (!xs.length) return null;
+    const power = (it) => Math.abs(it.score) * (it.confidence || 0.5);
+    xs.sort((a, b) => (R.live ? (b.analyzed_ts || 0) - (a.analyzed_ts || 0) : 0) || (b.strength === 'signal') - (a.strength === 'signal') || power(b) - power(a));
+    return xs[0];
+  }
+  const num = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toLocaleString(window.HMI18N.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  function paintPan() {
+    const R = report();
+    const facts0 = facts();
+    $('#buddyHint').textContent = hint || facts0[factI % facts0.length];
+    const cab = pan.querySelector('[data-b="cab"]');
+    cab.hidden = !window.HMWatch;
+    if (window.HMWatch) $('#buddyCnt').textContent = window.HMWatch.list().length;
+    const sig = pan.querySelector('[data-b="sig"]'); const it = freshSignal();
+    sig.hidden = !it;
+    if (it) {
+      const tone = it.verdict && it.verdict.tone === 'neg' ? 'neg' : it.verdict && it.verdict.tone === 'pos' ? 'pos' : 'neu';
+      sig.dataset.id = it.id;
+      sig.innerHTML = `<i aria-hidden="true">⚡</i><span><small>${R && R.live ? tx('Свежий сигнал') : tx('Самый сильный сигнал отчёта')}</small>`
+        + `<em>${esc(tickOf(it) || shortName(it.issuer))} · ${esc(String(it.title || it.kind || '').slice(0, 70))}</em></span><b class="num ${tone}">${num(it.score)}</b>`;
+      sig.setAttribute('aria-label', tx('Открыть разбор: {x}, оценка {s}', { x: tickOf(it) || shortName(it.issuer), s: num(it.score) }));
+    }
+    // без сервера и без отчёта искать негде
+    pan.querySelector('.bpan__find').hidden = !(catalog || (R && R.items.length) || (window.HMWatch && location.protocol !== 'file:'));
+  }
+  let lastFocus = null;
+  function openPan() {
+    loadCatalog(); paintPan();
+    lastFocus = document.activeElement;
+    pan.hidden = false; scrim.hidden = false; bBtn.setAttribute('aria-expanded', 'true');
+    buddy.classList.add('open'); say.classList.remove('on'); buddy.classList.remove('nudge');
+    hop(); pose('point', Infinity);
+    // на телефоне не вызываем клавиатуру сразу — фокус на заголовок панели
+    requestAnimationFrame(() => (narrow() ? pan.querySelector('.bpan__x') : bq).focus({ preventScroll: true }));
+  }
+  function closePan(silent) {
+    if (!panOpen()) return;
+    pan.hidden = true; scrim.hidden = true; bBtn.setAttribute('aria-expanded', 'false');
+    buddy.classList.remove('open'); bq.value = ''; suggest(); factI++;
+    pose(base);
+    if (!silent && lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  pan.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-b]'); if (!b) return;
+    if (b.dataset.b === 'close') closePan();
+    else if (b.dataset.b === 'cab') { closePan(true); window.HMWatch.open(); }
+    else if (b.dataset.b === 'sig') { const id = b.dataset.id; closePan(true); window.dispatchEvent(new CustomEvent('hm:open', { detail: { id } })); }
+  });
+  scrim.addEventListener('click', () => closePan());
+  document.addEventListener('pointerdown', (e) => { if (panOpen() && !pan.contains(e.target) && !bBtn.contains(e.target) && e.target !== scrim) closePan(true); }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!panOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closePan(); return; }
+    if (e.key !== 'Tab') return;
+    // фокус остаётся внутри панели
+    const f = [...pan.querySelectorAll('button, input, summary, [tabindex="0"]')].filter((x) => !x.closest('[hidden]') && x.getClientRects().length);
+    if (!f.length) return;
+    const first = f[0]; const last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  addEventListener('hm:watch', () => { if (panOpen() && window.HMWatch) $('#buddyCnt').textContent = window.HMWatch.list().length; });
+  addEventListener('hm:report', () => { if (panOpen()) paintPan(); });
 
   // реакции на демо
   const demoVisible = () => { const r = $('#demo').getBoundingClientRect(); return r.top < innerHeight * 0.7 && r.bottom > innerHeight * 0.3; };
   addEventListener('mani:thinking', (e) => {
     bits();
     if (e.detail.silent || !demoVisible()) return;
-    pose('laptop', Infinity); talk(tx('Читаю: {x}…', { x: e.detail.issuer }), 1200);
+    pose('laptop', Infinity); if (narrow()) return;
+    talk(tx('Читаю: {x}…', { x: e.detail.issuer }), 1200);
   });
   addEventListener('mani:answer', (e) => {
     const d = e.detail;
@@ -189,6 +364,7 @@
     reactVerdict(d);
     if (d.silent || !demoVisible()) { if (holding && bImg.dataset.p === 'laptop') pose(base); return; }
     pose(d.img, 5000); hop();
+    if (narrow()) { talk(`${d.word}!`, 1200); return; }
     const line = d.line.split(/(?<=\.)\s/).slice(0, 2).join(' ');
     talk(`${d.word}! ${line}`, 3800);
   });
@@ -196,15 +372,16 @@
     const R = report(); const it = R && R.byId[e.detail.id];
     if (!it || holding) return;
     pose('peek', 4000); hop();
+    if (narrow()) return;                // на телефоне об обновлении скажет тост
     talk(e.detail.n > 1 ? tx('Обновил оценки: {n} бумаги. Первая — {x}.', { n: e.detail.n, x: it.issuer }) : tx('Новое по {x}!', { x: it.issuer }), 3200);
   });
   addEventListener('mani:decide', (e) => {
     const d = e.detail.d;
     if (d === 'watch') {
       const btn = $('#cabBtn') || $('.decide');
-      pose('coins', 3500); hop(); talk(tx('Слежу вместе с вами. График и новости по {t} — в терминале.', { t: e.detail.t }), 2800);
+      pose('coins', 3500); hop(); if (!narrow()) talk(tx('Слежу вместе с вами. График и новости по {t} — в терминале.', { t: e.detail.t }), 2800);
       if (btn) { const r = btn.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { n: 18, char: '★' }); }
-    } else if (d === 'unwatch') { pose('lying', 3500); talk(tx('Больше не следим. Вернуть можно в любой момент.'), 2400); }
+    } else if (d === 'unwatch') { pose('lying', 3500); if (!narrow()) talk(tx('Больше не следим. Вернуть можно в любой момент.'), 2400); }
   });
 
   /* ============================================================

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADX и Supertrend: как определить силу и направление тренда — Honey Money</title>
+<meta name="description" content="Как считаются ADX, +DI и −DI, почему ADX не показывает направление, как устроен Supertrend на базе ATR и как совмещать их, чтобы отсеивать ложные сигналы во флэте.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/adx-i-supertrend/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/adx-i-supertrend/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="ADX и Supertrend: как определить силу и направление тренда — Honey Money">
+<meta property="og:description" content="Как считаются ADX, +DI и −DI, почему ADX не показывает направление, как устроен Supertrend на базе ATR и как совмещать их, чтобы отсеивать ложные сигналы во флэте.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/adx-i-supertrend/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ADX и Supertrend: как определить силу и направление тренда — Honey Money">
+<meta name="twitter:description" content="Как считаются ADX, +DI и −DI, почему ADX не показывает направление, как устроен Supertrend на базе ATR и как совмещать их, чтобы отсеивать ложные сигналы во флэте.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:section" content="Финансы и рынок">
+<meta property="article:tag" content="ADX">
+<meta property="article:tag" content="Supertrend">
+<meta property="article:tag" content="DMI">
+<meta property="article:tag" content="ATR">
+<meta property="article:tag" content="сила тренда">
+<meta property="article:tag" content="технический анализ">
+<meta property="article:tag" content="трейлинг-стоп">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/adx-i-supertrend/#article",
+   "headline": "ADX и Supertrend: как определить силу и направление тренда",
+   "description": "Как считаются ADX, +DI и −DI, почему ADX не показывает направление, как устроен Supertrend на базе ATR и как совмещать их, чтобы отсеивать ложные сигналы во флэте.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-03",
+   "dateModified": "2026-12-03",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/adx-i-supertrend/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "Финансы и рынок",
+   "keywords": "ADX, Supertrend, DMI, ATR, сила тренда, технический анализ, трейлинг-стоп",
+   "wordCount": 1352,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "ADX измеряет силу тренда по шкале от 0 до 100 и не показывает его направление; направление определяют по соотношению линий +DI и −DI. Значения ADX ниже 20 обычно трактуют как отсутствие тренда, выше 25 — как выраженный тренд; это договорённость, а не строгие границы. Supertrend строится от середины бара на расстоянии, кратном ATR, и переключается, когда цена закрытия пробивает линию; типичные параметры — ATR 10 и множитель 3. В боковике Supertrend часто переключается туда-обратно, поэтому его сигналы обычно фильтруют индикатором силы тренда, например ADX. Оба индикатора запаздывают и не защищают от гэпов: стоп по линии Supertrend может исполниться значительно хуже из-за разрыва цены."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Финансы и рынок",
+     "item": "https://ciolkovsky.ru/articles/finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "ADX и Supertrend: как определить силу и направление тренда"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Если ADX растёт, значит акция будет расти?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. ADX измеряет только силу тренда. Растущий ADX при падающей цене означает усиливающийся нисходящий тренд. Направление определяют по линиям +DI и −DI, по цене относительно скользящих средних или по режиму Supertrend."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Какие настройки Supertrend считаются стандартными?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Чаще всего используют период ATR 10 и множитель 3. Меньший множитель делает индикатор чувствительнее и увеличивает число ложных переключений, больший делает его устойчивее ценой запаздывания. Стандарт удобен тем, что результаты легко сравнивать между бумагами."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Можно ли ставить стоп-лосс прямо на линию Supertrend?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Как ориентир можно, но при гэпе стоп исполнится хуже линии, а размер позиции надо рассчитывать так, чтобы убыток при срабатывании укладывался в допустимый риск. Линия Supertrend не заменяет расчёт размера позиции."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Почему ADX показывает тренд так поздно?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ADX сглаживается дважды: сначала направленные движения и истинный диапазон, затем само значение DX. Это убирает шум и добавляет задержку. Поэтому ADX лучше подходит для определения режима рынка, чем для выбора точки входа."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Работают ли ADX и Supertrend на внутридневных графиках?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Построить их можно, но на малых таймфреймах больше шума, ATR сопоставим со спредом и комиссией, а новостные всплески резко искажают значения. На часовом и дневном графиках интерпретация обычно надёжнее."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/finance/">Финансы и рынок</a></li><li aria-current="page">ADX и Supertrend: как определить силу и направление тренда</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/finance/">Финансы и рынок</a>
+      <h1>ADX и Supertrend: как определить силу и направление тренда</h1>
+      <p class="art__lead">Как считаются ADX, +DI и −DI, почему ADX не показывает направление, как устроен Supertrend на базе ATR и как совмещать их, чтобы отсеивать ложные сигналы во флэте.</p>
+      <p class="art__meta"><time datetime="2026-12-03">3 декабря 2026</time> · 8 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>ADX измеряет силу тренда по шкале от 0 до 100 и не показывает его направление; направление определяют по соотношению линий +DI и −DI.</li><li>Значения ADX ниже 20 обычно трактуют как отсутствие тренда, выше 25 — как выраженный тренд; это договорённость, а не строгие границы.</li><li>Supertrend строится от середины бара на расстоянии, кратном ATR, и переключается, когда цена закрытия пробивает линию; типичные параметры — ATR 10 и множитель 3.</li><li>В боковике Supertrend часто переключается туда-обратно, поэтому его сигналы обычно фильтруют индикатором силы тренда, например ADX.</li><li>Оба индикатора запаздывают и не защищают от гэпов: стоп по линии Supertrend может исполниться значительно хуже из-за разрыва цены.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#adx-sila-bez-napravleniya">ADX: сила без направления</a></li><li><a href="#supertrend-napravlenie-i-trejling-stop-odnoj-lin">Supertrend: направление и трейлинг-стоп одной линией</a></li><li><a href="#pochemu-ih-ispolzuyut-vmeste">Почему их используют вместе</a></li><li><a href="#ogranicheniya-o-kotoryh-ne-pishut-v-reklame-stra">Ограничения, о которых не пишут в рекламе стратегий</a></li><li><a href="#trend-i-novosti">Тренд и новости</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>Представьте GAZP в затяжном боковике: месяц бумага ходит в коридоре в несколько процентов, Supertrend за это время шесть раз меняет цвет, и каждый «сигнал» стоит трейдеру комиссии и небольшого убытка. Потом выходит новость, бумага уходит в направленное движение, а индикатор к этому моменту уже никто не воспринимает всерьёз.</p>
+<p>Почти все трендовые инструменты так себя и ведут: прекрасно работают в тренде и разваливаются во флэте. Поэтому сначала стоит выяснить, есть ли тренд вообще, и только потом спрашивать, куда он идёт. На первый вопрос отвечает ADX, на второй удобно отвечать Supertrend&#x27;ом.</p>
+<h2 id="adx-sila-bez-napravleniya">ADX: сила без направления</h2>
+<p>ADX (Average Directional Index) вместе с линиями +DI и −DI образует систему направленного движения DMI, которую Дж. Уэллс Уайлдер описал в 1978 году. Идея простая. Если из бара в бар цена уверенно расширяет диапазон в одну сторону, тренд сильный. Если максимумы и минимумы толкутся на месте, тренда нет.</p>
+<h3 id="kak-on-schitaetsya">Как он считается</h3>
+<p>Для каждого бара сравнивают текущий максимум с предыдущим и текущий минимум с предыдущим. Если рост максимума больше, чем снижение минимума, и положителен, это +DM; в противном случае +DM равен нулю. С −DM всё зеркально. Параллельно считается истинный диапазон TR, наибольшая из трёх величин: High − Low, расстояние от максимума до прошлого закрытия и расстояние от минимума до прошлого закрытия. Дальше всё сглаживается за 14 баров методом Уайлдера:</p>
+<aside class="callout"><p>+DI = 100 × сглаженный +DM / сглаженный TR −DI = 100 × сглаженный −DM / сглаженный TR DX = 100 × |+DI − −DI| / (+DI + −DI) ADX = сглаженное среднее DX за 14 баров</p></aside>
+<p>Условный пример. +DI равен 30, −DI равен 15. DX = 100 × 15 / 45 ≈ 33. Если такая картина держится несколько недель, ADX поднимется выше 30, и это выраженный восходящий тренд: +DI выше −DI. Другой случай: +DI 22, −DI 20. DX = 100 × 2 / 42 ≈ 5. Силы почти уравновешены, тренда нет.</p>
+<h3 id="chto-stoit-pomnit-pro-adx">Что стоит помнить про ADX</h3>
+<p>Самая частая ошибка новичков — читать растущий ADX как сигнал роста цены. ADX не знает направления. Растущий ADX при падающей бумаге означает, что усиливается нисходящий тренд. Направление смотрят по +DI и −DI, по ценам относительно средних или по режиму Supertrend.</p>
+<p>Пороговые значения — договорённость, а не физика:</p>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">ADX</th><th scope="col">Обычная трактовка</th></tr></thead><tbody><tr><td>ниже 20</td><td>тренда нет или он слабый, боковик</td></tr><tr><td>20–25</td><td>переходная зона</td></tr><tr><td>25–40</td><td>выраженный тренд</td></tr><tr><td>выше 40</td><td>очень сильный тренд, нередко на поздней стадии</td></tr></tbody></table></div>
+<p>У волатильных бумаг второго эшелона ADX в среднем выше, у спокойных фишек ниже, так что одна и та же граница для MGNT и для небольшой бумаги с тонким стаканом значит разное.</p>
+<p>Динамика информативнее уровня. Растущий ADX говорит, что тренд набирает силу. Разворот ADX вниз с высоких значений сигнализирует, что движение выдыхается. Разворотом цены это быть не обязано: тренд вполне может перейти в боковик.</p>
+<p>И главное ограничение. ADX сглаживается дважды, сначала DI, потом DX, поэтому на дневном графике он подтверждает начало тренда с задержкой в несколько недель. К моменту, когда он перевалил за 25, заметная часть движения уже позади. Мы используем ADX как фильтр режима рынка. Для выбора точки входа он слишком медленный.</p>
+<h2 id="supertrend-napravlenie-i-trejling-stop-odnoj-lin">Supertrend: направление и трейлинг-стоп одной линией</h2>
+<p>Supertrend популярен за наглядность. Линия под ценой означает восходящий режим, над ценой — нисходящий. Строится он на ATR, среднем истинном диапазоне, который показывает типичный размах бара; подробнее про ATR в статье о <a href="/articles/volatilnost-i-atr/">волатильности и ATR</a>.</p>
+<p>Базовые полосы откладываются от середины бара:</p>
+<aside class="callout"><p>Верхняя полоса = (High + Low) / 2 + m × ATR(n) Нижняя полоса = (High + Low) / 2 − m × ATR(n)</p></aside>
+<p>Чаще всего берут n = 10 и m = 3. Дальше работает механизм храповика. В восходящем режиме линией служит нижняя полоса, и она может только подниматься или стоять на месте. В нисходящем — верхняя, которая может только опускаться. Режим меняется, когда цена закрытия пробивает действующую линию.</p>
+<p>Условный пример. Середина бара 200 ₽, ATR10 равен 4 ₽, множитель 3. Нижняя полоса на 188 ₽, верхняя на 212 ₽. В восходящем режиме Supertrend стоит на 188 ₽. Цена растёт, линия подтягивается за ней. Цена откатывает, линия стоит. Закрытие ниже 188 ₽ переключает индикатор, и линия перескакивает наверх.</p>
+<p>По сути это формализованный трейлинг-стоп в нескольких ATR от цены. Поэтому, на наш взгляд, Supertrend полезнее для сопровождения уже открытой позиции, чем для поиска входа.</p>
+<h3 id="kak-parametry-menyayut-povedenie">Как параметры меняют поведение</h3>
+<p>Чем меньше множитель, тем ближе линия к цене и тем чаще переключения; при значениях 1,5–2 в боковике индикатор начинает мельтешить. Множитель 4–5 делает режим устойчивым, зато на развороте вы отдаёте рынку больше прибыли. Короткий период ATR быстро подстраивается под всплеск волатильности, длинный держит ширину канала стабильной и реагирует медленнее. Идеальной настройки не существует, есть компромисс между шумом и запаздыванием, и выбирать его стоит под свой горизонт, а не под красивую картинку на истории.</p>
+<h2 id="pochemu-ih-ispolzuyut-vmeste">Почему их используют вместе</h2>
+<p>Слабое место Supertrend — боковик. Слабое место ADX — отсутствие направления и медлительность. Вместе они неплохо закрывают дыры друг друга.</p>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">ADX</th><th scope="col">Supertrend</th><th scope="col">Трактовка</th></tr></thead><tbody><tr><td>выше 25 и растёт</td><td>восходящий режим</td><td>восходящий тренд набирает силу, сигналы по тренду надёжнее</td></tr><tr><td>выше 25 и растёт</td><td>нисходящий режим</td><td>нисходящий тренд набирает силу</td></tr><tr><td>выше 25, разворачивается вниз</td><td>любой</td><td>тренд выдыхается, возможен переход в боковик</td></tr><tr><td>ниже 20</td><td>частые переключения</td><td>боковик, сигналы Supertrend малоинформативны</td></tr></tbody></table></div>
+<p>К этой паре разумно добавить <a href="/articles/skolzyashchie-srednie/">скользящие средние</a> для долгосрочного фона и <a href="/articles/indikator-rsi/">RSI</a> для оценки перегретости. Когда ADX показывает сильный тренд, сигналы перекупленности по RSI против него становятся особенно опасными.</p>
+<h2 id="ogranicheniya-o-kotoryh-ne-pishut-v-reklame-stra">Ограничения, о которых не пишут в рекламе стратегий</h2>
+<p>Гэпы. Supertrend выглядит как аккуратный стоп, но после отчёта, существенного факта или выходных цена может открыться сильно ниже линии. Стоп-заявка исполнится по рынку, то есть хуже уровня, нарисованного на графике. Линия не гарантирует цену выхода.</p>
+<p>Дивидендная отсечка. Снижение цены на размер выплаты индикатор воспринимает как обычное движение и может переключиться в нисходящий режим. У бумаг с крупными дивидендами это частая причина ложного сигнала в день отсечки.</p>
+<p>Запаздывание. ADX подтверждает тренд поздно, Supertrend выходит из позиции после того, как цена откатила на несколько ATR. Это плата за фильтрацию шума, а не дефект настройки.</p>
+<p>Подгонка. Множитель 2,7 с периодом 13 может идеально лечь на историю одной бумаги и при этом ничего не обещать на будущее. Трендовые правила честнее оценивать по поведению в разных режимах рынка и по метрикам риска, о них в статье про <a href="/articles/prosadka-i-sharp/">максимальную просадку и коэффициент Шарпа</a>.</p>
+<p>Размер позиции. Расстояние до линии помогает оценить потенциальный убыток, но объём всё равно считается от допустимого риска на портфель. При высокой волатильности линия шире, значит, позиция должна быть меньше. Логику расчёта мы разбирали в статье <a href="/articles/risk-menedzhment/">риск-менеджмент трейдера</a>.</p>
+<h2 id="trend-i-novosti">Тренд и новости</h2>
+<p>ADX и Supertrend описывают, как цена двигалась. Почему она двигалась, они не знают. Сильный тренд, за которым стоят рост прибыли или повышение дивидендов, и сильный тренд без видимых причин выглядят на графике одинаково, а риск у них разный. В терминале Honey Money эту сверку делает AI-агент <a href="/product/">Мани</a>: он оценивает новости и раскрытия эмитентов Мосбиржи по шкале от −1 до +1 с объяснением, а рядом показываются ADX, Supertrend и средние. Видно, подтверждает ли новостной фон технический тренд или противоречит ему.</p>
+<p>Практический порядок, которого мы придерживаемся: сначала ADX отвечает, есть ли тренд; затем Supertrend и средние показывают направление; затем проверяются ближайшие отсечки и свежие раскрытия; и только после этого считается размер позиции.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="esli-adx-rastet-znachit-akciya-budet-rasti">Если ADX растёт, значит акция будет расти?</h3>
+<p>Нет. ADX измеряет только силу тренда. Растущий ADX при падающей цене означает усиливающийся нисходящий тренд. Направление определяют по линиям +DI и −DI, по цене относительно скользящих средних или по режиму Supertrend.</p>
+<h3 id="kakie-nastrojki-supertrend-schitayutsya-standart">Какие настройки Supertrend считаются стандартными?</h3>
+<p>Чаще всего используют период ATR 10 и множитель 3. Меньший множитель делает индикатор чувствительнее и увеличивает число ложных переключений, больший делает его устойчивее ценой запаздывания. Стандарт удобен тем, что результаты легко сравнивать между бумагами.</p>
+<h3 id="mozhno-li-stavit-stop-loss-pryamo-na-liniyu-supe">Можно ли ставить стоп-лосс прямо на линию Supertrend?</h3>
+<p>Как ориентир можно, но при гэпе стоп исполнится хуже линии, а размер позиции надо рассчитывать так, чтобы убыток при срабатывании укладывался в допустимый риск. Линия Supertrend не заменяет расчёт размера позиции.</p>
+<h3 id="pochemu-adx-pokazyvaet-trend-tak-pozdno">Почему ADX показывает тренд так поздно?</h3>
+<p>ADX сглаживается дважды: сначала направленные движения и истинный диапазон, затем само значение DX. Это убирает шум и добавляет задержку. Поэтому ADX лучше подходит для определения режима рынка, чем для выбора точки входа.</p>
+<h3 id="rabotayut-li-adx-i-supertrend-na-vnutridnevnyh-g">Работают ли ADX и Supertrend на внутридневных графиках?</h3>
+<p>Построить их можно, но на малых таймфреймах больше шума, ATR сопоставим со спредом и комиссией, а новостные всплески резко искажают значения. На часовом и дневном графиках интерпретация обычно надёжнее.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/indikator-rsi/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Индикатор RSI: перекупленность, дивергенции и ограничения</b><span class="acard__d">Как считается RSI Уайлдера, что на самом деле значат уровни 70 и 30, как искать дивергенции и почему в сильном тренде сигналы перекупленности подводят.</span><span class="acard__m">2 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/skolzyashchie-srednie/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Скользящие средние SMA и EMA: как читать тренд на графике акций</b><span class="acard__d">Как считаются SMA и EMA, зачем нужны периоды 20, 50 и 200, что значат пересечения и наклон средних и почему средние запаздывают — на примерах с цифрами.</span><span class="acard__m">1 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/volatilnost-i-atr/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Волатильность, ATR и стандартное отклонение: как измерять риск акции</b><span class="acard__d">Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.</span><span class="acard__m">7 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/fundamentalnyj-i-tehnicheskij-analiz/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Фундаментальный и технический анализ вместе с новостным фоном</b><span class="acard__d">Как совмещать фундаментальный анализ, технический тренд и новости эмитента: что отвечает на какой вопрос, как читать совпадения и расхождения сигналов, пошаговый чек-лист.</span><span class="acard__m">7 декабря 2026 · 7 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

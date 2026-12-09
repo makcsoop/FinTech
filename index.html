@@ -105,7 +105,7 @@
     "@id": "https://ciolkovsky.ru/#app"
    },
    "primaryImageOfPage": "https://ciolkovsky.ru/assets/img/og-image.png",
-   "dateModified": "2026-12-08"
+   "dateModified": "2026-12-09"
   },
   {
    "@type": "SoftwareApplication",
@@ -232,7 +232,37 @@
   <a class="nav__bank" href="/bank-demo/" title="ИИ-помощник менеджера банка — демо для банков"><span class="nav__bt">Для банков</span><span class="nav__bs">Банкам</span> ↗</a>
   <a class="nav__lang" href="en/" hreflang="en" lang="en" title="English version">EN</a>
   <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="Мой терминал"><span class="nav__t">Терминал</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
 </header>
+
+<!-- ============ МЕНЮ: выезжает справа (assets/js/nav.js) ============ -->
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы главной">
+      <a href="#market">Рынок</a>
+      <a href="#signals">Сигналы</a>
+      <a href="#trust">Точность</a>
+      <a href="#how">Как устроен</a>
+      <a href="#faq">Вопросы и ответы</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="product/">О продукте</a>
+      <a href="about/">О нас</a>
+      <a href="/articles/">Статьи</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <button class="menu__cab" type="button" data-menu-cab><span>Мой терминал</span><b data-menu-count>0</b></button>
+      <div class="menu__lang" role="group" aria-label="Язык"><a aria-current="true" lang="ru">RU</a><a href="en/" hreflang="en" lang="en">EN</a></div>
+      <a class="menu__legal" href="privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
 
 <main id="top">
 
@@ -381,6 +411,14 @@
     </div>
   </section>
   <!--/seo:about-->
+
+  <!-- ============ ЖУРНАЛ: свежие статьи (заполняет tools/build_blog.py; на /en/ пусто) ============ -->
+  <!--seo:blog-->
+  <section class="jr" id="journal" aria-labelledby="jrTitle">
+    <div class="jr__h"><h2 id="jrTitle">Журнал: финансы, финтех и ИИ</h2><a href="/articles/">Все 56 статей →</a></div>
+    <ul class="jr__list"><li><a href="/articles/sushchestvennye-fakty-emitenta/"><small>Финансы и рынок</small><b>Существенные факты эмитента: что это, где читать, какие важны для цены</b><span>Что такое существенные факты эмитента, где их искать (e-disclosure, сайт компании), как быстро читать сообщение и какие типы раскрытий реально двигают цену акций.</span></a></li><li><a href="/articles/kak-novosti-vliyayut-na-akcii/"><small>Финансы и рынок</small><b>Как новости влияют на цену акций: механика, скорость, ложные сигналы</b><span>Почему цена реагирует не на новость, а на её отличие от ожиданий, как быстро рынок отыгрывает информацию, чем опасны пересказы и слухи и как отличить сигнал от шума.</span></a></li><li><a href="/articles/dividendnyj-gep/"><small>Финансы и рынок</small><b>Дивидендный гэп: почему акции падают после отсечки и когда его закрывают</b><span>Что такое дивидендный гэп на Мосбирже, почему цена падает на размер дивиденда, от чего зависит закрытие гэпа и как оценивать его без иллюзий и мифов.</span></a></li><li><a href="/articles/ii-v-bankah/"><small>Финтех</small><b>ИИ в банках: от кредитного скоринга до помощника менеджера</b><span>Где банки применяют ИИ: скоринг, антифрод, комплаенс, чат-боты и LLM-помощники сотрудников. Как устроены модели, где они ошибаются и как внедрять ИИ в банке, не теряя контроль.</span></a></li><li><a href="/articles/sentiment-analiz-novostej/"><small>ИИ, ML и LLM</small><b>Сентимент-анализ финансовых новостей: от словарей до LLM</b><span>Сентимент-анализ финансовых новостей на практике: словарь Loughran–McDonald, FinBERT, LLM со схемой ответа, привязка к компании и проверка на реакции цены.</span></a></li><li><a href="/articles/gallyucinacii-llm-v-finansah/"><small>ИИ, ML и LLM</small><b>Галлюцинации LLM в финансах: как проверять цифры и факты</b><span>Почему LLM выдумывают цифры, даты и решения в финансовых задачах, какие бывают типы галлюцинаций и как строить проверку: цитаты, JSON-схема, сверка, формула.</span></a></li></ul>
+  </section>
+  <!--/seo:blog-->
 </main>
 
 <!-- ============ ПОДВАЛ ============ -->
@@ -398,6 +436,7 @@
   <nav class="foot__legal" aria-label="Документы">
     <a href="product/">О продукте</a>
     <a href="about/">О нас</a>
+    <a href="/articles/">Статьи</a>
     <a href="https://startoken.ru/" target="_blank" rel="noopener">startoken.ru ↗</a>
     <a href="privacy/">Политика обработки персональных данных</a>
     <a href="privacy/#cookies">Cookie и хранение данных в браузере</a>
@@ -408,9 +447,9 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<!-- Мани-компаньон: реагирует на действия и разделы -->
+<!-- Мани-компаньон: реагирует на действия и разделы; по нажатию — панель быстрых действий (fx.js) -->
 <div class="buddy" id="buddy">
-  <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Мани — нажмите, чтобы узнать факт из отчёта"><img class="buddy__img" id="buddyImg" src="assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
+  <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Мани — быстрые действия: найти бумагу, терминал, свежий сигнал" aria-haspopup="dialog" aria-expanded="false" aria-controls="buddyPan"><img class="buddy__img" id="buddyImg" src="assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
   <p class="buddy__say" id="buddySay" role="status" aria-live="polite"></p>
 </div>
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LLM для анализа отчётности: что умеют и где ошибаются — Honey Money</title>
+<meta name="description" content="Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="LLM для анализа отчётности: что умеют и где ошибаются — Honey Money">
+<meta property="og:description" content="Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM для анализа отчётности: что умеют и где ошибаются — Honey Money">
+<meta name="twitter:description" content="Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:section" content="ИИ, ML и LLM">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="отчётность">
+<meta property="article:tag" content="МСФО">
+<meta property="article:tag" content="РСБУ">
+<meta property="article:tag" content="извлечение данных">
+<meta property="article:tag" content="PDF">
+<meta property="article:tag" content="финансовый анализ">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/#article",
+   "headline": "LLM для анализа отчётности: что умеют и где ошибаются",
+   "description": "Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-03",
+   "dateModified": "2026-12-03",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/llm-dlya-analiza-otchetnosti/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "ИИ, ML и LLM",
+   "keywords": "LLM, отчётность, МСФО, РСБУ, извлечение данных, PDF, финансовый анализ",
+   "wordCount": 1370,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "LLM хорошо извлекают показатели и пояснения менеджмента из отчётности, но путают периоды, единицы, стандарты и контур консолидации. Арифметику и производные метрики (рост, маржа, NetDebt/EBITDA) надёжнее считать кодом по извлечённым и проверенным цифрам. Каждая извлечённая цифра должна иметь номер страницы и дословную цитату, которую код сверяет с документом. Большинство ошибок в цифрах возникает при разборе PDF-таблиц, ещё до того как текст попал в модель. Для оценки реакции рынка важнее отклонение от ожиданий, чем абсолютные цифры отчёта."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ИИ, ML и LLM",
+     "item": "https://ciolkovsky.ru/articles/ai/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "LLM для анализа отчётности: что умеют и где ошибаются"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Может ли LLM прочитать отчётность МСФО и выдать готовый анализ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Технически может, но без проверки результату нельзя доверять. Модель путает период, стандарт, контур консолидации и единицы. Надёжнее поручить ей извлечение со ссылкой на страницу и цитату, а расчёты и сравнения делать кодом."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Почему модель ошибается в цифрах, если они есть в документе?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Чаще всего виноват разбор PDF: слипшиеся столбцы, потерянные скобки у отрицательных значений, единицы в отрезанной шапке. Модель получает искажённый текст и честно извлекает из него не ту цифру."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Нужно ли считать мультипликаторы и маржу внутри LLM?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Лучше нет. Детерминированный расчёт по проверенным значениям воспроизводим и тестируем, а ошибку модели в разряде легко пропустить."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как проверить, что извлечённая цифра настоящая?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Цитата из ответа должна дословно (после нормализации пробелов и разделителей) найтись на указанной странице, а число должно быть в цитате. Дополнительно проверяют бухгалтерские тождества: баланс, сумму сегментов, разницу накопленных периодов."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Поможет ли LLM понять, как рынок отреагирует на отчёт?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Частично. Модель сравнит факт с прогнозом компании, если прогноз ей передали. Но реакция зависит от ожиданий рынка, которых в отчёте нет, поэтому такие выводы проверяют на истории методом event study."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/ai/">ИИ, ML и LLM</a></li><li aria-current="page">LLM для анализа отчётности: что умеют и где ошибаются</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/ai/">ИИ, ML и LLM</a>
+      <h1>LLM для анализа отчётности: что умеют и где ошибаются</h1>
+      <p class="art__lead">Как применять LLM к отчётности МСФО и РСБУ: извлечение показателей со ссылкой на страницу, разбор таблиц PDF, типичные ошибки моделей и проверка цифр кодом.</p>
+      <p class="art__meta"><time datetime="2026-12-03">3 декабря 2026</time> · 8 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>LLM хорошо извлекают показатели и пояснения менеджмента из отчётности, но путают периоды, единицы, стандарты и контур консолидации.</li><li>Арифметику и производные метрики (рост, маржа, NetDebt/EBITDA) надёжнее считать кодом по извлечённым и проверенным цифрам.</li><li>Каждая извлечённая цифра должна иметь номер страницы и дословную цитату, которую код сверяет с документом.</li><li>Большинство ошибок в цифрах возникает при разборе PDF-таблиц, ещё до того как текст попал в модель.</li><li>Для оценки реакции рынка важнее отклонение от ожиданий, чем абсолютные цифры отчёта.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#chto-modeli-mozhno-poruchit-a-chto-net">Что модели можно поручить, а что нет</a></li><li><a href="#polovina-kachestva-teryaetsya-do-modeli">Половина качества теряется до модели</a></li><li><a href="#model-izvlekaet-kod-schitaet">Модель извлекает, код считает</a></li><li><a href="#gde-modeli-oshibayutsya-chasche-vsego">Где модели ошибаются чаще всего</a></li><li><a href="#pereschety-i-sopostavimost">Пересчёты и сопоставимость</a></li><li><a href="#gde-llm-dejstvitelno-silny">Где LLM действительно сильны</a></li><li><a href="#otchet-i-cena">Отчёт и цена</a></li><li><a href="#chto-my-by-sdelali-s-samogo-nachala">Что мы бы сделали с самого начала</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>Первый наш эксперимент с отчётностью был до смешного простым: берём PDF промежуточной МСФО крупного эмитента, отдаём модели целиком и просим выручку, EBITDA и чистый долг. Выручку модель нашла правильно. EBITDA взяла скорректированную вместо той, что мы просили. А чистый долг выдала за прошлый год, потому что в таблице баланса столбцы «на 30 сентября» и «на 31 декабря» после извлечения текста слиплись в одну строку цифр.</p>
+<p>С тех пор мы относимся к LLM в отчётности как к очень быстрому и внимательному стажёру, который иногда уверенно путает столбцы. Читает он отлично, а вот проверять за ним приходится каждую цифру.</p>
+<h2 id="chto-modeli-mozhno-poruchit-a-chto-net">Что модели можно поручить, а что нет</h2>
+<p>Под «анализом отчётности» скрывается несколько разных задач, и надёжность у них очень разная.</p>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">Задача</th><th scope="col">Пример</th><th scope="col">Кто делает</th></tr></thead><tbody><tr><td>Извлечь показатель</td><td>выручка за 9 месяцев</td><td>LLM, со ссылкой на страницу</td></tr><tr><td>Привести единицы</td><td>тыс. руб. → млн руб.</td><td>код</td></tr><tr><td>Посчитать метрику</td><td>рост г/г, маржа, NetDebt/EBITDA</td><td>код</td></tr><tr><td>Сравнить периоды</td><td>квартал к кварталу, факт против прогноза</td><td>извлечение LLM, сравнение код</td></tr><tr><td>Найти разовые статьи</td><td>обесценение, продажа актива</td><td>LLM, с цитатой</td></tr><tr><td>Объяснить изменения</td><td>почему упала маржа</td><td>LLM, по тексту пояснений</td></tr><tr><td>Спрогнозировать прибыль</td><td>следующий год</td><td>не LLM</td></tr></tbody></table></div>
+<p>Правило простое. Чем ближе задача к пониманию текста, тем лучше справляется модель. Чем ближе к арифметике и строгой структуре, тем лучше справляется обычный код. Модель может правильно посчитать рост выручки в процентах, а может ошибиться в разряде, и выглядеть это будет одинаково уверенно.</p>
+<h2 id="polovina-kachestva-teryaetsya-do-modeli">Половина качества теряется до модели</h2>
+<p>Отчётность публикуется в PDF, а таблица в PDF — это просто набор кусочков текста с координатами. Наивное извлечение склеивает столбцы, теряет многоуровневые шапки («за три месяца» и «за девять месяцев» сверху, годы под ними) и съедает скобки, в которых по традиции пишут отрицательные значения. Убыток в скобках после такого разбора превращается в прибыль. Единица измерения («в миллионах российских рублей») обычно указана один раз в шапке, и если чанк начинается ниже, она пропадает. Корректировки прошлых периодов живут в примечаниях, а не в основной таблице. Иногда эмитент публикует скан, и тогда к этому добавляются ошибки OCR в цифрах.</p>
+<p>Многие ошибки, которые потом записывают в «галлюцинации», на самом деле происходят здесь. Модель честно извлекла неправильную цифру из уже испорченного текста. Поэтому таблицы мы разбираем отдельным инструментом и отдаём модели структуру, а не поток символов:</p>
+<pre><code>table = {
+  &quot;source&quot;: &quot;ifrs_9m_2026.pdf&quot;, &quot;page&quot;: 14,
+  &quot;title&quot;: &quot;Консолидированный отчёт о прибыли или убытке&quot;,
+  &quot;unit&quot;: &quot;млн руб.&quot;,
+  &quot;columns&quot;: [&quot;9м 2026&quot;, &quot;9м 2025&quot;],
+  &quot;rows&quot;: [
+    {&quot;label&quot;: &quot;Выручка&quot;, &quot;values&quot;: [v1, v2]},
+    {&quot;label&quot;: &quot;Операционная прибыль&quot;, &quot;values&quot;: [v3, v4]}
+  ]
+}</code></pre>
+<h2 id="model-izvlekaet-kod-schitaet">Модель извлекает, код считает</h2>
+<p>Схема, к которой мы пришли, выглядит так:</p>
+<pre><code>PDF отчёта
+  -&gt; разбор: текст + таблицы со структурой и единицами
+  -&gt; LLM: показатели по схеме, у каждого page и quote
+  -&gt; проверка схемы
+  -&gt; сверка: цитата есть на странице, число есть в цитате
+  -&gt; нормализация единиц и знаков (код)
+  -&gt; метрики (код)
+  -&gt; LLM: объяснение изменений со ссылками на текст</code></pre>
+<p>Поле извлечения у нас выглядит примерно так, и самые важные в нём не <code>value</code>, а <code>period</code>, <code>standard</code> и <code>scope</code>, потому что ошибаются модели именно там:</p>
+<pre><code>{
+  &quot;metric&quot;: &quot;revenue&quot;,
+  &quot;period&quot;: {&quot;type&quot;: &quot;9M&quot;, &quot;year&quot;: 2026},
+  &quot;standard&quot;: &quot;IFRS&quot;,          // IFRS | RAS
+  &quot;scope&quot;: &quot;consolidated&quot;,     // consolidated | segment | parent
+  &quot;value&quot;: 0.0,
+  &quot;unit&quot;: &quot;RUB_mln&quot;,
+  &quot;source&quot;: {&quot;page&quot;: 14, &quot;quote&quot;: &quot;Выручка ...&quot;},
+  &quot;restated&quot;: false
+}</code></pre>
+<p>Проверка цифры по источнику пишется за полчаса и отсекает удивительно много мусора: цитата из ответа должна после нормализации пробелов и разделителей найтись на указанной странице, а число должно найтись в цитате.</p>
+<pre><code>def verify(item, doc):
+    page = normalize(doc.page(item.source.page))
+    quote = normalize(item.source.quote)
+    if quote not in page:
+        return &quot;quote_not_found&quot;
+    if not number_in_text(item.value, quote):
+        return &quot;value_not_in_quote&quot;
+    return &quot;ok&quot;</code></pre>
+<p>Правильность периода это не гарантирует, зато выдуманные числа и числа «из памяти» модели не проходят.</p>
+<p>Второй бесплатный тест дают бухгалтерские тождества. Активы равны сумме обязательств и капитала. Сегменты плюс элиминации дают консолидированную выручку. Третий квартал равен девяти месяцам минус полугодие, если компания не публикует квартал отдельно. Не сошлось — значит, перепутан столбец или потерян знак, и разбираться надо до того, как цифра уйдёт дальше.</p>
+<h2 id="gde-modeli-oshibayutsya-chasche-vsego">Где модели ошибаются чаще всего</h2>
+<p>Лидер у нас — период: цифра за прошлый год вместо текущего или накопленная за 9 месяцев вместо квартальной. Следом идёт стандарт. У группы по МСФО и у материнской компании по РСБУ цифры могут отличаться в разы, особенно у холдингов, где прибыль материнской компании — это в основном дивиденды от «дочек». Почему так, мы разбирали в статье <a href="/articles/msfo-i-rsbu/">МСФО и РСБУ</a>. Дальше по частоте идут контур (сегмент вместо группы), единицы и знак.</p>
+<p>Отдельная история — определения. EBITDA, скорректированная EBITDA, свободный денежный поток у каждой компании считаются по своей методике, и модель охотно подставляет учебное определение вместо того, что написано в примечании. Как эти метрики устроены, рассказано в статье <a href="/articles/kak-chitat-otchetnost-msfo/">как читать отчётность МСФО</a>. Если документ обрезан, модель ещё и может «дописать» цифры, которые помнит о компании из обучения. Обычно они относятся к другому периоду.</p>
+<h2 id="pereschety-i-sopostavimost">Пересчёты и сопоставимость</h2>
+<p>Эту ловушку мы долго не замечали. Компании пересчитывают прошлые периоды: меняют учётную политику, выделяют проданный бизнес в прекращённую деятельность, перекраивают сегменты. В новом отчёте столбец «прошлый год» может не совпадать с цифрой, опубликованной год назад.</p>
+<p>Если система берёт прошлогоднее значение из своей базы, а текущее из нового отчёта, она сравнивает несопоставимое. Мы берём оба значения из одного документа и ставим флаг <code>restated</code>, если они расходятся со старой версией. Пометки «пересчитано» модель находит хорошо, но сам факт пересчёта надёжнее подтвердить сравнением кодом. С методикой то же самое: если компания поменяла определение скорректированной EBITDA, сравнение год к году по разным определениям вводит в заблуждение, даже когда каждая цифра извлечена верно.</p>
+<h2 id="gde-llm-dejstvitelno-silny">Где LLM действительно сильны</h2>
+<p>В тексте. Найти в пояснениях менеджмента, почему просела маржа, и разложить причины на цены, объёмы, курс и разовые статьи. Заметить обесценение, которое съело чистую прибыль при нормальной операционной динамике. Сопоставить обещания из прошлого отчёта с фактом. Вытащить упоминания капзатрат, долга, дивидендов и изменения прогноза. Требование остаётся тем же: каждое утверждение со страницей и цитатой. Объяснение без ссылки в финансовом продукте — мнение модели, а не факт из отчёта.</p>
+<h2 id="otchet-i-cena">Отчёт и цена</h2>
+<p>Абсолютные цифры мало говорят о реакции рынка. Рынок сравнивает факт с консенсусом аналитиков, с прогнозом компании и с операционными данными, которые часто выходят раньше отчёта. Поэтому полезный выход модели звучит не как «выручка выросла на X%», а как «выручка ниже прогноза менеджмента, причина в Y». Подробнее о механике в статье про <a href="/articles/sezon-otchetnosti/">сезон отчётности</a>.</p>
+<p>К тому же самое важное часто приходит не в PDF отчёта. Рекомендация по дивидендам, решение совета, операционные результаты выходят отдельными сообщениями. По этой причине наш <a href="/product/">Мани</a>, агент Honey Money для раскрытий эмитентов Мосбиржи, работает с потоком событий: каждое попадает в журнал утверждений, агент даёт доводы, ответ проверяется по JSON-схеме и сверяется с прошлой оценкой, а итог от −1 до +1 считает формула. Модель видит, что из этого рынок уже получил раньше.</p>
+<h2 id="chto-my-by-sdelali-s-samogo-nachala">Что мы бы сделали с самого начала</h2>
+<p>Храните исходный документ и версию разбора: эмитенты публикуют исправленные версии, и без этого не понять, откуда взялась цифра. Отдавайте модели таблицу целиком, с шапкой и единицами. Период, стандарт и контур задавайте в запросе явно. Для извлечения ставьте температуру около нуля, вам нужна воспроизводимость. Логируйте запрос, ответ и результат каждой проверки. И соберите «золотой набор» из нескольких десятков отчётов с вручную проверенными цифрами: любое изменение промпта или модели прогоняйте через него до выкатки. Без такого набора вы не заметите, что новая модель стала лучше объяснять и хуже извлекать.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="mozhet-li-llm-prochitat-otchetnost-msfo-i-vydat-">Может ли LLM прочитать отчётность МСФО и выдать готовый анализ?</h3>
+<p>Технически может, но без проверки результату нельзя доверять. Модель путает период, стандарт, контур консолидации и единицы. Надёжнее поручить ей извлечение со ссылкой на страницу и цитату, а расчёты и сравнения делать кодом.</p>
+<h3 id="pochemu-model-oshibaetsya-v-cifrah-esli-oni-est-">Почему модель ошибается в цифрах, если они есть в документе?</h3>
+<p>Чаще всего виноват разбор PDF: слипшиеся столбцы, потерянные скобки у отрицательных значений, единицы в отрезанной шапке. Модель получает искажённый текст и честно извлекает из него не ту цифру.</p>
+<h3 id="nuzhno-li-schitat-multiplikatory-i-marzhu-vnutri">Нужно ли считать мультипликаторы и маржу внутри LLM?</h3>
+<p>Лучше нет. Детерминированный расчёт по проверенным значениям воспроизводим и тестируем, а ошибку модели в разряде легко пропустить.</p>
+<h3 id="kak-proverit-chto-izvlechennaya-cifra-nastoyasch">Как проверить, что извлечённая цифра настоящая?</h3>
+<p>Цитата из ответа должна дословно (после нормализации пробелов и разделителей) найтись на указанной странице, а число должно быть в цитате. Дополнительно проверяют бухгалтерские тождества: баланс, сумму сегментов, разницу накопленных периодов.</p>
+<h3 id="pomozhet-li-llm-ponyat-kak-rynok-otreagiruet-na-">Поможет ли LLM понять, как рынок отреагирует на отчёт?</h3>
+<p>Частично. Модель сравнит факт с прогнозом компании, если прогноз ей передали. Но реакция зависит от ожиданий рынка, которых в отчёте нет, поэтому такие выводы проверяют на истории методом event study.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/msfo-i-rsbu/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">МСФО и РСБУ: в чём разница и какую отчётность смотреть инвестору</b><span class="acard__d">Чем МСФО отличается от РСБУ, почему прибыль в них не совпадает и какая отчётность важнее для оценки бизнеса, а какая — для прогноза дивидендов.</span><span class="acard__m">2 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/kak-chitat-otchetnost-msfo/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Как читать отчётность МСФО: выручка, EBITDA, прибыль и FCF по шагам</b><span class="acard__d">Пошаговый разбор отчётности МСФО для инвестора: какие строки смотреть, как отличить разовые эффекты от устойчивых и как связать прибыль с денежным потоком.</span><span class="acard__m">1 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/sezon-otchetnosti/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Сезон отчётности: ожидания, консенсус и почему «хороший отчёт» роняет цену</b><span class="acard__d">Когда российские компании публикуют МСФО и РСБУ, что такое консенсус-прогноз, как сравнивать факт с ожиданиями, какие строки отчёта смотреть первыми и почему рекордная прибыль не гарантирует рост акций.</span><span class="acard__m">8 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/gallyucinacii-llm-v-finansah/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Галлюцинации LLM в финансах: как проверять цифры и факты</b><span class="acard__d">Почему LLM выдумывают цифры, даты и решения в финансовых задачах, какие бывают типы галлюцинаций и как строить проверку: цитаты, JSON-схема, сверка, формула.</span><span class="acard__m">5 декабря 2026 · 8 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

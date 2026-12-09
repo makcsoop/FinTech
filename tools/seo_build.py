@@ -196,6 +196,15 @@ def fill(src: str, name: str, body: str, file: str) -> str:
     return rx.sub(lambda _: f'<!--seo:{name}-->{body}<!--/seo:{name}-->', src, count=1)
 
 
+def articles() -> dict:
+    """Список статей от tools/build_blog.py (docs/seo/articles.json); нет файла — статей нет."""
+    f = SITE / 'docs' / 'seo' / 'articles.json'
+    try:
+        return json.loads(f.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'cats': {}, 'articles': []}
+
+
 def sitemap() -> str:
     rows = []
     for p in PAGES:
@@ -204,6 +213,19 @@ def sitemap() -> str:
         alts = ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{h}"/>' for l, h in alternates(p))
         rows.append(f'  <url>\n    <loc>{ORIGIN}{p["path"]}</loc>\n    <lastmod>{TODAY}</lastmod>\n'
                     f'    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>{alts}\n  </url>')
+    # статьи (tools/build_blog.py): хаб, разделы и сами статьи — только по-русски
+    blog = articles()
+    if blog['articles']:
+        last = max(a['updated'] for a in blog['articles'])
+        rows.append(f'  <url>\n    <loc>{ORIGIN}/articles/</loc>\n    <lastmod>{last}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>')
+        for k in blog['cats']:
+            sub = [a for a in blog['articles'] if a['category'] == k]
+            if sub:
+                rows.append(f'  <url>\n    <loc>{ORIGIN}/articles/{k}/</loc>\n    <lastmod>{max(a["updated"] for a in sub)}</lastmod>\n'
+                            f'    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>')
+        for a in blog['articles']:
+            rows.append(f'  <url>\n    <loc>{ORIGIN}/articles/{a["slug"]}/</loc>\n    <lastmod>{a["updated"]}</lastmod>\n'
+                        f'    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
             + '\n'.join(rows) + '\n</urlset>\n')
@@ -238,6 +260,19 @@ def robots() -> str:
     return '\n'.join(lines) + '\n'
 
 
+def blog_llms() -> list:
+    blog = articles()
+    if not blog['articles']:
+        return []
+    out = ['## Articles (Russian)', '',
+           f'Expert articles on the Moscow Exchange market, fintech and AI/ML/LLM in investing. Full text in one file: {ORIGIN}/llms-full.txt', '']
+    for k, name in blog['cats'].items():
+        sub = [a for a in blog['articles'] if a['category'] == k]
+        if sub:
+            out += [f'### {name}', '', *[f'- [{a["title"]}]({ORIGIN}/articles/{a["slug"]}/): {a["description"]}' for a in sub], '']
+    return out
+
+
 def llms() -> str:
     ru, en = COPY['ru'], COPY['en']
     md = lambda s: re.sub(r'\s+', ' ', text(s)).strip()   # noqa: E731
@@ -249,6 +284,7 @@ def llms() -> str:
            f'- [Product]({ORIGIN}/en/product/): what Mani does, how it works, MOEX AI Hack results, blind test, business model, deck',
            f'- [About us]({ORIGIN}/en/about/): the Startoken team, awards (1st place MOEX AI Hack 2026, Generations Innovation Award 2026 finalist), markets and scaling',
            f'- [Privacy policy]({ORIGIN}/en/privacy/)', '',
+           *blog_llms(),
            '## FAQ', '', *[f'- **{md(q["q"])}** {md(q["a"])}' for q in en['faq']], '',
            '## Кратко по-русски', '', md(ru['intro']), '', *[f'- **{md(q["q"])}** {md(q["a"])}' for q in ru['faq']], '',
            '## Notes', '',

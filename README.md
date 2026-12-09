@@ -83,6 +83,12 @@ LLM промптом на одну бумагу: сначала отсеять �
 
 API сайта: `GET /api/live` — карточки в той же форме, что карточки отчёта; `GET /api/prices` — котировки;
 `GET /api/watch?t=SBER,GAZP&days=7` — данные терминала (свечи, котировки, новости, оценки, дивиденды; `&catalog=1` — список всех акций);
+  у новостей `rel` (`core` — про компанию/бумагу, `mention` — компания лишь источник данных или продукт, `tickers.relevance`),
+  `tone` (знак тона −1/0/1), `confirmed` (подтверждения), `kind` (`official`/`news`); заголовки, которые разбор по запросу
+  счёл «не про компанию», не отдаются (31 день, `.data/unrelated.json`);
+`GET /api/brief?t=LKOH&id=<claim_id>[&lang=en]` — 2–4 тезиса «что произошло и почему важно для бумаги» по тексту статьи
+  из журнала (или по заголовку): `{ok, id, ticker, points, impact: pos|neg|neu, basis: article|headline}`, отказ —
+  `{ok: false, reason: nokey|notfound|busy|error}`; кэш неделя (`.data/briefs.json`), лимиты `BRIEF_PER_HOUR`, `BRIEF_PER_CLIENT_HOUR`;
 `GET /api/candles?t=SBER&tf=1h|1d&days=N` — свечи для графика терминала (час — до 120 дней, день — до ~4 лет);
 `GET /api/tech?t=SBER` — теханализ бумаги (тренд 4 условия на дне и часе, ADX, RSI, SMA50/200, уровни — `live/tech.py`
 по методике модели `src/hm2/facts.py`); `GET /api/blue` — скринер голубых фишек MOEXBC;
@@ -116,6 +122,7 @@ python3 tools/embed_report.py путь/к/новому_отчёту.html
   сдвиг, растяжение шкалы, EMA/SMA/Боллинджер/объём/RSI, таймфрейм час/день, периоды 1Д–3Г, инструмент «Отрезок»
   (или Shift + перетаскивание) — анализ выделенного участка (`assets/js/tech.js`). Ниже — теханализ, сверка с новостями Мани и новости.
 - Сверка Python ↔ JS: `python3 tools/test_tech.py` (нужен numpy).
+- Достоверность упоминаний (core/mention): `python3 tools/test_tickers.py`.
 
 ## О продукте и О нас
 
@@ -164,9 +171,9 @@ assets/js/fx.js       — живой Мани и эффекты (слушает 
 assets/css/fx.css     — стили эффектов
 assets/img/           — логотип, favicon, медоед Мани (webp)
 data/                 — отчёт и его встроенная копия
-live/server.py        — живой режим: сайт + /api/live, /api/prices, /api/watch
+live/server.py        — живой режим: сайт + /api/live, /api/prices, /api/watch, /api/brief
 live/cards.py         — перекладка выхода модели в карточки фронта (ничего не досчитывает)
-live/tickers.py       — какие акции названы в заголовке (словарь словоформ, без подстрок)
+live/tickers.py       — какие акции названы в заголовке (словарь словоформ, без подстрок) и про компанию ли новость
 tools/                — live.sh (живой режим), embed_report.py, serve.py
 ```
 

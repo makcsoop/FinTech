@@ -538,7 +538,7 @@
     }
     if (tab === 'ai') {
       return `<div class="ops">${it.opinions.map((o) => `<div class="op">
-        <div class="op__h"><b>${esc(o.role)}</b><code>${esc(o.model)}</code></div>
+        <div class="op__h"><b>${esc(o.role)}</b></div>
         <div class="op__scale" title="${tx('влияние {v} по шкале от −2 до +2', { v: o.impact })}">${[-2, -1, 0, 1, 2].map((v) => `<i class="${v === o.impact ? (v > 0 ? 'p' : v < 0 ? 'n' : 'z') : ''}"></i>`).join('')}<span class="num">${o.impact > 0 ? '+' : ''}${o.impact}</span></div>
         <p>${esc(it.set === 'live' ? noRefs(o.text) : o.text)}</p></div>`).join('')}</div>
         <p class="pane__note">${it.set === 'live' ? tx('Агент новостей оценивает бумагу по заголовкам за последние часы. Шкала от −2 до +2.') : tx('Модели дают доводы, итог считает формула с учётом их неуверенности.')}</p>`;

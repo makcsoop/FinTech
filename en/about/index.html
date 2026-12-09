@@ -110,7 +110,7 @@
    "isPartOf": {
     "@id": "https://ciolkovsky.ru/#website"
    },
-   "dateModified": "2026-12-08",
+   "dateModified": "2026-12-09",
    "about": {
     "@id": "https://ciolkovsky.ru/#org"
    }
@@ -134,8 +134,37 @@
     <a class="ab-nav__bank" href="/bank-demo/">For banks <span aria-hidden="true">↗</span></a>
   </nav>
   <a class="ab-nav__lang" href="../../about/" hreflang="ru" lang="ru" title="Russian version">RU</a>
-  <button class="ab-nav__menu" type="button" aria-expanded="false" aria-controls="navLinks"><span class="sr-only">Menu</span><i aria-hidden="true"></i></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i aria-hidden="true"></i></button>
 </header>
+
+<!-- меню: выезжает справа (assets/js/nav.js) -->
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Menu</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Home page sections">
+      <a href="../../en/#market">Market</a>
+      <a href="../../en/#signals">Signals</a>
+      <a href="../../en/#trust">Accuracy</a>
+      <a href="../../en/#how">How it works</a>
+      <a href="../../en/#faq">FAQ</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Pages">
+      <a href="../../en/product/">Product</a>
+      <a href="./" aria-current="page">About us</a>
+      <a href="/articles/">Articles</a>
+      <a class="menu__bank" href="/bank-demo/">For banks <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="../../en/#cabinet"><span>My terminal</span><b data-menu-count>0</b></a>
+      <div class="menu__lang" role="group" aria-label="Language"><a href="../../about/" hreflang="ru" lang="ru">RU</a><a aria-current="true" lang="en">EN</a></div>
+      <a class="menu__legal" href="../../en/privacy/">Privacy</a>
+    </div>
+  </div>
+</div>
 
 <a class="ab-pin" href="https://startoken.ru/en/" target="_blank" rel="noopener"><span class="ab-pin__dot" aria-hidden="true"></span><span class="ab-pin__team">Startoken Team</span><span class="ab-pin__sep" aria-hidden="true">·</span><b>startoken.ru</b><span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
 
@@ -208,7 +237,7 @@
           <p class="scrawl team__scrawl no-arrow" aria-hidden="true">product, studio and AI</p>
         </div>
 
-        <ul class="crew">
+        <ul class="crew" data-rail>
           <li class="crew__card crew__card--lime" data-reveal>
             <div class="crew__mani" aria-hidden="true">
               <canvas class="px-copy" data-src="../../assets/img/mani/laptop.webp" data-cell="5" data-echo data-color="#151512"></canvas>
@@ -270,7 +299,7 @@
           </div>
         </div>
 
-        <div class="awards__grid">
+        <div class="awards__grid" data-rail>
           <article class="tilt tilt--lime" data-tilt data-reveal>
             <div class="tilt__body">
               <p class="tilt__kicker">MOEX AI Hack 2026</p>
@@ -376,7 +405,7 @@
           <div class="press__col" data-reveal>
             <h3 class="card-title">China and BRICS</h3>
             <p class="press__note">About an event we took part in: the BRICS Youth Campus, Fujian, November 2026. Startoken may not be mentioned in these pieces.</p>
-            <ul class="press__list">
+            <ul class="press__list" data-rail>
               <li><a class="pl" href="https://news.cgtn.com/news/2026-11-09/BRICS-youth-gather-in-China-to-explore-innovation-and-cooperation-1RVBiO4DI3e/p.html" target="_blank" rel="noopener"><span class="pl__src">CGTN</span><span class="pl__t">BRICS youth gather in China to explore innovation and cooperation</span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
               <li><a class="pl" href="https://news.cgtn.com/news/2026-11-10/How-BRICS-youth-bring-the-Global-Civilization-Initiative-to-life-1RXC5ck2KiY/p.html" target="_blank" rel="noopener"><span class="pl__src">CGTN</span><span class="pl__t">How BRICS youth bring the Global Civilization Initiative to life</span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
               <li><a class="pl" href="https://mp.weixin.qq.com/s/LYbeCb2hiOyA5sPIObqo7g" target="_blank" rel="noopener" hreflang="zh"><span class="pl__src">Fujian · WeChat</span><span class="pl__t">BRICS Youth Science and Technology Innovation Camp 2026 <small>(in Chinese)</small></span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
@@ -387,7 +416,7 @@
           <div class="press__col" data-reveal style="--d:.08s">
             <h3 class="card-title">Startoken blog</h3>
             <p class="press__note">How we built Mani, what we learned at the BRICS campus and why AI should explain its decisions.</p>
-            <ul class="press__list">
+            <ul class="press__list" data-rail>
               <li><a class="pl" href="https://startoken.ru/en/blog/startoken-brics-youth-campus-2026/" target="_blank" rel="noopener"><span class="pl__src">blog</span><span class="pl__t">Startoken at the BRICS Youth Campus in China</span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
               <li><a class="pl" href="https://startoken.ru/blog/kak-rabotat-s-partnerami-iz-kitaya/" target="_blank" rel="noopener" hreflang="ru"><span class="pl__src">blog</span><span class="pl__t">How to work with partners from China <small>(in Russian)</small></span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
               <li><a class="pl" href="https://startoken.ru/en/blog/building-an-ai-investment-analyst/" target="_blank" rel="noopener"><span class="pl__src">blog</span><span class="pl__t">An AI analyst for investing: how we built Honey Money</span><i aria-hidden="true">↗</i><span class="sr-only"> (opens in a new tab)</span></a></li>
@@ -444,5 +473,6 @@
     </nav>
   </div>
 </footer>
+<script src="../../assets/js/nav.js" defer></script>
 </body>
 </html>

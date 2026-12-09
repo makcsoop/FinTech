@@ -522,6 +522,7 @@ html:not(.js) .flow { --p: 1; }
 .acard--bank .ticks { margin-top: 18px; }
 
 .biz { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding: clamp(22px, 2.6vw, 34px); border-radius: var(--card-r); border: 1px solid var(--line-dark); }
+.aud > .biz { grid-column: 1 / -1; margin-top: 0; } /* блок лежит внутри .aud (на телефоне — третья карточка ленты); на десктопе выглядит как раньше */
 .biz__col p:not(.kicker) { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: rgba(250, 248, 243, .85); }
 .biz__col b { color: var(--lime); font-size: 22px; letter-spacing: -.02em; }
 .tiers { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -655,3 +656,216 @@ html:not(.js) .flow { --p: 1; }
   .pp .btn { max-width: 100%; white-space: normal; text-align: center; justify-content: center; }
 }
 .pp main { overflow-x: clip; }
+
+/* индикатор свайп-лент (создаёт product.js; виден только на телефоне) */
+.lane-bar { display: none; }
+
+/* ============================================================
+   ПЛАНШЕТ И ТЕЛЕФОН: безопасные зоны (вырез, скруглённые углы)
+   ============================================================ */
+@media (max-width: 960px) {
+  .pp .wrap { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+  .pfoot { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+}
+
+/* ============================================================
+   ТЕЛЕФОН (≤760px): компактная вёрстка.
+   Длинные списки карточек — горизонтальные ленты со scroll-snap и «подглядыванием»
+   следующей карточки; плотные сетки вместо столбиков; меньше воздуха между секциями.
+   Десктоп эти правила не задевают.
+   ============================================================ */
+@media (max-width: 760px) {
+  /* --- ритм секций --- */
+  .sec { padding: 40px 0; }
+  .sec__head { margin-bottom: 20px; }
+  .kicker { font-size: 11px; letter-spacing: .18em; gap: 8px; }
+  .sec__title { margin-top: 10px; font-size: clamp(26px, 7.6vw, 34px); line-height: 1.06; letter-spacing: -.035em; }
+  .sec__lead { margin-top: 12px; font-size: 15px; line-height: 1.5; }
+  .fine { margin-top: 12px; font-size: 11.5px; line-height: 1.5; }
+  .pp .btn--sm { min-height: 44px; }
+
+  /* --- свайп-ленты: проблема (цифры), «как работает» (шаги), «для кого» (карточки) --- */
+  .stats, .flow__list, .aud {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; gap: 12px; align-items: stretch;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 8px;
+  }
+  .stats::-webkit-scrollbar, .flow__list::-webkit-scrollbar, .aud::-webkit-scrollbar { display: none; }
+  .stats > *, .flow__list > *, .aud > * { scroll-snap-align: start; }
+  /* карточки в ленте не «выезжают» снизу — иначе лента получает вертикальную прокрутку */
+  .stats > [data-reveal], .aud > [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .stats:focus-visible, .flow__list:focus-visible, .aud:focus-visible { outline-offset: -2px; border-radius: 12px; }
+
+  .lane-bar { display: block; position: relative; height: 3px; margin: 10px auto 0; width: 64px; border-radius: 3px; background: rgba(250, 248, 243, .14); overflow: hidden; }
+  .lane-bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: inherit; background: var(--lime); transition: transform .12s linear; }
+  .sec--lime .lane-bar { background: rgba(21, 21, 18, .16); }
+  .sec--lime .lane-bar > i { background: var(--ink); }
+
+  /* --- 1. первый экран --- */
+  .hero__kicker { margin-bottom: 20px; }
+  .hero__sub { font-size: 17px; }
+  .hero__cta { margin-top: 26px; gap: 10px; }
+
+  /* --- 2. проблема --- */
+  .stats { grid-auto-columns: min(74%, 290px); }
+  .stat, .stat--wide { grid-column: auto; min-height: 0; padding: 20px; border-radius: 22px; gap: 6px; }
+  .stat__n { font-size: 44px; }
+  .stat--lead .stat__n { font-size: 60px; }
+  .stat__t { margin-top: 10px; font-size: 14.5px; line-height: 1.4; }
+  .stat__s { font-size: 11.5px; }
+  .voice { margin-top: 16px; padding: 18px 20px; border-radius: 22px; gap: 10px; }
+  .voice__h { font-size: 16px; }
+  .voice__list { grid-template-columns: 1fr; gap: 0; }
+  .voice__list li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid rgba(21, 21, 18, .14); font-size: 14px; line-height: 1.35; }
+  .voice__list b { font-size: 22px; letter-spacing: -.04em; white-space: nowrap; }
+
+  /* --- 3. четыре способа: вкладки — лента «таблеток», панель без второй рамки --- */
+  .ways__px { width: 44vw; opacity: .2; top: 10px; }
+  .ways__tabs {
+    display: flex; gap: 8px; margin: 0 calc(-1 * var(--gutter)) 14px; padding: 2px var(--gutter);
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain;
+  }
+  .ways__tabs::-webkit-scrollbar { display: none; }
+  .ways__tab { flex: none; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  .ways__bar { left: 18px; right: 18px; }
+  .way { padding: 0; gap: 14px; border: 0; border-radius: 0; background: none; }
+  .way__text .h3 { font-size: 21px; }
+  .way__text p { margin-top: 8px; font-size: 15px; line-height: 1.5; }
+  .roles { margin-top: 12px; gap: 6px; }
+  .roles .tag { font-size: 12px; padding: 4px 11px; }
+  .mock { padding: 14px; border-radius: 20px; }
+  .mock__head { margin-bottom: 8px; }
+  .mock__chart { height: 104px; }
+  .mock__pins { left: 14px; right: 14px; top: 44px; height: 104px; }
+  .mock__news { margin-top: 12px; gap: 6px; }
+  .mock__news li { padding: 8px 10px; gap: 6px 10px; font-size: 13.5px; border-radius: 12px; }
+  .headline { padding: 12px 14px; margin-bottom: 10px; }
+  .headline p { font-size: 16px; }
+  .debate { gap: 6px; }
+  .bub { padding: 8px 11px; font-size: 12.5px; }
+  .dcard { padding: 14px; }
+  .checks li { padding: 10px 12px; }
+  .stamp { margin-top: 12px; }
+
+  /* --- 4. как это работает: шаги — карточки в ленте --- */
+  .sec--lime { padding-bottom: 0; }
+  .sec__tear { margin-top: 40px; }
+  .flow__track { display: none; }
+  .flow__list { grid-auto-columns: min(78%, 300px); grid-template-columns: none; gap: 10px; padding-left: var(--gutter); }
+  .flow__s { position: relative; display: flex; flex-direction: column; padding: 18px; border-radius: 22px; background: rgba(21, 21, 18, .07); box-shadow: inset 0 0 0 1.5px rgba(21, 21, 18, .12); }
+  .flow__i { position: static; width: 40px; height: 40px; font-size: 12px; }
+  .flow__s h3 { margin-top: 14px; font-size: 20px; color: var(--ink); }
+  .flow__s p { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+  .flow__s .flow__tags { margin-top: auto; padding-top: 12px; }
+  .flow__s--you { background: var(--ink); box-shadow: none; }
+  .flow__s--you h3 { color: var(--paper); }
+  .flow__s--you p { color: rgba(250, 248, 243, .78); }
+  .flow__s--you .flow__i { border-color: rgba(250, 248, 243, .3); background: var(--ink); color: var(--lime); }
+  .flow__s--you.on .flow__i { background: var(--lime); border-color: var(--lime); color: var(--ink); box-shadow: 0 0 0 6px rgba(223, 248, 103, .18); }
+  .how__foot { margin-top: 18px; padding-top: 14px; font-size: 12.5px; line-height: 1.5; }
+
+  /* --- 5. доказательства --- */
+  .proof { gap: 12px; }
+  .race { padding: 18px; border-radius: 24px; }
+  .race__cap { font-size: 13px; }
+  .race__plot { --u: 9px; --z: 82px; height: calc(var(--z) + 9.8 * var(--u) + 44px); margin-top: 10px; }
+  .race__v { font-size: 30px; }
+  .race__col--up .race__v { top: calc(var(--z) - 3.9 * var(--u) - 38px); }
+  .race__col--down .race__v { top: calc(var(--z) + 9.8 * var(--u) + 8px); }
+  .race__l { font-size: 12px; }
+  .race__col--up .race__l { top: calc(var(--z) + 8px); }
+  .race__col--down .race__l { top: calc(var(--z) - 24px); }
+  .race__warn { font-size: 12px; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kpis li { padding: 14px 12px; border-radius: 18px; justify-content: flex-start; }
+  .kpis b { font-size: 30px; }
+  .kpis small { display: block; margin-top: 2px; font-size: 13px; letter-spacing: 0; }
+  .kpis li > span { margin-top: 4px; font-size: 12px; line-height: 1.3; }
+  .blind { margin-top: 12px; padding: 20px; border-radius: 24px; }
+  .blind__head .h3 { font-size: 21px; }
+  .blind__head p { font-size: 14px; line-height: 1.45; }
+  .blind__grid { margin-top: 16px; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; justify-items: stretch; }
+  .ring { width: 148px; height: 148px; }
+  .ring__in { padding: 0 22px; }
+  .ring__in b { font-size: 34px; }
+  .ring__in > span { margin-top: 3px; font-size: 10.5px; line-height: 1.25; }
+  .bstats { gap: 12px; }
+  .bstats b { font-size: 24px; }
+  .bstats li > span { font-size: 12px; line-height: 1.3; }
+  .vs { grid-column: 1 / -1; }
+  .vs__h { margin-bottom: 4px; font-size: 11px; }
+  .vs__row { margin-top: 8px; gap: 6px 10px; font-size: 13px; }
+  .vs__row b { font-size: 22px; }
+  .vs__bar { height: 12px; }
+
+  /* --- 6. риск-вето: правила плотной сеткой 2×2, медоед — маленький, у заголовка --- */
+  .veto { position: relative; gap: 0; }
+  .veto__hl { margin-top: 12px; font-size: clamp(24px, 7.2vw, 32px); }
+  .veto__text .sec__lead { margin-top: 14px; }
+  .rules { margin-top: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .rules li { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; align-content: start; }
+  .rules b { font-size: 16px; }
+  .rules span { font-size: 13px; line-height: 1.4; }
+  .veto__art { position: absolute; top: 0; right: max(var(--gutter), env(safe-area-inset-right)); width: 84px; height: 105px; min-height: 0; max-width: none; pointer-events: none; }
+  .veto__px, .veto__receipt, .veto__scrawl { display: none; }
+  .veto__mani { left: auto; right: 0; top: 0; bottom: auto; width: 100%; }
+
+  /* --- 7. для кого: инвесторы / банки / бизнес-модель — лента --- */
+  .aud { grid-auto-columns: min(86%, 340px); }
+  .acard { padding: 20px; border-radius: 24px; }
+  .acard .h3 { margin-top: 10px; font-size: 20px; }
+  .ticks { margin: 14px 0 18px; gap: 8px; }
+  .ticks li { padding-left: 26px; font-size: 14px; line-height: 1.4; }
+  .ticks li::before { top: 2px; }
+  .acard--bank .ticks { margin-top: 12px; }
+  .bnums { margin-top: 14px; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bnums b { font-size: 22px; letter-spacing: -.04em; white-space: nowrap; }
+  .bnums li > span { font-size: 11.5px; }
+  .fine--tag { margin-top: 10px; font-size: 11px; }
+  .aud > .biz { grid-column: auto; margin: 0; grid-template-columns: 1fr; align-content: start; gap: 0; padding: 20px; border-radius: 24px; background: var(--pa); }
+  .biz__col { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line-dark); }
+  .biz__col:first-child { border-top: 0; padding-top: 0; }
+  .biz__col .kicker { font-size: 10.5px; letter-spacing: .14em; }
+  .biz__col p:not(.kicker) { margin: 0; font-size: 14px; line-height: 1.45; }
+  .biz__col b { font-size: 18px; }
+  .tiers { gap: 6px; }
+  .tiers .tag { font-size: 12px; }
+  .biz__fine { margin-top: 4px; }
+
+  /* --- 8. презентация --- */
+  .sec__head--split { gap: 0; }
+  .deck__stage { height: calc(82vw * 9 / 16 + 22px); }
+  .deck__ctrl { margin-top: 14px; }
+  .deck__arrow { width: 48px; height: 48px; }
+
+  /* --- 9. финал: заголовок, рядом с подзаголовком — маленький медоед --- */
+  .final { padding-top: 40px; }
+  .final__in { grid-template-columns: minmax(0, 1fr) 92px; grid-template-areas: "t t" "l m" "r r" "c c"; column-gap: 14px; row-gap: 0; align-items: center; }
+  .final__text { display: contents; }
+  .final__title { grid-area: t; font-size: clamp(34px, 10.6vw, 48px); }
+  .final .sec__lead { grid-area: l; margin-top: 12px; }
+  .final__mani { grid-area: m; align-self: end; max-width: 92px; margin-top: 8px; }
+  .tries { grid-area: r; margin-top: 18px; }
+  .tries a { padding: 12px 2px; gap: 4px 12px; min-height: 44px; }
+  .tries b { font-size: 16px; }
+  .tries span { font-size: 13px; line-height: 1.4; }
+  .final .hero__cta { grid-area: c; margin-top: 20px; }
+  .final .hero__cta .btn { flex: 1 1 auto; padding: 0 18px; font-size: 15px; }
+  .final .sec__tear { margin-top: 40px; }
+
+  /* --- подвал --- */
+  .pfoot { padding-top: 36px; }
+  .pfoot__top { gap: 16px; padding-bottom: 22px; }
+  .pfoot__top .logo img { height: 30px; }
+  .pfoot__disc { font-size: 13px; line-height: 1.5; }
+  .pfoot__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; padding-top: 20px; font-size: 13px; line-height: 1.6; }
+  .pfoot__legal { grid-column: 1 / -1; gap: 0; }
+  .pfoot__legal a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--line-dark); }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .stats, .flow__list, .aud, .ways__tabs { scroll-behavior: auto; }
+  .lane-bar > i { transition: none; }
+  .flow__s--you .flow__i { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+}

@@ -118,8 +118,8 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
     llm = ctx.get("llm") or {}
     if agent:
         checks.append(dict(cls="info", status="LLM", title=L("Агент новостей", "News agent"),
-                           text=L(f"Оценка модели по {heads(len(cited))}", f"Model score based on {heads(len(cited))}")
-                                + f" · {llm.get('model') or 'LLM'} · " + L(f"разбор в {at or '—'}.", f"analysed at {at or '—'}.")
+                           text=L(f"Оценка Мани по {heads(len(cited))}", f"Money's score based on {heads(len(cited))}")
+                                + " · " + L(f"разбор в {at or '—'}.", f"analysed at {at or '—'}.")
                                 + (L(" Свежий цикл агента бумагу не упоминал — это последний разбор.",
                                      " The latest agent cycle did not mention this stock — this is its most recent analysis.")
                                    if stale else "") + (ctx.get("agent_note") or ""), effect=""))
@@ -185,7 +185,7 @@ def build_card(t: str, claims: List[Any], view: Optional[Any], ctx: Dict[str, An
 
     opinions = []
     if agent:
-        opinions.append(dict(role=L("Агент новостей", "News agent"), model=llm.get("model") or "LLM",
+        opinions.append(dict(role=L("Агент новостей", "News agent"), model="",
                              impact=int(round(max(-1.0, min(1.0, score)) * 2)), uncertainty=round(1 - conf, 2),
                              text=why))
 

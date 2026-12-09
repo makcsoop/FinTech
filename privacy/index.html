@@ -97,7 +97,7 @@
    "isPartOf": {
     "@id": "https://ciolkovsky.ru/#website"
    },
-   "dateModified": "2026-12-08"
+   "dateModified": "2026-12-09"
   }
  ]
 }
@@ -111,9 +111,39 @@
   <a class="logo" href="../" aria-label="Honey Money — на главную"><img src="../assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
   <nav aria-label="Навигация">
     <a class="hide-s" href="../">На главную</a>
-    <a href="../en/privacy/" hreflang="en" lang="en">EN</a>
+    <a class="doc-nav__lang" href="../en/privacy/" hreflang="en" lang="en">EN</a>
   </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
 </header>
+
+<!-- меню: выезжает справа (assets/js/nav.js) -->
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы главной">
+      <a href="../#market">Рынок</a>
+      <a href="../#signals">Сигналы</a>
+      <a href="../#trust">Точность</a>
+      <a href="../#how">Как устроен</a>
+      <a href="../#faq">Вопросы и ответы</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="../product/">О продукте</a>
+      <a href="../about/">О нас</a>
+      <a href="/articles/">Статьи</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="../#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <div class="menu__lang" role="group" aria-label="Язык"><a aria-current="true" lang="ru">RU</a><a href="../en/privacy/" hreflang="en" lang="en">EN</a></div>
+      <a class="menu__legal" href="./" aria-current="page">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
 
 <main class="doc">
   <h1>Политика обработки персональных данных</h1>
@@ -287,5 +317,6 @@
 
   <p class="muted"><a href="../">← Вернуться на сайт</a> · <a href="#cookies" data-consent-reset>Настройки cookie</a></p>
 </main>
+<script src="../assets/js/nav.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Волатильность, ATR и стандартное отклонение: как измерять риск акции — Honey Money</title>
+<meta name="description" content="Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/volatilnost-i-atr/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/volatilnost-i-atr/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="Волатильность, ATR и стандартное отклонение: как измерять риск акции — Honey Money">
+<meta property="og:description" content="Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/volatilnost-i-atr/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Волатильность, ATR и стандартное отклонение: как измерять риск акции — Honey Money">
+<meta name="twitter:description" content="Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-07">
+<meta property="article:modified_time" content="2026-12-07">
+<meta property="article:section" content="Финансы и рынок">
+<meta property="article:tag" content="волатильность">
+<meta property="article:tag" content="ATR">
+<meta property="article:tag" content="стандартное отклонение">
+<meta property="article:tag" content="риск">
+<meta property="article:tag" content="RVI">
+<meta property="article:tag" content="стоп-лосс">
+<meta property="article:tag" content="Мосбиржа">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/volatilnost-i-atr/#article",
+   "headline": "Волатильность, ATR и стандартное отклонение: как измерять риск акции",
+   "description": "Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-07",
+   "dateModified": "2026-12-07",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/volatilnost-i-atr/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "Финансы и рынок",
+   "keywords": "волатильность, ATR, стандартное отклонение, риск, RVI, стоп-лосс, Мосбиржа",
+   "wordCount": 1324,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "ATR (средний истинный диапазон) показывает типичный размах движения цены за период в рублях и учитывает гэпы между закрытием и следующим открытием. Стандартное отклонение доходностей измеряет разброс процентных изменений цены и переводится в годовое умножением на корень из числа торговых дней, примерно √252. Дневная волатильность 2% соответствует примерно 32% годовых. ATR удобен для стопов и размера позиции, стандартное отклонение — для сравнения бумаг и расчёта риска портфеля. Историческая волатильность описывает прошлое; в моменты кризисов она быстро и резко растёт."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Финансы и рынок",
+     "item": "https://ciolkovsky.ru/articles/finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Волатильность, ATR и стандартное отклонение: как измерять риск акции"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Что показывает индикатор ATR?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ATR показывает средний истинный диапазон движения цены за выбранный период, обычно 14 свечей. Он учитывает гэпы между закрытием и следующим открытием и измеряется в рублях, поэтому подходит для расчёта стопов и размера позиции."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как перевести дневную волатильность в годовую?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Умножьте дневное стандартное отклонение доходностей на корень из числа торговых дней в году, обычно √252 ≈ 15,87. Дневные 2% соответствуют примерно 32% годовых. Это приближение, которое предполагает независимость дневных доходностей."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Какой период ATR выбрать?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Стандартный вариант — 14 периодов, его предложил автор индикатора. Короткие окна быстрее реагируют на изменения, но больше шумят, длинные сглаживают картину и запаздывают. Выбор зависит от горизонта торговли."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чем историческая волатильность отличается от RVI?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Историческая волатильность считается по прошлым ценам бумаги. RVI отражает ожидания рынка относительно будущей волатильности и рассчитывается Мосбиржей по ценам опционов на фьючерс на индекс РТС."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/finance/">Финансы и рынок</a></li><li aria-current="page">Волатильность, ATR и стандартное отклонение: как измерять риск акции</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/finance/">Финансы и рынок</a>
+      <h1>Волатильность, ATR и стандартное отклонение: как измерять риск акции</h1>
+      <p class="art__lead">Как считать ATR и стандартное отклонение доходностей, как перевести дневную волатильность в годовую и как использовать эти метрики для стопов и размера позиции на Мосбирже.</p>
+      <p class="art__meta"><time datetime="2026-12-07">7 декабря 2026</time> · 7 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>ATR (средний истинный диапазон) показывает типичный размах движения цены за период в рублях и учитывает гэпы между закрытием и следующим открытием.</li><li>Стандартное отклонение доходностей измеряет разброс процентных изменений цены и переводится в годовое умножением на корень из числа торговых дней, примерно √252.</li><li>Дневная волатильность 2% соответствует примерно 32% годовых.</li><li>ATR удобен для стопов и размера позиции, стандартное отклонение — для сравнения бумаг и расчёта риска портфеля.</li><li>Историческая волатильность описывает прошлое; в моменты кризисов она быстро и резко растёт.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#istinnyj-diapazon-i-atr">Истинный диапазон и ATR</a></li><li><a href="#standartnoe-otklonenie-dohodnostej">Стандартное отклонение доходностей</a></li><li><a href="#chem-atr-otlichaetsya-ot">Чем ATR отличается от σ</a></li><li><a href="#vyravnivaem-risk-mezhdu-bumagami">Выравниваем риск между бумагами</a></li><li><a href="#istoricheskaya-i-ozhidaemaya-volatilnost">Историческая и ожидаемая волатильность</a></li><li><a href="#ogranicheniya-o-kotoryh-stoit-pomnit">Ограничения, о которых стоит помнить</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>У SBER и у бумаги третьего эшелона на одном и том же дневном графике свечи могут выглядеть похоже. А стоп в 2% от цены в первом случае переживёт обычный день, во втором выбьется к обеду. Интуиция «эта бумага спокойная, а эта дёрганая» полезна, но для решений нужна цифра. Таких цифр на практике две: ATR, который меряет размах в рублях, и стандартное отклонение доходностей, которое меряет разброс в процентах. Покажем обе на одном наборе данных.</p>
+<h2 id="istinnyj-diapazon-i-atr">Истинный диапазон и ATR</h2>
+<p>Обычный дневной размах равен разнице между максимумом и минимумом свечи. Он пропускает гэпы: если бумага закрылась на 101, а утром открылась на 97, это движение в размах дня не попадёт. Уэллс Уайлдер предложил истинный диапазон, TR, который гэп учитывает:</p>
+<aside class="callout"><p>TR = max(High − Low, |High − Close предыдущего дня|, |Low − Close предыдущего дня|)</p></aside>
+<p>ATR — это среднее TR за n периодов, по умолчанию 14. Уайлдер использовал сглаженное среднее:</p>
+<aside class="callout"><p>ATRₜ = (ATRₜ₋₁ × (n − 1) + TRₜ) / n</p></aside>
+<h3 id="schitaem-na-uslovnyh-dannyh">Считаем на условных данных</h3>
+<aside class="callout"><p><strong>Пример (условный).</strong> Шесть дней торгов вымышленной акции.</p></aside>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">День</th><th scope="col">High</th><th scope="col">Low</th><th scope="col">Close</th><th scope="col">H − L</th><th scope="col">abs(H − Cпред)</th><th scope="col">abs(L − Cпред)</th><th scope="col">TR</th></tr></thead><tbody><tr><td>1</td><td>102</td><td>98</td><td>100</td><td>4</td><td>—</td><td>—</td><td>—</td></tr><tr><td>2</td><td>104</td><td>99</td><td>103</td><td>5</td><td>4</td><td>1</td><td>5</td></tr><tr><td>3</td><td>103</td><td>100</td><td>101</td><td>3</td><td>0</td><td>3</td><td>3</td></tr><tr><td>4</td><td>97</td><td>94</td><td>96</td><td>3</td><td>4</td><td>7</td><td>7</td></tr><tr><td>5</td><td>99</td><td>95</td><td>98</td><td>4</td><td>3</td><td>1</td><td>4</td></tr><tr><td>6</td><td>100</td><td>97</td><td>99</td><td>3</td><td>2</td><td>1</td><td>3</td></tr></tbody></table></div>
+<p>Посмотрите на четвёртый день. Размах свечи всего 3 рубля, но бумага открылась гэпом вниз от закрытия на 101, и истинный диапазон вышел 7. Именно ради таких дней TR и придуман.</p>
+<p>Первое значение ATR(5) берут простым средним: (5 + 3 + 7 + 4 + 3) / 5 = 22 / 5 = 4,4 ₽. Если на седьмой день TR окажется 6, сглаженный ATR станет (4,4 × 4 + 6) / 5 = 23,6 / 5 = 4,72 ₽.</p>
+<p>В рублях ATR неудобно сравнивать между бумагами, поэтому его часто делят на цену. При цене 99 ATR в 4,4 ₽ даёт 4,4 / 99 ≈ 4,4% от цены. Для реальной голубой фишки такая цифра в спокойный период была бы высокой, для небольшой бумаги второго эшелона вполне обычной. Разницу эшелонов разбирали в статье про <a href="/articles/golubye-fishki/">голубые фишки</a>.</p>
+<h2 id="standartnoe-otklonenie-dohodnostej">Стандартное отклонение доходностей</h2>
+<p>Второй подход статистический. Берём ряд дневных доходностей и считаем, насколько они разбросаны вокруг среднего.</p>
+<aside class="callout"><p>rₜ = Closeₜ / Closeₜ₋₁ − 1</p></aside>
+<aside class="callout"><p>σ = √(Σ(rₜ − r̄)² / (N − 1))</p></aside>
+<p>Для тех же шести дней доходности такие: +3,00%, −1,94%, −4,95%, +2,08%, +1,02%. Средняя около −0,16%. Выборочное стандартное отклонение получается около 3,26% в день.</p>
+<p>Пять наблюдений — это, конечно, игрушечная выборка. На реальных данных берут хотя бы несколько десятков дней, а чаще год. Часто используют логарифмические доходности ln(Closeₜ / Closeₜ₋₁): на дневных интервалах они почти совпадают с простыми, зато удобнее складываются во времени.</p>
+<h3 id="perevod-v-godovuyu-volatilnost">Перевод в годовую волатильность</h3>
+<p>Если дневные доходности независимы, дисперсия растёт пропорционально времени, а стандартное отклонение — пропорционально корню из времени. Торговых дней в году на Мосбирже около 250, в расчётах обычно берут 252.</p>
+<aside class="callout"><p>σгод ≈ σдень × √252 ≈ σдень × 15,87</p></aside>
+<p>Дневные 2% дают примерно 32% годовых. Наши игрушечные 3,26% в день превращаются почти в 52% годовых, и это уже уровень очень нервной бумаги. Допущение о независимости доходностей на практике выполняется лишь приблизительно, так что годовая цифра остаётся оценкой.</p>
+<h2 id="chem-atr-otlichaetsya-ot">Чем ATR отличается от σ</h2>
+<p>ATR живёт в рублях, учитывает внутридневной размах и гэпы и не интересуется направлением движения. Поэтому он прижился в трейдинге: стоп-лосс на расстоянии в 2 ATR учитывает обычный шум конкретной бумаги, а размер позиции от такого стопа выравнивает риск между спокойными и дёргаными акциями. Как именно считать позицию от стопа, подробно описано в статье про <a href="/articles/risk-menedzhment/">риск-менеджмент</a>.</p>
+<p>Стандартное отклонение работает с процентами закрытий и хорошо стыкуется с остальной финансовой математикой. Через него считают риск портфеля с учётом корреляций (см. <a href="/articles/diversifikaciya-portfelya/">диверсификацию портфеля</a>), коэффициент Шарпа и другие метрики качества стратегии, которые разобраны в статье про <a href="/articles/prosadka-i-sharp/">просадку и Шарпа</a>. Внутридневной размах σ по закрытиям не видит: бумага могла пройти за день 6% и закрыться там же, где открылась.</p>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">ATR</th><th scope="col">Стандартное отклонение</th></tr></thead><tbody><tr><td>Единицы</td><td>Рубли (или % от цены)</td><td>% доходности</td></tr><tr><td>Учитывает гэпы</td><td>Да</td><td>Да, через закрытия</td></tr><tr><td>Внутридневной размах</td><td>Да</td><td>Нет</td></tr><tr><td>Типичное применение</td><td>Стопы, размер позиции</td><td>Сравнение бумаг, портфель, Шарп</td></tr></tbody></table></div>
+<h2 id="vyravnivaem-risk-mezhdu-bumagami">Выравниваем риск между бумагами</h2>
+<p>Самое полезное применение волатильности в портфеле — уравнять вклад бумаг в общий риск. Если купить на одинаковые суммы спокойную и нервную акцию, нервная будет определять почти все колебания счёта.</p>
+<aside class="callout"><p><strong>Пример (условный).</strong> На каждую позицию готовы рисковать 10 000 ₽ при движении в 2 ATR против нас. У бумаги А цена 300 ₽ и ATR 4,5 ₽ (1,5% от цены), у бумаги Б цена 300 ₽ и ATR 12 ₽ (4% от цены). Для А стоп в 2 ATR равен 9 ₽, позиция 10 000 / 9 ≈ 1111 акций, около 333 000 ₽. Для Б стоп 24 ₽, позиция 10 000 / 24 ≈ 416 акций, около 125 000 ₽.</p></aside>
+<p>В рублях позиции отличаются почти в 2,7 раза, а риск у них одинаковый. Тот же принцип через σ используют в портфелях с выравниванием риска: доля каждой бумаги обратно пропорциональна её волатильности. Метод грубый, он игнорирует корреляции, но для частного счёта это уже большой шаг вперёд по сравнению с «по 100 тысяч в каждую».</p>
+<h2 id="istoricheskaya-i-ozhidaemaya-volatilnost">Историческая и ожидаемая волатильность</h2>
+<p>Обе метрики выше исторические: они описывают прошлое окно. Рынок умеет оценивать и будущую волатильность через цены опционов, это подразумеваемая волатильность. На Мосбирже есть индекс RVI, который рассчитывается по опционам на фьючерс на индекс РТС. Его рост показывает, что участники рынка готовы платить больше за защиту и ждут сильных движений.</p>
+<p>Историческая волатильность кластеризуется: спокойные периоды сменяются бурными, и бурные периоды держатся какое-то время. Поэтому ATR за спокойный квартал плохо описывает риск недели, когда выходит неожиданная новость о санкциях или о решении по дивидендам. В такие дни σ легко удваивается, а стоп, поставленный по спокойному ATR, выбивается первым же движением. Мы бы пересматривали параметры стопов, когда волатильность бумаги заметно выросла, а не держались за цифру месячной давности.</p>
+<p>Волатильность растёт не на пустом месте, её разгоняют события. Новость о дивидендах, допэмиссии или сделке с крупным акционером меняет поведение бумаги раньше, чем это успеет отразить ATR за 14 дней. Отслеживать такие события по своим бумагам помогает <a href="/">Мани</a>, AI-агент Honey Money: он читает новости и раскрытия эмитентов Мосбиржи и оценивает влияние на бумагу от −1 до +1 с объяснением. О том, как вообще новости доходят до цены, у нас есть статья <a href="/articles/kak-novosti-vliyayut-na-akcii/">как новости влияют на акции</a>.</p>
+<h2 id="ogranicheniya-o-kotoryh-stoit-pomnit">Ограничения, о которых стоит помнить</h2>
+<p>Обе метрики симметричны: рост на 5% для них такой же риск, как падение на 5%. Инвестора же обычно волнует падение, и для него есть отдельные меры вроде полуотклонения, учитывающего только отрицательные доходности. Распределение доходностей акций не нормальное, у него толстые хвосты, и движения в 4–5 σ случаются заметно чаще, чем предсказывает колокол из учебника. Наконец, выбор окна меняет картину. ATR(5) и ATR(50) на одной бумаге могут отличаться вдвое, и ни один из них не «правильный», они отвечают на разные вопросы. Короткое окно быстро реагирует и сильно шумит, длинное сглаживает, но запаздывает.</p>
+<p>На наш взгляд, практичная связка выглядит так: ATR(14) в процентах от цены для стопов и сравнения «нервности» бумаг, годовая σ по году данных для портфельных расчётов и взгляд на RVI, чтобы понимать общий фон рынка.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="chto-pokazyvaet-indikator-atr">Что показывает индикатор ATR?</h3>
+<p>ATR показывает средний истинный диапазон движения цены за выбранный период, обычно 14 свечей. Он учитывает гэпы между закрытием и следующим открытием и измеряется в рублях, поэтому подходит для расчёта стопов и размера позиции.</p>
+<h3 id="kak-perevesti-dnevnuyu-volatilnost-v-godovuyu">Как перевести дневную волатильность в годовую?</h3>
+<p>Умножьте дневное стандартное отклонение доходностей на корень из числа торговых дней в году, обычно √252 ≈ 15,87. Дневные 2% соответствуют примерно 32% годовых. Это приближение, которое предполагает независимость дневных доходностей.</p>
+<h3 id="kakoj-period-atr-vybrat">Какой период ATR выбрать?</h3>
+<p>Стандартный вариант — 14 периодов, его предложил автор индикатора. Короткие окна быстрее реагируют на изменения, но больше шумят, длинные сглаживают картину и запаздывают. Выбор зависит от горизонта торговли.</p>
+<h3 id="chem-istoricheskaya-volatilnost-otlichaetsya-ot-">Чем историческая волатильность отличается от RVI?</h3>
+<p>Историческая волатильность считается по прошлым ценам бумаги. RVI отражает ожидания рынка относительно будущей волатильности и рассчитывается Мосбиржей по ценам опционов на фьючерс на индекс РТС.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/risk-menedzhment/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Риск-менеджмент трейдера: размер позиции, стоп-лосс и правило 1–2%</b><span class="acard__d">Как рассчитать размер позиции от стоп-лосса, зачем рисковать 1–2% капитала в сделке, как считать соотношение риск/прибыль и матожидание. Формулы и примеры для Мосбиржи.</span><span class="acard__m">6 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/diversifikaciya-portfelya/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Диверсификация портфеля на российском рынке: как снизить риск</b><span class="acard__d">Как работает диверсификация, почему важна корреляция, а не число бумаг, и как распределить портфель между акциями, ОФЗ, корпоративными облигациями и деньгами на Мосбирже.</span><span class="acard__m">5 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/golubye-fishki/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Голубые фишки Мосбиржи: что это и чем отличаются от второго эшелона</b><span class="acard__d">Что такое голубые фишки на Московской бирже, как их отбирают, чем они отличаются от акций второго и третьего эшелона по ликвидности, риску и реакции на новости.</span><span class="acard__m">5 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/kak-novosti-vliyayut-na-akcii/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Как новости влияют на цену акций: механика, скорость, ложные сигналы</b><span class="acard__d">Почему цена реагирует не на новость, а на её отличие от ожиданий, как быстро рынок отыгрывает информацию, чем опасны пересказы и слухи и как отличить сигнал от шума.</span><span class="acard__m">2 декабря 2026 · 8 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

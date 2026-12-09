@@ -103,7 +103,7 @@
    "isPartOf": {
     "@id": "https://ciolkovsky.ru/#website"
    },
-   "dateModified": "2026-12-08",
+   "dateModified": "2026-12-09",
    "about": {
     "@id": "https://ciolkovsky.ru/#app"
    },
@@ -128,8 +128,37 @@
     <a class="pnav__bank" href="/bank-demo/">For banks <span aria-hidden="true">↗</span></a>
   </nav>
   <a class="pnav__lang" href="../../product/" hreflang="ru" lang="ru" title="Russian version">RU</a>
-  <button class="pnav__menu" type="button" aria-expanded="false" aria-controls="pnavLinks"><span class="sr-only">Menu</span><i aria-hidden="true"></i></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i aria-hidden="true"></i></button>
 </header>
+
+<!-- меню: выезжает справа (assets/js/nav.js) -->
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Menu</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Home page sections">
+      <a href="../#market">Market</a>
+      <a href="../#signals">Signals</a>
+      <a href="../#trust">Accuracy</a>
+      <a href="../#how">How it works</a>
+      <a href="../#faq">FAQ</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Pages">
+      <a href="./" aria-current="page">Product</a>
+      <a href="../about/">About us</a>
+      <a href="/articles/">Articles</a>
+      <a class="menu__bank" href="/bank-demo/">For banks <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="../#cabinet"><span>My terminal</span><b data-menu-count>0</b></a>
+      <div class="menu__lang" role="group" aria-label="Language"><a href="../../product/" hreflang="ru" lang="ru">RU</a><a aria-current="true" lang="en">EN</a></div>
+      <a class="menu__legal" href="../privacy/">Privacy</a>
+    </div>
+  </div>
+</div>
 
 <main id="main">
 
@@ -468,13 +497,12 @@
           </ul>
           <a class="btn btn--ghost btn--sm" href="/bank-demo/">Demo for banks <span class="arr" aria-hidden="true">↗</span></a>
         </article>
-      </div>
-
-      <div class="biz" data-reveal>
-        <div class="biz__col"><p class="kicker">B2B</p><p>A licence for banks and brokers: API and a&nbsp;white-label widget</p></div>
-        <div class="biz__col"><p class="kicker">B2C</p><p class="tiers"><span class="tag">Free</span><i aria-hidden="true">→</i><span class="tag">Plus</span><i aria-hidden="true">→</i><span class="tag tag--lime">Pro</span></p></div>
-        <div class="biz__col"><p class="kicker">Unit economics</p><p><b class="num">LTV/CAC <span data-count="2.1" data-dec="1">2.1</span>×</b> · CAC payback <b class="num"><span data-count="4.7" data-dec="1">4.7</span> mo</b></p></div>
-        <p class="fine biz__fine">Financial model for 2027–2029, base case.</p>
+        <div class="biz" data-reveal>
+          <div class="biz__col"><p class="kicker">B2B</p><p>A licence for banks and brokers: API and a&nbsp;white-label widget</p></div>
+          <div class="biz__col"><p class="kicker">B2C</p><p class="tiers"><span class="tag">Free</span><i aria-hidden="true">→</i><span class="tag">Plus</span><i aria-hidden="true">→</i><span class="tag tag--lime">Pro</span></p></div>
+          <div class="biz__col"><p class="kicker">Unit economics</p><p><b class="num">LTV/CAC <span data-count="2.1" data-dec="1">2.1</span>×</b> · CAC payback <b class="num"><span data-count="4.7" data-dec="1">4.7</span> mo</b></p></div>
+          <p class="fine biz__fine">Financial model for 2027–2029, base case.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -587,5 +615,6 @@
   <button class="lb__nav lb__prev" type="button" data-lb-prev aria-label="Previous slide">←</button>
   <button class="lb__nav lb__next" type="button" data-lb-next aria-label="Next slide">→</button>
 </dialog>
+<script src="../../assets/js/nav.js" defer></script>
 </body>
 </html>

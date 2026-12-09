@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг — Honey Money</title>
+<meta name="description" content="Где частному инвестору брать данные Мосбиржи и как торговать через API: ISS, AlgoPack, T-Invest API и другие брокерские API, пример кода, задержки, лимиты, токены и типичные ошибки.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/api-brokerov-i-dannye/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/api-brokerov-i-dannye/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг — Honey Money">
+<meta property="og:description" content="Где частному инвестору брать данные Мосбиржи и как торговать через API: ISS, AlgoPack, T-Invest API и другие брокерские API, пример кода, задержки, лимиты, токены и типичные ошибки.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/api-brokerov-i-dannye/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг — Honey Money">
+<meta name="twitter:description" content="Где частному инвестору брать данные Мосбиржи и как торговать через API: ISS, AlgoPack, T-Invest API и другие брокерские API, пример кода, задержки, лимиты, токены и типичные ошибки.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-08">
+<meta property="article:modified_time" content="2026-12-08">
+<meta property="article:section" content="Финтех">
+<meta property="article:tag" content="API брокера">
+<meta property="article:tag" content="ISS Мосбиржи">
+<meta property="article:tag" content="T-Invest API">
+<meta property="article:tag" content="алготрейдинг">
+<meta property="article:tag" content="AlgoPack">
+<meta property="article:tag" content="биржевые данные">
+<meta property="article:tag" content="Python">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/api-brokerov-i-dannye/#article",
+   "headline": "API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг",
+   "description": "Где частному инвестору брать данные Мосбиржи и как торговать через API: ISS, AlgoPack, T-Invest API и другие брокерские API, пример кода, задержки, лимиты, токены и типичные ошибки.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-08",
+   "dateModified": "2026-12-08",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/api-brokerov-i-dannye/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "Финтех",
+   "keywords": "API брокера, ISS Мосбиржи, T-Invest API, алготрейдинг, AlgoPack, биржевые данные, Python",
+   "wordCount": 1305,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "ISS (Informational & Statistical Server) Мосбиржи отдаёт котировки, свечи, сделки и справочники в JSON, XML и CSV; без платной подписки данные в реальном времени не предоставляются, публичный доступ идёт с задержкой. Брокерские API (например, T-Invest API) позволяют программно получать портфель, котировки и выставлять заявки; у каждого брокера свой интерфейс и свои лимиты запросов. Токен брокерского API с правом торговли даёт полный контроль над счётом: его нельзя хранить в коде, а для анализа стоит выпускать токен только на чтение. Свечи ISS не корректируются на дивиденды и сплиты, поэтому без поправок на корпоративные события бэктест по ним искажает доходность."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Финтех",
+     "item": "https://ciolkovsky.ru/articles/fintech/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Бесплатны ли данные Мосбиржи через ISS?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Справочники и исторические данные через ISS доступны бесплатно, но котировки в реальном времени требуют платной подписки, а публичный доступ идёт с задержкой. Условия и размер задержки определяют тарифы биржи, их стоит проверить на сайте Мосбиржи."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Что такое T-Invest API?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Программный интерфейс брокера Т-Банка (ранее Tinkoff Invest API) для работы со своим брокерским счётом: котировки, стакан, портфель, заявки, стоп-заявки, история операций. Работает по gRPC с REST-доступом, есть песочница и официальные SDK. Доступ выдаётся по токену, который можно ограничить правами только на чтение или конкретным счётом."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Можно ли делать бэктест на свечах ISS?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Можно, но свечи ISS не корректируются на дивиденды, сплиты и консолидации. Без поправок бэктест покажет ложные убытки в дни отсечек и искажённую доходность. Нужно отдельно учесть корпоративные события, а также комиссии и проскальзывание."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Законен ли алготрейдинг для частного инвестора?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Да, брокеры официально предоставляют API для автоматической торговли. Действуют общие запреты на манипулирование рынком и использование инсайдерской информации, а у брокера могут быть свои правила для API-клиентов, например ограничения частоты заявок."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/fintech/">Финтех</a></li><li aria-current="page">API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/fintech/">Финтех</a>
+      <h1>API брокеров и биржевые данные: T-Invest API, ISS Мосбиржи, алготрейдинг</h1>
+      <p class="art__lead">Где частному инвестору брать данные Мосбиржи и как торговать через API: ISS, AlgoPack, T-Invest API и другие брокерские API, пример кода, задержки, лимиты, токены и типичные ошибки.</p>
+      <p class="art__meta"><time datetime="2026-12-08">8 декабря 2026</time> · 7 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>ISS (Informational &amp; Statistical Server) Мосбиржи отдаёт котировки, свечи, сделки и справочники в JSON, XML и CSV; без платной подписки данные в реальном времени не предоставляются, публичный доступ идёт с задержкой.</li><li>Брокерские API (например, T-Invest API) позволяют программно получать портфель, котировки и выставлять заявки; у каждого брокера свой интерфейс и свои лимиты запросов.</li><li>Токен брокерского API с правом торговли даёт полный контроль над счётом: его нельзя хранить в коде, а для анализа стоит выпускать токен только на чтение.</li><li>Свечи ISS не корректируются на дивиденды и сплиты, поэтому без поправок на корпоративные события бэктест по ним искажает доходность.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#dannye-iss-mosbirzhi">Данные: ISS Мосбиржи</a></li><li><a href="#torgovlya-api-brokerov">Торговля: API брокеров</a></li><li><a href="#pesochnica-i-bektest-ne-odno-i-to-zhe">Песочница и бэктест — не одно и то же</a></li><li><a href="#novosti-kak-dannye">Новости как данные</a></li><li><a href="#zakonno-li-eto">Законно ли это</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>Первый алгоритм большинства частных инвесторов выглядит одинаково. Скрипт на Python раз в минуту тянет котировку SBER, сравнивает две скользящие средние и пишет в Telegram. Через неделю хочется, чтобы он сам выставлял заявку, ещё через месяц добавляются стопы, второй тикер и бэктест. На этом пути человек обязательно наступает на одни и те же грабли: данные не те, время не то, токен утёк, лимит запросов исчерпан.</p>
+<p>Ниже разберём два слоя этой инфраструктуры. Первый — откуда брать биржевые данные. Второй — как через API брокера торговать. И честно о том, где эти инструменты ломаются.</p>
+<h2 id="dannye-iss-mosbirzhi">Данные: ISS Мосбиржи</h2>
+<p>ISS (Informational &amp; Statistical Server) — публичный информационный сервер Московской биржи по адресу iss.moex.com. Через него доступны справочники инструментов, текущие котировки, сделки, свечи, история торгов по рынкам акций, облигаций, валют и срочному. Форматы ответа — JSON, XML, CSV. Базовые исторические данные бесплатны, а для котировок в реальном времени нужна платная подписка: публичный доступ идёт с задержкой. Условия подписки и размер задержки смотрите на сайте биржи, они задаются её тарифами.</p>
+<p>Структура адресов повторяет устройство биржи: движок (engine), рынок (market), режим торгов (board), инструмент. Для акций основного режима это stock/shares/TQBR. Если структура режимов непривычна, начните со статьи о том, <a href="/articles/kak-ustroena-moskovskaya-birzha/">как устроена Московская биржа</a>.</p>
+<p>Пример: дневные свечи Сбербанка за ноябрь.</p>
+<pre><code>import requests
+
+url = (&quot;https://iss.moex.com/iss/engines/stock/markets/shares/&quot;
+       &quot;boards/TQBR/securities/SBER/candles.json&quot;)
+params = {&quot;from&quot;: &quot;2026-11-01&quot;, &quot;till&quot;: &quot;2026-11-30&quot;,
+          &quot;interval&quot;: 24, &quot;iss.meta&quot;: &quot;off&quot;}
+data = requests.get(url, params=params, timeout=10).json()[&quot;candles&quot;]
+rows = [dict(zip(data[&quot;columns&quot;], r)) for r in data[&quot;data&quot;]]
+for r in rows[:3]:
+    print(r[&quot;begin&quot;], r[&quot;open&quot;], r[&quot;close&quot;], r[&quot;volume&quot;])</code></pre>
+<p>Параметр interval задаёт таймфрейм: 1, 10 и 60 означают минуты, 24 — день, 7 — неделю, 31 — месяц, 4 — квартал. Ответ приходит порциями, поэтому длинную историю придётся забирать постранично через параметр start, пока не вернётся пустой блок. Это первое, о чём забывают: скрипт «скачал историю за пять лет», а на деле взял первые несколько сотен строк.</p>
+<p>Второе — корпоративные события. Свечи ISS показывают фактические цены торгов и на дивиденды не корректируются. В день после <a href="/articles/dividendy-otsechka-t1/">дивидендной отсечки</a> цена падает на размер дивиденда, и бэктест без поправки увидит там убыток, которого у акционера не было. Похожая история со сплитами и консолидациями. Об этих и других ловушках подробно в статье <a href="/articles/oshibki-bektesta/">«Ошибки бэктеста»</a>.</p>
+<p>Третье — время. Время в ISS московское, у торгов есть утренняя и вечерняя сессии, клиринговые перерывы, а в выходные дни часть инструментов может торговаться. Если сопоставлять свечи с новостями, где время указано в UTC, легко сдвинуть всё на три часа и найти «реакцию на новость», которая на деле случилась до неё.</p>
+<h3 id="algopack">AlgoPack</h3>
+<p>Для тех, кому мало обычных свечей, Мосбиржа предлагает AlgoPack: набор производных данных, посчитанных биржей. Это агрегированная статистика по сделкам, заявкам и стакану на коротких интервалах (так называемые супер-свечи), данные об открытом интересе на срочном рынке и другие показатели. Для внутридневных стратегий такие признаки полезнее голых OHLC. Состав данных и условия доступа периодически меняются, актуальную информацию даёт сайт биржи.</p>
+<h2 id="torgovlya-api-brokerov">Торговля: API брокеров</h2>
+<p>Данные биржи сами по себе заявку не выставят. Для этого нужен API брокера: программный доступ к своему счёту. Единого стандарта в России нет, у каждого брокера свой интерфейс. Самые известные варианты частного трейдера:</p>
+<ul><li><strong>T-Invest API</strong> (брокер Т-Банка, ранее Tinkoff Invest API) — gRPC-интерфейс с REST-доступом, песочница для тестов, официальные SDK для нескольких языков, включая Python;</li><li><strong>API других брокеров</strong> — у ряда крупных брокеров есть собственные REST- и WebSocket-интерфейсы с похожим набором функций;</li><li><strong>QUIK</strong> — торговый терминал, который многие брокеры дают клиентам; автоматизация в нём делается скриптами на Lua или через сторонние мосты к другим языкам;</li><li><strong>Прямой доступ к бирже</strong> через протоколы вроде FIX — профессиональный уровень, для частного лица обычно избыточный.</li></ul>
+<p>Набор функций у всех похож: справочник инструментов, котировки и стакан, подписки на поток цен, портфель и позиции, выставление и отмена заявок, стоп-заявки, история операций. Различаются детали, и именно детали стоят денег.</p>
+<h3 id="token-klyuch-ot-scheta">Токен — ключ от счёта</h3>
+<p>Доступ к брокерскому API выдаётся токеном. В T-Invest API, например, можно выпустить токен только на чтение, токен с правом торговли и отдельный токен для песочницы, а также ограничить токен конкретным счётом. Токен с правом торговли равен доступу к деньгам. Мы бы держали его в переменной окружения или менеджере секретов, никогда в коде и тем более не в публичном репозитории, а для аналитики и дашбордов выпускали бы отдельный токен на чтение. Если токен где-то засветился, отзывайте его сразу, не разбираясь.</p>
+<h3 id="limity-i-oshibki">Лимиты и ошибки</h3>
+<p>У каждого API есть лимиты на число запросов в минуту по разным группам методов. Скрипт, который опрашивает котировки двадцати бумаг в цикле без пауз, упрётся в лимит за минуты. Правильнее подписаться на поток данных через стрим, а запросы к портфелю делать редко.</p>
+<p>Заявку нужно проверять перед отправкой: шаг цены и размер лота у каждого инструмента свои, и заявка с ценой не по шагу будет отклонена. Ответ «заявка принята» не означает «исполнена», статус надо отслеживать. Отдельная ловушка — повторная отправка при сетевой ошибке: если первая заявка всё-таки дошла, вы получите двойную позицию. Многие API позволяют передавать собственный идентификатор заявки, чтобы повтор не создавал дубликат, и этим стоит пользоваться.</p>
+<aside class="callout"><p>Пример. Скрипт отправляет заявку на 10 лотов, через 5 секунд не получает ответа из-за обрыва связи и шлёт её снова. Обе доходят. Вместо 10 лотов в позиции 20, а стоп рассчитан на 10. Защита — уникальный идентификатор заявки и проверка позиции перед повтором.</p></aside>
+<h2 id="pesochnica-i-bektest-ne-odno-i-to-zhe">Песочница и бэктест — не одно и то же</h2>
+<p>Песочница брокера проверяет, что код правильно разговаривает с API: заявки формируются, статусы читаются, ошибки обрабатываются. Она ничего не говорит о том, зарабатывает ли стратегия. Исполнение в песочнице упрощено, проскальзывания и очереди в стакане там нет. Прибыльность проверяют бэктестом на исторических данных, честно учитывая комиссии, проскальзывание и корпоративные события, а потом малым объёмом на реальном счёте. Наш совет: прежде чем запускать что-то на живые деньги, посчитайте <a href="/articles/prosadka-i-sharp/">максимальную просадку и коэффициент Шарпа</a> на периоде, который стратегия не видела при настройке.</p>
+<h2 id="novosti-kak-dannye">Новости как данные</h2>
+<p>Цены — не единственный поток, который можно автоматизировать. Раскрытия эмитентов, решения советов директоров, новости о ставке двигают рынок не меньше индикаторов. Тексты сложнее цифр: их надо найти, привязать к компании, понять смысл и оценить, насколько событие существенно. Этим занимается наш AI-агент <a href="/product/">Мани</a>: он читает новости и раскрытия эмитентов Мосбиржи и оценивает возможное влияние на бумагу от −1 до +1 с объяснением. В связке с ценовыми данными из ISS такой сигнал можно проверять так же, как любой другой, через <a href="/articles/event-study/">event study</a>.</p>
+<h2 id="zakonno-li-eto">Законно ли это</h2>
+<p>Алгоритмическая торговля частным лицом в России законна, брокеры для этого и дают API. Ограничения общие для всех участников: запрет на манипулирование рынком и использование инсайдерской информации. Алгоритм, который массово выставляет и снимает заявки, чтобы создать видимость спроса, может попасть под признаки манипулирования, даже если автор так не задумывал. У брокера бывают собственные правила для API-клиентов, например ограничения на частоту заявок. Прочитайте регламент до запуска, а не после первого письма от брокера.</p>
+<p>Итоговый чек-лист короткий. Данные берите из ISS и помните о задержке, постраничной выдаче, московском времени и дивидендах. Торгуйте через API брокера с токеном в секрете и отдельным токеном на чтение. Проверяйте шаг цены и лот, используйте идентификаторы заявок. Различайте песочницу и бэктест. И начинайте с малого объёма.</p>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="besplatny-li-dannye-mosbirzhi-cherez-iss">Бесплатны ли данные Мосбиржи через ISS?</h3>
+<p>Справочники и исторические данные через ISS доступны бесплатно, но котировки в реальном времени требуют платной подписки, а публичный доступ идёт с задержкой. Условия и размер задержки определяют тарифы биржи, их стоит проверить на сайте Мосбиржи.</p>
+<h3 id="chto-takoe-t-invest-api">Что такое T-Invest API?</h3>
+<p>Программный интерфейс брокера Т-Банка (ранее Tinkoff Invest API) для работы со своим брокерским счётом: котировки, стакан, портфель, заявки, стоп-заявки, история операций. Работает по gRPC с REST-доступом, есть песочница и официальные SDK. Доступ выдаётся по токену, который можно ограничить правами только на чтение или конкретным счётом.</p>
+<h3 id="mozhno-li-delat-bektest-na-svechah-iss">Можно ли делать бэктест на свечах ISS?</h3>
+<p>Можно, но свечи ISS не корректируются на дивиденды, сплиты и консолидации. Без поправок бэктест покажет ложные убытки в дни отсечек и искажённую доходность. Нужно отдельно учесть корпоративные события, а также комиссии и проскальзывание.</p>
+<h3 id="zakonen-li-algotrejding-dlya-chastnogo-investora">Законен ли алготрейдинг для частного инвестора?</h3>
+<p>Да, брокеры официально предоставляют API для автоматической торговли. Действуют общие запреты на манипулирование рынком и использование инсайдерской информации, а у брокера могут быть свои правила для API-клиентов, например ограничения частоты заявок.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/cifrovoj-rubl/"><span class="acard__cat">Финтех</span><b class="acard__t">Цифровой рубль: как устроен и чем отличается от безналичных денег</b><span class="acard__d">Что такое цифровой рубль, кто его выпускает, где хранится кошелёк, чем он отличается от денег на счёте и наличных, зачем смарт-контракты, как идёт внедрение и какие риски для банков.</span><span class="acard__m">3 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/fintech-v-rossii/"><span class="acard__cat">Финтех</span><b class="acard__t">Финтех в России: направления, игроки, тренды и регулирование</b><span class="acard__d">Как устроен российский финтех: СБП, цифровой рубль, открытые API, ЦФА, финплатформы, ИИ в банках и инвестициях. Кто главные игроки и какую роль играет Банк России.</span><span class="acard__m">1 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/ii-v-bankah/"><span class="acard__cat">Финтех</span><b class="acard__t">ИИ в банках: от кредитного скоринга до помощника менеджера</b><span class="acard__d">Где банки применяют ИИ: скоринг, антифрод, комплаенс, чат-боты и LLM-помощники сотрудников. Как устроены модели, где они ошибаются и как внедрять ИИ в банке, не теряя контроль.</span><span class="acard__m">6 декабря 2026 · 7 мин</span></a></li><li class="acard"><a href="/articles/otkrytye-api-bankov/"><span class="acard__cat">Финтех</span><b class="acard__t">Открытые API банков и брокеров: как работает open banking в России</b><span class="acard__d">Что такое открытые API и open banking, какие данные и операции через них доступны, как устроено согласие клиента, OAuth 2.0 и FAPI, стандарты Банка России и чем это отличается от API брокеров.</span><span class="acard__m">4 декабря 2026 · 7 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

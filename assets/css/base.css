@@ -150,7 +150,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- тост ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 140%);
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 100; transform: translate(-50%, 140%);
   background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: 16px; font-weight: 600; font-size: 14px;
   box-shadow: var(--shadow-dark); transition: transform .45s var(--ease), visibility 0s .45s; max-width: calc(100vw - 32px);
   transform: translate(-50%, calc(100% + 60px)); visibility: hidden;
@@ -170,4 +170,104 @@ button { font: inherit; color: inherit; }
 .consent__btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .consent button { flex: none; border: 0; border-radius: 999px; padding: 10px 16px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
 .consent button.consent__no { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px currentColor; }
-@media (max-width: 520px) { .consent { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+/* телефон: компактная плашка у нижнего края, кнопки в ряд, с поправкой на «чёлку» и полосу жестов */
+@media (max-width: 520px) {
+  .consent {
+    left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: none; gap: 8px; padding: 10px 12px; border-radius: 16px; font-size: 12px; line-height: 1.4;
+  }
+  .consent__btns { flex-wrap: nowrap; }
+  .consent button { flex: 1 1 0; min-height: 44px; padding: 0 12px; }
+}
+
+/* ============================================================
+   Боковое меню: бургер справа в шапке + панель, выезжающая справа
+   (общее для главной, «О продукте», «О нас», документов; поведение — assets/js/nav.js)
+   ============================================================ */
+.burger {
+  display: none; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(250, 248, 243, .1); color: var(--paper); cursor: pointer; transition: background .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.burger:hover { background: rgba(250, 248, 243, .18); }
+.burger i, .burger i::before, .burger i::after { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+.burger i { position: relative; }
+.burger i::before, .burger i::after { content: ""; position: absolute; left: 0; transition: transform .3s var(--ease); }
+.burger i::before { transform: translateY(-6px); }
+.burger i::after { transform: translateY(6px); width: 12px; left: auto; right: 0; }
+/* где бургер виден: там, где ссылки шапки не помещаются */
+@media (max-width: 1120px) { .nav .burger { display: grid; } }
+@media (max-width: 860px) { .pnav .burger { display: grid; } }
+@media (max-width: 960px) { .ab-nav .burger { display: grid; } }
+.doc-nav .burger { display: grid; background: var(--ink); color: var(--paper); }
+.doc-nav .burger:hover { background: var(--ink-2); }
+/* узкий экран: в шапке только логотип, ★ терминал и бургер — «Банкам» и язык в меню */
+@media (max-width: 560px) {
+  .nav .nav__bank, .nav .nav__lang, .pnav .pnav__lang, .ab-nav .ab-nav__lang, .doc-nav .doc-nav__lang { display: none; }
+  .pnav .burger, .ab-nav .burger { margin-left: auto; }
+}
+
+html.menu-open { overflow: hidden; }
+html.menu-open body { overflow: hidden; padding-right: var(--menu-sb, 0px); }
+.menu { position: fixed; inset: 0; z-index: 160; }
+.menu__scrim {
+  position: absolute; inset: 0; background: rgba(11, 11, 9, .55); opacity: 0; transition: opacity .3s;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.menu__panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, calc(100% - 44px)); overflow: hidden auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 14px; color: var(--paper); background: var(--ink); border-left: 1px solid var(--line-dark);
+  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) 18px;
+  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, .7);
+  transform: translateX(100%); transition: transform .32s var(--ease); font-family: var(--font);
+}
+.menu.open .menu__scrim { opacity: 1; }
+.menu.open .menu__panel { transform: none; }
+.menu__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu__t { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted-dark); }
+.menu__x {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(250, 248, 243, .1); color: var(--paper); cursor: pointer;
+}
+.menu__x:hover { background: rgba(250, 248, 243, .18); }
+.menu__x i, .menu__x i::before { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
+.menu__x i::before { content: ""; transform: rotate(-90deg); }
+.menu__nav, .menu__pages { display: flex; flex-direction: column; gap: 2px; }
+.menu__nav a, .menu__pages a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: 16px;
+  font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--paper); text-decoration: none; transition: background .2s, color .2s;
+}
+.menu__nav a:hover, .menu__pages a:hover { background: rgba(250, 248, 243, .08); }
+.menu__nav a[hidden] { display: none; }
+/* текущий раздел / текущая страница */
+.menu__nav a.on, .menu__pages a[aria-current="page"] { background: var(--lime); color: var(--ink); }
+.menu__nav a::after, .menu__pages a[aria-current="page"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0; }
+.menu__nav a.on::after, .menu__pages a[aria-current="page"]::after { opacity: 1; }
+.menu__pages { padding-top: 12px; border-top: 1px solid var(--line-dark); }
+.menu__pages a { font-size: 17px; min-height: 48px; }
+.menu__pages a.menu__bank { margin-top: 6px; justify-content: center; color: var(--lime); box-shadow: inset 0 0 0 1.5px var(--lime); border-radius: 999px; }
+.menu__pages a.menu__bank:hover { background: var(--lime); color: var(--ink); }
+.menu__foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 14px; }
+.menu__cab {
+  flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 8px 0 22px;
+  border: 0; border-radius: 999px; background: var(--lime); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800;
+  text-decoration: none; cursor: pointer;
+}
+.menu__cab b { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: var(--lime); font-size: 14px; }
+.menu__lang { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(250, 248, 243, .08); }
+.menu__lang a {
+  display: grid; place-items: center; min-width: 52px; min-height: 40px; padding: 0 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--paper); text-decoration: none;
+}
+.menu__lang a[href]:hover { background: rgba(250, 248, 243, .1); }
+.menu__lang a[aria-current] { background: var(--paper); color: var(--ink); }
+.menu__legal { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 13px; color: var(--muted-dark); text-underline-offset: 3px; }
+.menu__legal:hover { color: var(--paper); }
+@media (max-height: 640px) {
+  .menu__nav a { min-height: 46px; font-size: 18px; }
+  .menu__pages a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu__panel, .menu__scrim { transition: none; }
+}
+.doc-nav > nav { margin-left: auto; }

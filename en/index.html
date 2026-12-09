@@ -103,7 +103,7 @@
     "@id": "https://ciolkovsky.ru/#app"
    },
    "primaryImageOfPage": "https://ciolkovsky.ru/assets/img/og-image.png",
-   "dateModified": "2026-12-08"
+   "dateModified": "2026-12-09"
   },
   {
    "@type": "SoftwareApplication",
@@ -227,7 +227,36 @@
   <a class="nav__bank" href="/bank-demo/" title="AI assistant for bank managers — a demo for banks"><span class="nav__bt">For banks</span><span class="nav__bs">Banks</span> ↗</a>
   <a class="nav__lang" href="../" hreflang="ru" lang="ru" title="Русская версия">RU</a>
   <button class="nav__journal nav__cab" type="button" id="cabBtn" aria-label="My terminal"><span class="nav__t">Terminal</span><i aria-hidden="true">★</i><b id="cabCount">0</b></button>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i aria-hidden="true"></i></button>
 </header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Menu</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Close menu"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Home page sections">
+      <a href="#market">Market</a>
+      <a href="#signals">Signals</a>
+      <a href="#trust">Accuracy</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Pages">
+      <a href="product/">Product</a>
+      <a href="about/">About us</a>
+      <a href="/articles/">Articles</a>
+      <a class="menu__bank" href="/bank-demo/">For banks <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <button class="menu__cab" type="button" data-menu-cab><span>My terminal</span><b data-menu-count>0</b></button>
+      <div class="menu__lang" role="group" aria-label="Language"><a href="../" hreflang="ru" lang="ru">RU</a><a aria-current="true" lang="en">EN</a></div>
+      <a class="menu__legal" href="privacy/">Privacy</a>
+    </div>
+  </div>
+</div>
 
 <main id="top">
 
@@ -367,6 +396,8 @@
     </div>
   </section>
   <!--/seo:about-->
+
+    <!--seo:blog--><!--/seo:blog-->
 </main>
 
 <footer class="foot">
@@ -383,6 +414,7 @@
   <nav class="foot__legal" aria-label="Documents">
     <a href="product/">Product</a>
     <a href="about/">About us</a>
+    <a href="/articles/">Articles</a>
     <a href="https://startoken.ru/en/" target="_blank" rel="noopener">startoken.ru ↗</a>
     <a href="privacy/">Privacy policy</a>
     <a href="privacy/#cookies">Cookies and browser storage</a>
@@ -394,7 +426,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <div class="buddy" id="buddy">
-  <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Mani — click for a fact from the report"><img class="buddy__img" id="buddyImg" src="../assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
+  <button type="button" class="buddy__btn" id="buddyBtn" aria-label="Mani — quick actions: find a stock, terminal, latest signal" aria-haspopup="dialog" aria-expanded="false" aria-controls="buddyPan"><img class="buddy__img" id="buddyImg" src="../assets/img/mani/zen.webp" alt="" width="900" height="780"></button>
   <p class="buddy__say" id="buddySay" role="status" aria-live="polite"></p>
 </div>
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>

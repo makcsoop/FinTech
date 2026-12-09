@@ -39,6 +39,7 @@
     initWays();
     initDeck();
     initScroll();
+    initLanes();
   });
 
   /* ---------- шапка ---------- */
@@ -179,6 +180,16 @@
         if (panels[k]) panels[k].hidden = !on;
       });
       if (focus) tabs[cur].focus();
+      keepTabInView(tabs[cur]);
+    }
+    // на телефоне вкладки — горизонтальная лента: активная должна быть видна (страницу по вертикали не двигаем)
+    var strip = $('.ways__tabs', root);
+    function keepTabInView(t) {
+      if (!strip || strip.scrollWidth <= strip.clientWidth + 2) return;
+      var sr = strip.getBoundingClientRect(), tr = t.getBoundingClientRect();
+      var left = strip.scrollLeft + (tr.left - sr.left) - (sr.width - tr.width) / 2;
+      if (strip.scrollTo) strip.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+      else strip.scrollLeft = left;
     }
     function stopAuto() { auto = false; root.classList.remove('auto'); }
 
@@ -211,7 +222,45 @@
     root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') sync(); });
   }
 
-  /* ---------- прокрутка: шапка, параллакс, шаги ---------- */
+  /* ---------- телефон: свайп-ленты (.stats, .flow__list, .aud) ----------
+     CSS превращает их в горизонтальные ленты при ширине ≤760px. Здесь — индикатор
+     положения под лентой и доступ с клавиатуры (tabindex только пока лента прокручивается). */
+  function initLanes() {
+    var mq = window.matchMedia('(max-width: 760px)');
+    var lanes = $$('.stats, .flow__list, .aud');
+    var items = lanes.map(function (lane) {
+      var bar = document.createElement('div');
+      bar.className = 'lane-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      var thumb = document.createElement('i');
+      bar.appendChild(thumb);
+      lane.parentNode.insertBefore(bar, lane.nextSibling);
+      var raf = 0;
+      function upd() {
+        raf = 0;
+        var max = lane.scrollWidth - lane.clientWidth;
+        var on = mq.matches && max > 4;
+        bar.hidden = !on;
+        if (on) {
+          lane.tabIndex = 0;
+          var vis = lane.clientWidth / lane.scrollWidth;
+          thumb.style.width = (vis * 100).toFixed(2) + '%';
+          var k = clamp(lane.scrollLeft / max, 0, 1);
+          thumb.style.transform = 'translateX(' + (k * (1 - vis) / vis * 100).toFixed(2) + '%)';
+        } else if (lane.hasAttribute('tabindex')) lane.removeAttribute('tabindex');
+      }
+      lane.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      upd();
+      return upd;
+    });
+    function all() { items.forEach(function (f) { f(); }); }
+    window.addEventListener('resize', all);
+    window.addEventListener('load', all);
+    if (mq.addEventListener) mq.addEventListener('change', all);
+    else if (mq.addListener) mq.addListener(all);
+  }
+
+    /* ---------- прокрутка: шапка, параллакс, шаги ---------- */
   function initScroll() {
     var nav = $('#pnav');
     var heroIn = $('.hero__in');

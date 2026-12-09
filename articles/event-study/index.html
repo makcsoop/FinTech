@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event study: как измерить реакцию цены на новость (abnormal return) — Honey Money</title>
+<meta name="description" content="Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="https://ciolkovsky.ru/articles/event-study/">
+<link rel="alternate" hreflang="ru" href="https://ciolkovsky.ru/articles/event-study/">
+<link rel="alternate" type="application/rss+xml" title="Honey Money — статьи" href="https://ciolkovsky.ru/articles/feed.xml">
+<link rel="alternate" type="text/markdown" title="llms.txt" href="https://ciolkovsky.ru/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Honey Money">
+<meta property="og:title" content="Event study: как измерить реакцию цены на новость (abnormal return) — Honey Money">
+<meta property="og:description" content="Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.">
+<meta property="og:url" content="https://ciolkovsky.ru/articles/event-study/">
+<meta property="og:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Event study: как измерить реакцию цены на новость (abnormal return) — Honey Money">
+<meta name="twitter:description" content="Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.">
+<meta name="twitter:image" content="https://ciolkovsky.ru/assets/img/og-image.png">
+<meta property="article:published_time" content="2026-12-09">
+<meta property="article:modified_time" content="2026-12-09">
+<meta property="article:section" content="ИИ, ML и LLM">
+<meta property="article:tag" content="event study">
+<meta property="article:tag" content="abnormal return">
+<meta property="article:tag" content="CAR">
+<meta property="article:tag" content="рыночная модель">
+<meta property="article:tag" content="новости">
+<meta property="article:tag" content="бэктест">
+<meta property="article:tag" content="Мосбиржа">
+<meta name="google-site-verification" content="dNyptkswcxjP-PowyiJ3PUweauL2tjxNKYyF4Kv4rEk">
+<script src="/assets/js/analytics.js" data-gtm="" data-ym="114938557" data-host="(^|\.)ciolkovsky\.ru$" defer></script>
+<meta name="theme-color" content="#DFF867">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/legal.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://ciolkovsky.ru/#org",
+   "name": "Honey Money",
+   "url": "https://ciolkovsky.ru/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://ciolkovsky.ru/assets/img/logo-dark.png"
+   }
+  },
+  {
+   "@type": "Article",
+   "@id": "https://ciolkovsky.ru/articles/event-study/#article",
+   "headline": "Event study: как измерить реакцию цены на новость (abnormal return)",
+   "description": "Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-09",
+   "dateModified": "2026-12-09",
+   "mainEntityOfPage": "https://ciolkovsky.ru/articles/event-study/",
+   "image": "https://ciolkovsky.ru/assets/img/og-image.png",
+   "articleSection": "ИИ, ML и LLM",
+   "keywords": "event study, abnormal return, CAR, рыночная модель, новости, бэктест, Мосбиржа",
+   "wordCount": 1584,
+   "author": {
+    "@type": "Organization",
+    "name": "Редакция Honey Money",
+    "url": "https://ciolkovsky.ru/about/"
+   },
+   "publisher": {
+    "@id": "https://ciolkovsky.ru/#org"
+   },
+   "abstract": "Event study измеряет не изменение цены, а аномальную доходность: отклонение от того, что бумага показала бы без события. Нормальную доходность обычно оценивают рыночной моделью на окне до события, отделённом от него зазором. Аномальные доходности складывают в CAR за окно события и сравнивают с обычным шумом бумаги, чтобы проверить значимость. Главные ловушки метода: неверное время события, перекрывающиеся события, дивидендная отсечка и низкая ликвидность. Event study позволяет проверить, связана ли оценка новостей моделью с реальной реакцией цены."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://ciolkovsky.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Статьи",
+     "item": "https://ciolkovsky.ru/articles/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "ИИ, ML и LLM",
+     "item": "https://ciolkovsky.ru/articles/ai/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "Event study: как измерить реакцию цены на новость (abnormal return)"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чем abnormal return отличается от обычного изменения цены?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Обычное изменение цены включает движение рынка и отрасли. Abnormal return — разница между фактической доходностью и той, которую бумага показала бы без события, например по рыночной модели со своей бетой. Эту часть и приписывают событию."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Какое окно события выбрать?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "На дневных данных часто берут [−1; +1] или [0; +1], при точном времени публикации используют внутридневные окна в минуты или часы. Главное правило одно: окно выбирается до анализа и не подгоняется под результат."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Какой индекс брать как рынок для акций Мосбиржи?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Естественный выбор — индекс Мосбиржи. Если бумага занимает в нём большую долю, её собственная новость двигает индекс, и лучше взять индекс без неё или отраслевой бенчмарк. Для бумаг, чувствительных к курсу или ставке, можно добавить соответствующие факторы."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Можно ли делать event study на одном событии?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Можно, но вывод будет слабым: одну реакцию легко объяснить шумом. Статистика для одного события лишь показывает, насколько CAR необычен на фоне повседневной волатильности бумаги. Выводы о типе событий требуют выборки и учёта кластеров по датам."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как event study помогает проверить ИИ-модель для новостей?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Он даёт независимую от модели меру реакции рынка. Можно сравнить знак оценки со знаком CAR на значимых событиях и проверить через AUC, отличает ли модель значимые события от шума. Делать это нужно на событиях, которые не участвовали в настройке модели."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="iir" role="note"><b>Информация на сайте не является индивидуальной инвестиционной рекомендацией.</b></div>
+
+<header class="doc-nav">
+  <a class="logo" href="/" aria-label="Honey Money — на главную"><img src="/assets/img/logo-light.png" alt="Honey Money" width="73" height="30"></a>
+  <nav aria-label="Навигация">
+    <a class="hide-s" href="/">Мани — демо</a>
+  </nav>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню"><i aria-hidden="true"></i></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu__scrim" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu__head">
+      <p class="menu__t" id="menuTitle">Меню</p>
+      <button class="menu__x" type="button" data-menu-close aria-label="Закрыть меню"><i aria-hidden="true"></i></button>
+    </div>
+    <nav class="menu__nav" aria-label="Разделы">
+      <a href="/articles/">Все статьи</a>
+      <a href="/articles/finance/">Финансы и рынок</a>
+      <a href="/articles/fintech/">Финтех</a>
+      <a href="/articles/ai/">ИИ, ML и LLM</a>
+    </nav>
+    <nav class="menu__pages" aria-label="Страницы">
+      <a href="/">Мани — демо</a>
+      <a href="/product/">О продукте</a>
+      <a href="/about/">О нас</a>
+      <a class="menu__bank" href="/bank-demo/">Для банков <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a class="menu__cab" href="/#cabinet"><span>Мой терминал</span><b data-menu-count>0</b></a>
+      <a class="menu__legal" href="/privacy/">Конфиденциальность</a>
+    </div>
+  </div>
+</div>
+
+<main class="art">
+  <nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li><li><a href="/articles/">Статьи</a></li><li><a href="/articles/ai/">ИИ, ML и LLM</a></li><li aria-current="page">Event study: как измерить реакцию цены на новость (abnormal return)</li></ol></nav>
+  <article>
+    <header class="art__head">
+      <a class="art__cat" href="/articles/ai/">ИИ, ML и LLM</a>
+      <h1>Event study: как измерить реакцию цены на новость (abnormal return)</h1>
+      <p class="art__lead">Метод event study для акций Мосбиржи: окно оценки и окно события, рыночная модель, abnormal return и CAR, проверка значимости и типичные ловушки с временем.</p>
+      <p class="art__meta"><time datetime="2026-12-09">9 декабря 2026</time> · 9 мин чтения · Редакция Honey Money</p>
+    </header>
+    <aside class="tldr" aria-label="Коротко"><b>Коротко</b><ul><li>Event study измеряет не изменение цены, а аномальную доходность: отклонение от того, что бумага показала бы без события.</li><li>Нормальную доходность обычно оценивают рыночной моделью на окне до события, отделённом от него зазором.</li><li>Аномальные доходности складывают в CAR за окно события и сравнивают с обычным шумом бумаги, чтобы проверить значимость.</li><li>Главные ловушки метода: неверное время события, перекрывающиеся события, дивидендная отсечка и низкая ликвидность.</li><li>Event study позволяет проверить, связана ли оценка новостей моделью с реальной реакцией цены.</li></ul></aside>
+    <div class="art__grid">
+      <nav class="atoc" aria-label="Содержание"><b>Содержание</b><ol><li><a href="#ideya-v-odnoj-formule">Идея в одной формуле</a></li><li><a href="#okna">Окна</a></li><li><a href="#model-normalnoj-dohodnosti">Модель нормальной доходности</a></li><li><a href="#raschet-ot-ar-k-car">Расчёт: от AR к CAR</a></li><li><a href="#vremya-sobytiya">Время события</a></li><li><a href="#vnutridnevnoj-variant">Внутридневной вариант</a></li><li><a href="#lovushki-kotorye-sedayut-rezultat">Ловушки, которые съедают результат</a></li><li><a href="#kak-my-proveryaem-modeli-cherez-event-study">Как мы проверяем модели через event study</a></li><li><a href="#minimalnyj-protokol">Минимальный протокол</a></li><li><a href="#chastye-voprosy">Частые вопросы</a></li></ol></nav>
+      <div class="prose">
+<p>В день, когда эмитент объявляет хорошую новость, его акция падает на 1%. Плохая реакция? Если индекс Мосбиржи в тот же день потерял 3%, то скорее наоборот: бумага вела себя заметно лучше рынка, и часть этой разницы вполне может быть заслугой новости. Сравнивать цену «до» и «после» бессмысленно, потому что цена всё время движется вместе с рынком, отраслью, рублём и ставкой. Нужно понять, какой была бы доходность без события, и измерить отклонение от неё.</p>
+<p>Именно это делает event study. Метод старый и хорошо изученный: его обычно ведут от работы Фамы, Фишера, Дженсена и Ролла конца 1960-х, а методику подробно разбирает известный обзор Маккинли «Event Studies in Economics and Finance». Для нас в Honey Money это рабочий инструмент. Им мы проверяем, понимает ли модель новости, и им же получаем дешёвую разметку.</p>
+<h2 id="ideya-v-odnoj-formule">Идея в одной формуле</h2>
+<pre><code>R_it = E[R_it | нет события] + AR_it</code></pre>
+<p>Фактическая доходность бумаги i в момент t равна нормальной доходности, которую мы ожидали бы без события, плюс аномальная доходность AR (abnormal return). Аномальную часть и приписывают событию. Всё остальное в методе сводится к трём вопросам: как оценить нормальную доходность, какое взять окно и как убедиться, что аномалия не случайна.</p>
+<h2 id="okna">Окна</h2>
+<pre><code>|---- окно оценки ----|-- зазор --|-- окно события --|-- после --|
+T0                    T1          τ1       0        τ2</code></pre>
+<p>На окне оценки подбираются параметры нормальной доходности. На дневных данных это обычно несколько месяцев торговых дней. Зазор в несколько дней отделяет его от события, чтобы утечки перед объявлением не испортили оценку беты. Окно события берут узким, например [−1; +1] торговый день. Левый край ловит утечки и неточность даты, правый ловит запоздалую реакцию. Окно после события нужно, если вас интересует дрейф: продолжает ли цена двигаться в ту же сторону или откатывается.</p>
+<h2 id="model-normalnoj-dohodnosti">Модель нормальной доходности</h2>
+<div class="tbl" tabindex="0"><table><thead><tr><th scope="col">Модель</th><th scope="col">Формула</th><th scope="col">Плюсы</th><th scope="col">Минусы</th></tr></thead><tbody><tr><td>Средняя доходность</td><td>средняя R_i за окно оценки</td><td>проще некуда</td><td>игнорирует рынок</td></tr><tr><td>Рыночно-скорректированная</td><td>E[R] = R_m</td><td>нечего оценивать</td><td>предполагает бету 1</td></tr><tr><td>Рыночная модель</td><td>E[R] = α + β·R_m</td><td>стандарт, учитывает бету</td><td>нужно чистое окно оценки</td></tr><tr><td>Многофакторная</td><td>рынок, отрасль, валюта и т. п.</td><td>точнее для чувствительных бумаг</td><td>легко переобучиться</td></tr></tbody></table></div>
+<p>Наш выбор по умолчанию — рыночная модель с индексом Мосбиржи в роли рынка. Для экспортёров иногда добавляем валютный фактор, для банков фактор ставок, но только если можем объяснить его заранее. Подбирать факторы, пока результат не станет красивым, мы бы не стали.</p>
+<p>Есть тонкость, о которую легко споткнуться на нашем рынке. В индексе Мосбиржи у нескольких крупнейших бумаг большие веса (как так вышло, мы писали в статье <a href="/articles/indeks-mosbirzhi/">индекс Мосбиржи</a>). Если новость касается такой бумаги, она сама двигает индекс, и рыночная модель частично «съедает» реакцию. Для таких бумаг честнее взять индекс без них или отраслевой бенчмарк.</p>
+<h2 id="raschet-ot-ar-k-car">Расчёт: от AR к CAR</h2>
+<pre><code># окно оценки
+alpha, beta = OLS(R_i[est], R_m[est])
+resid = R_i[est] - (alpha + beta * R_m[est])
+sigma = std(resid, ddof=2)
+
+# окно события
+AR  = R_i[evt] - (alpha + beta * R_m[evt])
+CAR = sum(AR)                  # накопленная аномальная доходность
+L   = len(evt)
+t   = CAR / (sigma * sqrt(L))  # упрощённо, для одного события</code></pre>
+<p>Статистика t для одного события показывает, насколько CAR необычен по сравнению с повседневным шумом бумаги. Для выборки событий усредняют CAR (это CAAR) и проверяют уже его.</p>
+<aside class="callout"><p>Пример (условный). Стандартное отклонение остатков бумаги на окне оценки 1,8% в день. На окне [−1; +1] получили CAR = +4,5%. Тогда t ≈ 4,5 / (1,8 · √3) ≈ 1,44, и отличить такую реакцию от обычного шума нельзя. При CAR = +9% было бы t ≈ 2,9, это уже разговор.</p></aside>
+<p>Пример хорошо показывает, почему у волатильных бумаг второго эшелона значимыми оказываются только очень сильные реакции. Для них шум за три дня легко даёт несколько процентов в любую сторону.</p>
+<p>На выборке простой тест «среднее CAR, делённое на стандартную ошибку» работает хуже, чем хотелось бы. В дни событий волатильность обычно выше, чем на окне оценки, и стандартный тест завышает значимость. Для этого есть тесты на стандартизированных остатках, учитывающие рост дисперсии, например вариант Boehmer–Musumeci–Poulsen. Вторая беда — кластеры. В сезон отчётности или в день решения регулятора событий много на одну дату, их аномальные доходности коррелированы, и считать их независимыми наблюдениями нельзя. Третья — тяжёлые хвосты распределения доходностей. Мы всегда дополняем параметрический тест знаковым или ранговым: если они расходятся, это повод насторожиться.</p>
+<h2 id="vremya-sobytiya">Время события</h2>
+<p>Большинство ошибок, которые мы находили в своих и чужих event study по новостям, были связаны не со статистикой, а со временем.</p>
+<p>Нужна метка самого раннего появления новости среди всех источников. Ваш сборщик мог забрать её через час, а рынок отыграл за минуты. Если новость дублируется в десятке лент и каналов, это одно событие с одним временем, а не десять: иначе выборка раздувается, а значимость получается фиктивной.</p>
+<p>День события определяется по торговому времени, а не по календарю. Новость после закрытия основной сессии отыгрывается на вечерней сессии или на следующем открытии. Расписание основной и вечерней сессий и аукционов меняется, так что сверяйте его с сайтом Мосбиржи, а не с памятью.</p>
+<p>И ещё ожидания. Дата отчёта известна заранее, дивидендную рекомендацию аналитики прогнозируют неделями. Реакция на ожидаемое событие отражает только его неожиданную часть, и низкий CAR вовсе не значит, что событие неважное. Об этом подробнее в статье <a href="/articles/kak-novosti-vliyayut-na-akcii/">как новости влияют на цену акций</a>.</p>
+<h2 id="vnutridnevnoj-variant">Внутридневной вариант</h2>
+<p>Окно [−1; +1] на дневных данных — это три торговых дня, и в них попадает масса постороннего. Если у новостей есть точное время, можно перейти на минутные или пятиминутные бары:</p>
+<pre><code>t0 = первая свеча после времени публикации
+AR(k) = R_i[t0 .. t0+k] - beta * R_m[t0 .. t0+k]</code></pre>
+<p>Точность заметно выше, посторонних событий в окне почти нет. Но появляются свои проблемы. Спред и дискретность цены создают микроструктурный шум. У неликвидных бумаг минутные бары наполовину пустые. Бета на коротких интервалах оценивается хуже и может отличаться от дневной. А новости, вышедшие до открытия, сжимают всю реакцию в аукцион открытия. Мы используем внутридневные окна для ликвидных бумаг и дневные для остальных, и честно говоря, универсального рецепта тут нет.</p>
+<h2 id="lovushki-kotorye-sedayut-rezultat">Ловушки, которые съедают результат</h2>
+<p>Дивидендная отсечка. Цена падает примерно на размер дивиденда, но это механика, а не реакция на новость. Берите доходность с учётом дивидендов или исключайте отсечку из окна. Подробнее в статье <a href="/articles/dividendnyj-gep/">дивидендный гэп</a>.</p>
+<p>Перекрывающиеся события. Отчёт, дивидендная рекомендация и новость о санкциях в одну неделю дают один CAR на троих. Такие события либо исключают, либо моделируют явно, но молча оставлять их в выборке нельзя.</p>
+<p>Редкие сделки. Если бумага почти не торговалась, цена закрытия «старая», и реакция переезжает на следующий день. Корпоративные действия (сплиты, допэмиссии, конвертации) требуют корректировки цен. Выборка только из бумаг, которые торгуются сейчас, теряет делистингованные, а у них нередко были самые негативные события. Это классический survivorship bias, вместе с другими искажениями он разобран в статье <a href="/articles/oshibki-bektesta/">ошибки бэктеста</a>.</p>
+<p>И последнее, самое человеческое. Если перебрать окна [0; 1], [−1; 2], [0; 5] и выбрать то, где результат лучше, значимость становится фикцией. Окно фиксируется до того, как вы посмотрели на результат.</p>
+<h2 id="kak-my-proveryaem-modeli-cherez-event-study">Как мы проверяем модели через event study</h2>
+<p>Для инженера у метода два применения. Первое — разметка. Знак и величина CAR дают слабую, шумную, зато бесплатную метку для обучения сентимент-модели; о том, как её использовать, мы писали в статье <a href="/articles/sentiment-analiz-novostej/">сентимент-анализ финансовых новостей</a>. Второе — метрика. Если модель оценила событие, можно проверить, совпал ли знак оценки со знаком CAR там, где реакция значима, умеет ли модель отличать значимые события от пустых и растёт ли средний модуль CAR вместе с заявленной силой события.</p>
+<pre><code>for ev in holdout_events:
+    car, t = event_study(ev.ticker, ev.t_published, window=(-1, 1))
+    rows.append((ev.model_score, car, abs(t) &gt; T_CRIT))
+
+sign_acc = mean(sign(s) == sign(c) for s, c, sig in rows if sig)
+auc = roc_auc(y=[sig for _, _, sig in rows],
+              score=[abs(s) for s, _, _ in rows])</code></pre>
+<p>Так проверялся и <a href="/product/">Мани</a>, агент Honey Money, который оценивает влияние новостей и раскрытий эмитентов Мосбиржи по шкале от −1 до +1. В слепом тесте на 44 раскрытиях знак оценки оказался верным в 20 случаях из 24, AUC значимости составил 0,84. Выборка небольшая, и мы продолжаем проверку на новых событиях. Как читать такие цифры и чего от них не ждать, разобрано в статье <a href="/articles/ocenka-ii-modeli/">как оценивать ИИ-модель для инвестиций</a>.</p>
+<h2 id="minimalnyj-protokol">Минимальный протокол</h2>
+<ol><li>Заранее зафиксировать выборку событий, источник времени, модель нормальной доходности, окна и тест значимости.</li><li>Склеить повторы и взять время первой публикации.</li><li>Привязать событие к торговой сессии.</li><li>Исключить или пометить окна с отсечкой и корпоративными действиями.</li><li>Оценить параметры на чистом окне оценки с зазором.</li><li>Посчитать AR, CAR и статистики, проверить устойчивость на других окнах, не выбирая лучшее.</li><li>Публиковать размер выборки и доверительные интервалы, а не только средний эффект.</li></ol>
+<h2 id="chastye-voprosy">Частые вопросы</h2>
+<h3 id="chem-abnormal-return-otlichaetsya-ot-obychnogo-i">Чем abnormal return отличается от обычного изменения цены?</h3>
+<p>Обычное изменение цены включает движение рынка и отрасли. Abnormal return — разница между фактической доходностью и той, которую бумага показала бы без события, например по рыночной модели со своей бетой. Эту часть и приписывают событию.</p>
+<h3 id="kakoe-okno-sobytiya-vybrat">Какое окно события выбрать?</h3>
+<p>На дневных данных часто берут [−1; +1] или [0; +1], при точном времени публикации используют внутридневные окна в минуты или часы. Главное правило одно: окно выбирается до анализа и не подгоняется под результат.</p>
+<h3 id="kakoj-indeks-brat-kak-rynok-dlya-akcij-mosbirzhi">Какой индекс брать как рынок для акций Мосбиржи?</h3>
+<p>Естественный выбор — индекс Мосбиржи. Если бумага занимает в нём большую долю, её собственная новость двигает индекс, и лучше взять индекс без неё или отраслевой бенчмарк. Для бумаг, чувствительных к курсу или ставке, можно добавить соответствующие факторы.</p>
+<h3 id="mozhno-li-delat-event-study-na-odnom-sobytii">Можно ли делать event study на одном событии?</h3>
+<p>Можно, но вывод будет слабым: одну реакцию легко объяснить шумом. Статистика для одного события лишь показывает, насколько CAR необычен на фоне повседневной волатильности бумаги. Выводы о типе событий требуют выборки и учёта кластеров по датам.</p>
+<h3 id="kak-event-study-pomogaet-proverit-ii-model-dlya-">Как event study помогает проверить ИИ-модель для новостей?</h3>
+<p>Он даёт независимую от модели меру реакции рынка. Можно сравнить знак оценки со знаком CAR на значимых событиях и проверить через AUC, отличает ли модель значимые события от шума. Делать это нужно на событиях, которые не участвовали в настройке модели.</p>
+      </div>
+    </div>
+    <aside class="mani-cta">
+      <img src="/assets/img/mani/laptop.webp" alt="" width="900" height="780" loading="lazy">
+      <div><b>Мани читает новости за вас</b><p>AI-агент Honey Money разбирает новости и раскрытия эмитентов Мосбиржи, проверяет цифры и оценивает влияние на бумагу от −1 до +1 — с объяснением, почему.</p>
+      <a class="mani-cta__btn" href="/#signals">Попробовать демо →</a></div>
+    </aside>
+    <p class="art__disc">Материал носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Условия налогов, правил биржи и регулирования меняются — сверяйтесь с первоисточниками.</p>
+  </article>
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">Читайте также</h2>
+    <ul class="alist"><li class="acard"><a href="/articles/sentiment-analiz-novostej/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Сентимент-анализ финансовых новостей: от словарей до LLM</b><span class="acard__d">Сентимент-анализ финансовых новостей на практике: словарь Loughran–McDonald, FinBERT, LLM со схемой ответа, привязка к компании и проверка на реакции цены.</span><span class="acard__m">1 декабря 2026 · 9 мин</span></a></li><li class="acard"><a href="/articles/kak-novosti-vliyayut-na-akcii/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Как новости влияют на цену акций: механика, скорость, ложные сигналы</b><span class="acard__d">Почему цена реагирует не на новость, а на её отличие от ожиданий, как быстро рынок отыгрывает информацию, чем опасны пересказы и слухи и как отличить сигнал от шума.</span><span class="acard__m">2 декабря 2026 · 8 мин</span></a></li><li class="acard"><a href="/articles/oshibki-bektesta/"><span class="acard__cat">ИИ, ML и LLM</span><b class="acard__t">Ошибки бэктеста: look-ahead, survivorship bias и переобучение</b><span class="acard__d">Почему красивый бэктест не работает в реальной торговле: заглядывание в будущее, ошибка выжившего, переобучение, издержки. Как найти и исправить на Мосбирже.</span><span class="acard__m">5 декабря 2026 · 9 мин</span></a></li><li class="acard"><a href="/articles/sushchestvennye-fakty-emitenta/"><span class="acard__cat">Финансы и рынок</span><b class="acard__t">Существенные факты эмитента: что это, где читать, какие важны для цены</b><span class="acard__d">Что такое существенные факты эмитента, где их искать (e-disclosure, сайт компании), как быстро читать сообщение и какие типы раскрытий реально двигают цену акций.</span><span class="acard__m">1 декабря 2026 · 8 мин</span></a></li></ul>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bfoot__in">
+    <p><b>Honey Money</b> — финтех-проект Startoken × R&amp;D Lab. Мани — AI-агент, который читает новости и раскрытия эмитентов Мосбиржи и объясняет, как событие может повлиять на бумагу.</p>
+    <nav aria-label="Подвал">
+      <a href="/articles/">Статьи</a><a href="/">Демо</a><a href="/product/">О продукте</a><a href="/about/">О нас</a><a href="/privacy/">Конфиденциальность</a><a href="/articles/feed.xml">RSS</a>
+    </nav>
+    <p class="bfoot__d">Материалы носят информационный характер и не являются индивидуальной инвестиционной рекомендацией. Перед решениями сверяйтесь с первоисточниками: Банк России, Московская биржа, раскрытия эмитентов.</p>
+  </div>
+</footer>
+<script src="/assets/js/nav.js" defer></script>
+</body>
+</html>

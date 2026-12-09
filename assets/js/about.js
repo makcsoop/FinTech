@@ -72,9 +72,16 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        $$('[data-count]', en.target).forEach(function (c) { if (!c.dataset.done) { c.dataset.done = '1'; runCount(c); } });
-        io.unobserve(en.target);
+        /* в свайп-ленте соседние карточки «подглядывают» сбоку — показываем их вместе с первой */
+        var par = en.target.parentNode;
+        var group = par && par.hasAttribute && par.hasAttribute('data-rail')
+          ? Array.prototype.filter.call(par.children, function (c) { return c.hasAttribute('data-reveal'); })
+          : [en.target];
+        group.forEach(function (el) {
+          el.classList.add('in');
+          $$('[data-count]', el).forEach(function (c) { if (!c.dataset.done) { c.dataset.done = '1'; runCount(c); } });
+          io.unobserve(el);
+        });
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     revealEls.forEach(function (el) { io.observe(el); });
@@ -82,6 +89,34 @@
     revealEls.forEach(function (el) { el.classList.add('in'); });
     $$('[data-count]').forEach(runCount);
   }
+
+  /* ---------- свайп-ленты (телефон): точки-индикатор ----------
+     [data-rail] на узком экране — горизонтальная лента со scroll-snap (about.css).
+     Точки декоративные: показывают, какая карточка сейчас у левого края. */
+  $$('[data-rail]').forEach(function (rail) {
+    var items = Array.prototype.slice.call(rail.children);
+    if (items.length < 2) return;
+    var dots = document.createElement('div');
+    dots.className = 'rail-dots'; dots.setAttribute('aria-hidden', 'true');
+    items.forEach(function () { dots.appendChild(document.createElement('i')); });
+    rail.parentNode.insertBefore(dots, rail.nextSibling);
+    var marks = dots.children, raf = 0;
+    function upd() {
+      raf = 0;
+      var idx = 0, max = rail.scrollWidth - rail.clientWidth;
+      if (max > 4) {
+        if (rail.scrollLeft >= max - 4) idx = items.length - 1;
+        else {
+          var x0 = rail.getBoundingClientRect().left, best = Infinity;
+          items.forEach(function (it, i) { var d = Math.abs(it.getBoundingClientRect().left - x0); if (d < best) { best = d; idx = i; } });
+        }
+      }
+      for (var i = 0; i < marks.length; i++) marks[i].classList.toggle('on', i === idx);
+    }
+    rail.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    window.addEventListener('resize', function () { if (!raf) raf = requestAnimationFrame(upd); });
+    upd();
+  });
 
   /* ---------- магнитные кнопки ---------- */
   if (FINE && !REDUCED) {
